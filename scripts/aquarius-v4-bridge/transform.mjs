@@ -186,6 +186,88 @@ export function rewriteQueryV4toV5(query) {
 }
 
 // ---------------------------------------------------------------------------
+// Nested-safe service filters.
+//
+// The node maps `credentialSubject.services` as an Elasticsearch `nested` type
+// (ddo-js >= 0.4). A plain term on `credentialSubject.services.*` matches
+// nothing there, so markets written against flat-mapped nodes (e.g. the SENSE
+// portal filtering on serviceEndpoint) get zero results from us. Rewrite every
+// such filter that is not already inside a nested query into "nested OR flat",
+// the same form our own market sends; `ignore_unmapped` keeps it harmless where
+// the path is flat.
+// ---------------------------------------------------------------------------
+const SERVICES_PATH = 'credentialSubject.services'
+const LEAF_QUERY_KEYS = new Set([
+  'term',
+  'terms',
+  'match',
+  'match_phrase',
+  'prefix',
+  'wildcard',
+  'range'
+])
+
+function isServicesNestedClause(node) {
+  return node?.nested?.path === SERVICES_PATH
+}
+
+function serviceLeafField(node) {
+  const keys = Object.keys(node)
+  if (keys.length !== 1 || !LEAF_QUERY_KEYS.has(keys[0])) return
+  const body = node[keys[0]]
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return
+  const fields = Object.keys(body).filter((f) => f !== 'boost')
+  if (fields.length !== 1 || !fields[0].startsWith(`${SERVICES_PATH}.`)) return
+  return fields[0]
+}
+
+function nestServiceFilters(node, state) {
+  if (Array.isArray(node)) return node.map((n) => nestServiceFilters(n, state))
+  if (!node || typeof node !== 'object') return node
+  // Already nested (or our market's "nested OR flat" form): leave as is.
+  if (isServicesNestedClause(node)) return node
+  if (node.bool?.should?.some?.(isServicesNestedClause)) return node
+
+  const field = serviceLeafField(node)
+  if (field) {
+    const [key] = Object.keys(node)
+    const nestedField = field.replace(/\.keyword$/, '')
+    const { [field]: value, ...rest } = node[key]
+    state.changed = true
+    return {
+      bool: {
+        should: [
+          {
+            nested: {
+              path: SERVICES_PATH,
+              ignore_unmapped: true,
+              query: { [key]: { ...rest, [nestedField]: value } }
+            }
+          },
+          node
+        ],
+        minimum_should_match: 1
+      }
+    }
+  }
+
+  const out = {}
+  for (const [k, v] of Object.entries(node)) out[k] = nestServiceFilters(v, state)
+  return out
+}
+
+/**
+ * Returns the query with plain `credentialSubject.services.*` filters made
+ * nested-safe, or `undefined` when nothing needed changing.
+ */
+export function makeServiceFiltersNestedSafe(query) {
+  if (!query || typeof query !== 'object' || !query.query) return
+  const state = { changed: false }
+  const rewritten = { ...query, query: nestServiceFilters(query.query, state) }
+  return state.changed ? rewritten : undefined
+}
+
+// ---------------------------------------------------------------------------
 // Response: v5 document -> flat v4 DDO.
 // ---------------------------------------------------------------------------
 function flattenMetadata(metadata) {

@@ -22,6 +22,7 @@ import {
   rewriteQueryV5toV4,
   wrapQueryResponse,
   wrapDdoV4toV5,
+  makeServiceFiltersNestedSafe,
   V5_INDEX
 } from './transform.mjs'
 
@@ -173,12 +174,20 @@ async function handleQuery(req, res, pathWithQuery) {
   }
 
   if (!isV4Query(query)) {
-    // v5 (OE market) — passthrough untouched.
-    return forwardBuffered(req, res, pathWithQuery, body)
+    // v5 (OE market) — passthrough, except plain services.* filters, which
+    // would match nothing against the node's nested mapping.
+    const nestedSafe = makeServiceFiltersNestedSafe(query)
+    return forwardBuffered(
+      req,
+      res,
+      pathWithQuery,
+      nestedSafe ? Buffer.from(JSON.stringify(nestedSafe)) : body
+    )
   }
 
   // v4 (standard market) — translate to v5, flatten the result back to v4.
-  const v5Query = rewriteQueryV4toV5(query)
+  const translated = rewriteQueryV4toV5(query)
+  const v5Query = makeServiceFiltersNestedSafe(translated) || translated
   const upstream = await fetch(`${UPSTREAM}/api/aquarius/assets/metadata/query`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
