@@ -197,6 +197,63 @@ export function rewriteQueryV4toV5(query) {
 // the path is flat.
 // ---------------------------------------------------------------------------
 const SERVICES_PATH = 'credentialSubject.services'
+
+// Fields the node maps as plain `keyword` (no `.keyword` sub-field). Markets
+// written for nodes that map them as text query `<field>.keyword`, which makes
+// the whole search fail here, so the suffix is dropped for these fields only.
+// Taken from the live op_ddo_v5.0.0 mapping.
+const KEYWORD_ONLY_FIELDS = new Set([
+  'credentialSubject.id',
+  'credentialSubject.nftAddress',
+  'credentialSubject.version',
+  'credentialSubject.event.contract',
+  'credentialSubject.event.from',
+  'credentialSubject.event.txid',
+  'credentialSubject.metadata.categories',
+  'credentialSubject.metadata.copyrightHolder',
+  'credentialSubject.metadata.providedBy',
+  'credentialSubject.metadata.tags',
+  'credentialSubject.metadata.type',
+  'credentialSubject.services.datatokenAddress',
+  'credentialSubject.services.files',
+  'credentialSubject.services.id',
+  'credentialSubject.services.serviceEndpoint',
+  'credentialSubject.services.state',
+  'credentialSubject.services.type',
+  'id',
+  'version'
+])
+
+function keywordSafeField(field) {
+  if (typeof field !== 'string' || !field.endsWith('.keyword')) return field
+  const base = field.slice(0, -'.keyword'.length)
+  return KEYWORD_ONLY_FIELDS.has(base) ? base : field
+}
+
+// Rewrites `<keyword field>.keyword` keys of a leaf query body, and `field`
+// values (aggregations, exists, …), anywhere in the tree.
+function keywordSafe(node, state) {
+  if (Array.isArray(node)) return node.map((n) => keywordSafe(n, state))
+  if (!node || typeof node !== 'object') return node
+  // Our market's "nested OR flat" service filter already works here.
+  if (node.bool?.should?.some?.((n) => n?.nested?.path === SERVICES_PATH)) {
+    return node
+  }
+  const out = {}
+  for (const [k, v] of Object.entries(node)) {
+    const key = keywordSafeField(k)
+    let value
+    if (k === 'field' && typeof v === 'string') {
+      value = keywordSafeField(v)
+      if (value !== v) state.changed = true
+    } else {
+      value = keywordSafe(v, state)
+    }
+    if (key !== k) state.changed = true
+    out[key] = value
+  }
+  return out
+}
 const LEAF_QUERY_KEYS = new Set([
   'term',
   'terms',
@@ -257,13 +314,19 @@ function nestServiceFilters(node, state) {
 }
 
 /**
- * Returns the query with plain `credentialSubject.services.*` filters made
- * nested-safe, or `undefined` when nothing needed changing.
+ * Makes a v5 search written for other OE node mappings work against this node:
+ * drops `.keyword` on plain-keyword fields and makes plain
+ * `credentialSubject.services.*` filters nested-safe. Returns `undefined` when
+ * nothing needed changing (e.g. queries from our own market).
  */
 export function makeServiceFiltersNestedSafe(query) {
-  if (!query || typeof query !== 'object' || !query.query) return
+  if (!query || typeof query !== 'object') return
   const state = { changed: false }
-  const rewritten = { ...query, query: nestServiceFilters(query.query, state) }
+  const rewritten = { ...query }
+  for (const key of ['query', 'sort', 'aggs', 'aggregations']) {
+    if (rewritten[key]) rewritten[key] = keywordSafe(rewritten[key], state)
+  }
+  if (rewritten.query) rewritten.query = nestServiceFilters(rewritten.query, state)
   return state.changed ? rewritten : undefined
 }
 
