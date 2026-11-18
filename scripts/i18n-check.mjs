@@ -102,11 +102,16 @@ for (const file of walk(
 }
 
 // ---- texts from content files ----
+// The legal pages (content/pages/privacy/**) stay in English on purpose.
+const isLegal = (p) => /[\\/]content[\\/]pages[\\/]privacy[\\/]/.test(p)
 const contentFiles = [
   // content/ holds the active brand's site.json and login.json (scripts/apply-brand.cjs)
   ...walk(
     path.join(ROOT, 'content'),
-    (p) => p.endsWith('.json') && !CONTENT_EXCLUDE.has(path.basename(p))
+    (p) =>
+      p.endsWith('.json') &&
+      !CONTENT_EXCLUDE.has(path.basename(p)) &&
+      !isLegal(p)
   )
 ]
 const walkJson = (value, file, key) => {

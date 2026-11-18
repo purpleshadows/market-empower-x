@@ -16,6 +16,10 @@ import caCompute from '../../content/i18n/ca/compute.json'
 import caEdit from '../../content/i18n/ca/edit.json'
 import caProfile from '../../content/i18n/ca/profile.json'
 import caPrivacy from '../../content/i18n/ca/privacy.json'
+import caForms from '../../content/i18n/ca/forms.json'
+import caPolicies from '../../content/i18n/ca/policies.json'
+import caComputeFlow from '../../content/i18n/ca/computeFlow.json'
+import caMisc from '../../content/i18n/ca/misc.json'
 import esCommon from '../../content/i18n/es/common.json'
 import esHeader from '../../content/i18n/es/header.json'
 import esFooter from '../../content/i18n/es/footer.json'
@@ -30,6 +34,10 @@ import esCompute from '../../content/i18n/es/compute.json'
 import esEdit from '../../content/i18n/es/edit.json'
 import esProfile from '../../content/i18n/es/profile.json'
 import esPrivacy from '../../content/i18n/es/privacy.json'
+import esForms from '../../content/i18n/es/forms.json'
+import esPolicies from '../../content/i18n/es/policies.json'
+import esComputeFlow from '../../content/i18n/es/computeFlow.json'
+import esMisc from '../../content/i18n/es/misc.json'
 
 type Dict = Record<string, string>
 
@@ -49,7 +57,11 @@ export const messages: Record<'ca' | 'es', Dict> = {
     caCompute as Dict,
     caEdit as Dict,
     caProfile as Dict,
-    caPrivacy as Dict
+    caPrivacy as Dict,
+    caForms as Dict,
+    caPolicies as Dict,
+    caComputeFlow as Dict,
+    caMisc as Dict
   ),
   es: Object.assign(
     {},
@@ -66,6 +78,10 @@ export const messages: Record<'ca' | 'es', Dict> = {
     esCompute as Dict,
     esEdit as Dict,
     esProfile as Dict,
-    esPrivacy as Dict
+    esPrivacy as Dict,
+    esForms as Dict,
+    esPolicies as Dict,
+    esComputeFlow as Dict,
+    esMisc as Dict
   )
 }
