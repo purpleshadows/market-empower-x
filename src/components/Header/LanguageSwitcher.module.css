@@ -1,0 +1,43 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+  border: 1px solid var(--empower-border, #cfd5e2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.option,
+.active {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.option {
+  color: var(--empower-ink, #191c22) !important;
+}
+
+.option:hover {
+  background: rgba(45, 138, 196, 0.1);
+}
+
+.active {
+  color: #fff !important;
+  background: var(--empower-primary, #2d8ac4);
+  cursor: default;
+}
+
+.option:focus-visible,
+.active:focus-visible {
+  outline: 2px solid var(--empower-primary-dark, #1f6388);
+  outline-offset: -2px;
+}

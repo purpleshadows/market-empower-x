@@ -24,7 +24,8 @@
     "format": "prettier --ignore-path .gitignore './**/*.{css,yml,js,ts,tsx,json}' --write",
     "type-check": "tsc --noEmit",
     "postinstall": "husky install",
-    "knip": "knip"
+    "knip": "knip",
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1035.0",

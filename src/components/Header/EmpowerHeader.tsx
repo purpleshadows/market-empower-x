@@ -5,6 +5,7 @@ import { useRouter } from 'next/router'
 import AuthEntry from './AuthEntry'
 import Networks from './UserPreferences/Networks'
 import UserPreferences from './UserPreferences'
+import LanguageSwitcher from './LanguageSwitcher'
 import Wallet from './Wallet'
 import { SsiWallet } from './SsiWallet'
 import { useAuth } from '@hooks/useAuth'
@@ -28,6 +29,7 @@ export default function EmpowerHeader(): ReactElement {
         </Link>
         <div className={styles.headerActions}>
           <div className={styles.utilityActions}>
+            <LanguageSwitcher />
             {validatedSupportedChains.length > 1 && <Networks />}
             <UserPreferences />
           </div>

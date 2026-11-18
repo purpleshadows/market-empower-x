@@ -24,8 +24,28 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '@utils/authProvider'
 import AuthGuard from '@components/Auth/AuthGuard/AuthGuard'
 import { maybeInitAnalytics } from '@utils/analytics'
+import { I18nProvider, useI18n } from '@context/I18n'
+import { LOCALES } from '@utils/i18n'
 
 const queryClient = new QueryClient()
+
+// The wallet-connect window has its own Catalan and Spanish texts.
+function LocalizedConnectKit({
+  children
+}: {
+  children: ReactElement
+}): ReactElement {
+  const { locale } = useI18n()
+  const language = LOCALES.find((l) => l.code === locale)?.connectKit
+  return (
+    <ConnectKitProvider
+      options={{ initialChainId: 0, language }}
+      customTheme={connectKitTheme}
+    >
+      {children}
+    </ConnectKitProvider>
+  )
+}
 function MyApp({ Component, pageProps }: AppProps): ReactElement {
   const [mounted, setMounted] = useState(false)
   const [wagmiConfig] = useState(() => createWagmiConfig())
@@ -41,37 +61,36 @@ function MyApp({ Component, pageProps }: AppProps): ReactElement {
   Decimal.set({ rounding: 1 })
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Script src="/runtime-config.js" strategy="beforeInteractive" />
-      <WagmiProvider config={wagmiConfig}>
-        <ConnectKitProvider
-          options={{ initialChainId: 0 }}
-          customTheme={connectKitTheme}
-        >
-          <MarketMetadataProvider>
-            <UrqlProvider>
-              <UserPreferencesProvider>
-                <ConsentProvider>
-                  <SearchBarStatusProvider>
-                    <FilterProvider>
-                      <SsiWalletProvider>
-                        <AuthProvider>
-                          <App>
-                            <AuthGuard>
-                              <Component {...pageProps} />
-                            </AuthGuard>
-                          </App>
-                        </AuthProvider>
-                      </SsiWalletProvider>
-                    </FilterProvider>
-                  </SearchBarStatusProvider>
-                </ConsentProvider>
-              </UserPreferencesProvider>
-            </UrqlProvider>
-          </MarketMetadataProvider>
-        </ConnectKitProvider>
-      </WagmiProvider>
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <Script src="/runtime-config.js" strategy="beforeInteractive" />
+        <WagmiProvider config={wagmiConfig}>
+          <LocalizedConnectKit>
+            <MarketMetadataProvider>
+              <UrqlProvider>
+                <UserPreferencesProvider>
+                  <ConsentProvider>
+                    <SearchBarStatusProvider>
+                      <FilterProvider>
+                        <SsiWalletProvider>
+                          <AuthProvider>
+                            <App>
+                              <AuthGuard>
+                                <Component {...pageProps} />
+                              </AuthGuard>
+                            </App>
+                          </AuthProvider>
+                        </SsiWalletProvider>
+                      </FilterProvider>
+                    </SearchBarStatusProvider>
+                  </ConsentProvider>
+                </UserPreferencesProvider>
+              </UrqlProvider>
+            </MarketMetadataProvider>
+          </LocalizedConnectKit>
+        </WagmiProvider>
+      </QueryClientProvider>
+    </I18nProvider>
   )
 }
 
