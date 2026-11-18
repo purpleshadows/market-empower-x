@@ -80,6 +80,7 @@ import { getOceanConfig } from '@utils/ocean'
 import { getDummySigner, getTokenInfo } from '@utils/wallet'
 import { inferNameFromUrl } from './_license'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
+import { translate } from '@utils/i18n'
 
 function cleanupVpPolicies(value: any): void {
   if (!value.vp_policies || value.vp_policies.length === 0) {
@@ -117,7 +118,11 @@ async function getAlgorithmContainerPreset(
     (preset) => `${preset.image}:${preset.tag}` === dockerImage
   )
   if (!preset) {
-    throw new Error(`Unknown algorithm container preset: ${dockerImage}`)
+    throw new Error(
+      translate('Unknown algorithm container preset: {image}', {
+        image: dockerImage
+      })
+    )
   }
 
   const resolved = await getConcreteDockerImageTag(preset.image, preset.tag)
@@ -1008,7 +1013,7 @@ export async function signAssetAndUploadToIpfs(
       )
     } else {
       ssiWalletContext.setSessionToken(undefined)
-      throw new Error('Invalid SSI Wallet session')
+      throw new Error(translate('Invalid SSI Wallet session'))
     }
   } else {
     credential.issuer = `${await owner.getAddress()}`
@@ -1053,7 +1058,9 @@ export async function signAssetAndUploadToIpfs(
   }
 
   if (!metadataIPFS)
-    throw new Error('No encrypted IPFS metadata received. Please try again.')
+    throw new Error(
+      translate('No encrypted IPFS metadata received. Please try again.')
+    )
 
   const stringDDO = JSON.stringify(data)
   const metadataIPFSHash =

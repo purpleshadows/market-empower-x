@@ -15,6 +15,7 @@ import {
   setSsiWalletApiFromJwt,
   clearSsiWalletApiFromJwt
 } from '@utils/wallet/ssiWallet'
+import { translate } from '@utils/i18n'
 
 type SessionResponse = {
   user?: {
@@ -383,7 +384,7 @@ export const useAuth = () => {
     } catch (error) {
       setLogoutPending(false)
       console.error('Logout flow failed:', error)
-      toast.error('Logout failed')
+      toast.error(translate('Logout failed'))
     } finally {
       setLoading(false)
     }

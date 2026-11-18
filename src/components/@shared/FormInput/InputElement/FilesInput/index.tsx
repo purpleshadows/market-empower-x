@@ -18,6 +18,8 @@ import isUrl from 'is-url-superb'
 import MethodInput from '../MethodInput'
 import DeleteButton from '@shared/DeleteButton/DeleteButton'
 import { createLanguageValueObject } from '@utils/jsonLd'
+import { msg } from '@utils/i18n'
+import { useI18n } from '@context/I18n'
 
 type FilesInputProps = InputProps & {
   form?: {
@@ -36,6 +38,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
     onValidationComplete,
     ...inputProps
   } = props
+  const { t } = useI18n()
   const values = form?.values
   const setFieldValue = form?.setFieldValue
   const [field, meta, helpers] = useField(props.name)
@@ -125,7 +128,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
           await helpers.setValue([updatedValue])
 
           throw new Error(
-            'Please remove leading and trailing spaces from all fields'
+            t('Please remove leading and trailing spaces from all fields')
           )
         }
       }
@@ -133,7 +136,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
       if (storageType === 'ftp') {
         const isValidFtp = url.startsWith('ftp://') || url.startsWith('ftps://')
         if (!isValidFtp) {
-          throw Error('Invalid FTP URL. Must start with ftp:// or ftps://')
+          throw Error(t('Invalid FTP URL. Must start with ftp:// or ftps://'))
         }
       }
 
@@ -144,12 +147,12 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
         isGoogleUrl(url)
       ) {
         throw Error(
-          'Google Drive is not supported. Use another hosting service.'
+          t('Google Drive is not supported. Use another hosting service.')
         )
       }
 
       const isValid = await checkValidProvider(providerUrl)
-      if (!isValid) throw Error('✗ Provider cannot be reached.')
+      if (!isValid) throw Error(t('✗ Provider cannot be reached.'))
 
       let checkedFile
 
@@ -194,7 +197,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
       }
 
       if (!checkedFile || checkedFile[0].valid === false)
-        throw Error('✗ No valid file detected.')
+        throw Error(t('✗ No valid file detected.'))
 
       const checkedFileInfo = (checkedFile[0] || {}) as Partial<FileInfo> & {
         method?: string
@@ -469,7 +472,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
             />
           ) : storageType !== 's3' ? (
             <UrlInput
-              submitText="Validate"
+              submitText={msg('Validate')}
               {...inputProps}
               name={`${field.name}[0].url`}
               isLoading={isLoading}
@@ -589,7 +592,7 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
                         <>
                           <PublishButton
                             icon="validate"
-                            text="Submit S3 Configuration"
+                            text={t('Submit S3 Configuration')}
                             buttonStyle="gradient"
                             className={styles.s3SubmitButton}
                             onClick={(e: React.SyntheticEvent) => {
@@ -683,13 +686,13 @@ export default function FilesInput(props: FilesInputProps): ReactElement {
                     >
                       <PublishButton
                         icon="validate"
-                        text={`Submit ${
+                        text={
                           storageType === 'graphql'
-                            ? 'query'
+                            ? t('Submit query')
                             : storageType === 'smartcontract'
-                            ? 'abi'
-                            : 'URL'
-                        }`}
+                            ? t('Submit abi')
+                            : t('Submit URL')
+                        }
                         buttonStyle="gradient"
                         onClick={(e: React.SyntheticEvent) => {
                           e.preventDefault()

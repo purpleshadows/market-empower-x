@@ -3,9 +3,9 @@ import { Field } from 'formik'
 import cs from 'classnames'
 import Button from '../../atoms/Button'
 import Input from '../../FormInput'
-import { getFieldContent } from '@utils/form'
 import styles from './Block.module.css'
-import fields from '../editor.json'
+import { getPolicyFieldContent } from '../fieldContent'
+import { useI18n } from '@context/I18n'
 import DeleteButton from '../../DeleteButton/DeleteButton'
 
 interface AllowedIssuerPolicyBlockProps {
@@ -25,6 +25,7 @@ export default function AllowedIssuerPolicyBlock({
   onDelete,
   onValueChange
 }: AllowedIssuerPolicyBlockProps): ReactElement {
+  const { t } = useI18n()
   function newArgument() {
     if (!policy.args) {
       policy.args = []
@@ -48,7 +49,7 @@ export default function AllowedIssuerPolicyBlock({
         />
         {/* Display field - always shows "allowed-issuer" */}
         <Input
-          {...getFieldContent('policy', fields)}
+          {...getPolicyFieldContent('policy', t)}
           value="allowed-issuer"
           disabled
           required
@@ -63,7 +64,7 @@ export default function AllowedIssuerPolicyBlock({
             className={cs(styles.argumentRow, styles.fullWidth)}
           >
             <Field
-              {...getFieldContent('issuerDid', fields)}
+              {...getPolicyFieldContent('issuerDid', t)}
               component={Input}
               name={`${name}.requestCredentials[${index}].policies[${innerIndex}].args[${argIndex}]`}
               className={styles.argumentInput}
@@ -78,7 +79,7 @@ export default function AllowedIssuerPolicyBlock({
           onClick={newArgument}
           className={styles.newArgument}
         >
-          New {getFieldContent('issuerDid', fields).label}
+          {t('New Issuer DID')}
         </Button>
       </div>
     </div>

@@ -7,7 +7,8 @@ import MetaItem from '../../../Asset/AssetContent/MetaItem'
 import { useCancelToken } from '@hooks/useCancelToken'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { getAsset } from '@utils/aquarius'
-import { getServiceById } from '@utils/ddo'
+import { formatDurationLabel, getServiceById } from '@utils/ddo'
+import { computeStatusLabel } from '@utils/computeStatus'
 import { CopyToClipboard } from '@shared/CopyToClipboard'
 import { Asset as AssetType } from 'src/@types/Asset'
 import External from '@images/external.svg'
@@ -20,6 +21,7 @@ import {
   getComputeRerunStorageKey
 } from '@utils/computeRerun'
 import { formatToFixed } from '@utils/numbers'
+import { useI18n } from '@context/I18n'
 
 enum JobTypeText {
   Free = 'Free',
@@ -138,6 +140,7 @@ function DetailsAssets({
 }) {
   const { appConfig } = useMarketMetadata()
   const newCancelToken = useCancelToken()
+  const { t } = useI18n()
 
   const [algoName, setAlgoName] = useState<string>()
   const [algoDtSymbol, setAlgoDtSymbol] = useState<string>()
@@ -208,7 +211,7 @@ function DetailsAssets({
               />
             ) : (
               <div className={styles.assetNotAvailable}>
-                Dataset Asset Not Available
+                {t('Dataset Asset Not Available')}
               </div>
             )}
           </React.Fragment>
@@ -226,7 +229,7 @@ function DetailsAssets({
           />
         ) : (
           <div className={styles.assetNotAvailable}>
-            Algorithm Asset Not Available
+            {t('Algorithm Asset Not Available')}
           </div>
         )}
       </div>
@@ -243,6 +246,7 @@ export default function Details({
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const { approvedBaseTokens } = useMarketMetadata()
   const isMobile = useIsMobile()
+  const { t } = useI18n()
   const paymentSymbol = getPaymentTokenSymbol(job?.payment, approvedBaseTokens)
 
   function formatDuration(seconds: number): string {
@@ -263,12 +267,14 @@ export default function Details({
     for (const { label, secs } of units) {
       const value = Math.floor(remaining / secs)
       if (value > 0) {
-        parts.push(`${value} ${label}${value > 1 ? 's' : ''}`)
+        parts.push(
+          formatDurationLabel(`${value} ${label}${value > 1 ? 's' : ''}`, t)
+        )
         remaining -= value * secs
       }
     }
     if (parts.length === 0 && remaining > 0) {
-      parts.push(`${remaining.toFixed(3)} seconds`)
+      parts.push(t('{count} seconds', { count: remaining.toFixed(3) }))
     }
     return parts.slice(0, 3).join(' ')
   }
@@ -277,7 +283,17 @@ export default function Details({
   const jobCostDisplay = getJobCostDisplay(job, paymentSymbol)
   const jobStatusDisplay = job.statusText || '—'
   const isFinishedStatus = jobStatusDisplay.toLowerCase() === 'job finished'
+  // Shown in the current language; the comparison above keeps the node's text.
+  const jobStatusLabel = job.statusText
+    ? computeStatusLabel(job.statusText, t)
+    : jobStatusDisplay
   const isFreeJob = jobTypeDisplay === JobTypeText.Free
+  const jobTypeLabel =
+    jobTypeDisplay === JobTypeText.Free
+      ? t('Free')
+      : jobTypeDisplay === JobTypeText.Paid
+      ? t('Paid')
+      : jobTypeDisplay
   const canRerunJob = Boolean(job?.algorithm?.documentId && job?.jobId)
 
   const handleRerunJob = () => {
@@ -318,12 +334,12 @@ export default function Details({
   return (
     <>
       <Button style="text" size="small" onClick={() => setIsDialogOpen(true)}>
-        Show Details
+        {t('Show Details')}
       </Button>
 
       {isDialogOpen && (
         <Modal
-          title="Job Details"
+          title={t('Job Details')}
           isOpen
           onToggleModal={() => setIsDialogOpen(false)}
           shouldCloseOnOverlayClick
@@ -333,8 +349,8 @@ export default function Details({
             <div className={styles.scrollArea}>
               <div className={styles.statusWrapper}>
                 <MetaItem
-                  title="Status"
-                  content={jobStatusDisplay}
+                  title={t('Status')}
+                  content={jobStatusLabel}
                   horizontal
                 />
               </div>
@@ -343,7 +359,7 @@ export default function Details({
 
               <div className={styles.meta}>
                 <MetaItem
-                  title="Created"
+                  title={t('Created')}
                   content={
                     <Time
                       date={
@@ -361,7 +377,7 @@ export default function Details({
 
                 {job.dateFinished && (
                   <MetaItem
-                    title="Finished"
+                    title={t('Finished')}
                     content={
                       <Time
                         date={
@@ -379,23 +395,23 @@ export default function Details({
                 )}
                 {job.dateFinished && job.dateCreated && (
                   <MetaItem
-                    title="Duration"
+                    title={t('Duration')}
                     content={formatDuration(
                       Number(job.dateFinished) - Number(job.dateCreated)
                     )}
                   />
                 )}
                 {job.dateFinished && isFinishedStatus && !isFreeJob && (
-                  <MetaItem title="Job Cost" content={jobCostDisplay} />
+                  <MetaItem title={t('Job Cost')} content={jobCostDisplay} />
                 )}
-                <MetaItem title="Job Type" content={jobTypeDisplay} />
+                <MetaItem title={t('Job Type')} content={jobTypeLabel} />
 
                 {job.dateFinished ? (
                   // When finished date exists, show JobDID on new line
                   <div style={{ flexBasis: '100%' }}>
                     <div className={styles.jobDID}>
                       <MetaItem
-                        title="Job ID"
+                        title={t('Job ID')}
                         content={
                           <CopyToClipboard
                             value={job.jobId}
@@ -405,14 +421,14 @@ export default function Details({
                           />
                         }
                       />
-                      <MetaItem title="Status" content={jobStatusDisplay} />
+                      <MetaItem title={t('Status')} content={jobStatusLabel} />
                     </div>
                   </div>
                 ) : (
                   // Else show it in same row
                   <div className={styles.jobDID}>
                     <MetaItem
-                      title="Job ID"
+                      title={t('Job ID')}
                       content={
                         <CopyToClipboard
                           value={job.jobId}
@@ -422,7 +438,7 @@ export default function Details({
                         />
                       }
                     />
-                    <MetaItem title="Status" content={jobStatusDisplay} />
+                    <MetaItem title={t('Status')} content={jobStatusLabel} />
                   </div>
                 )}
               </div>
@@ -435,14 +451,14 @@ export default function Details({
                 onClick={handleRerunJob}
                 disabled={!canRerunJob}
               >
-                Rerun Job
+                {t('Rerun Job')}
               </Button>
               <Button
                 style="primary"
                 type="button"
                 onClick={() => setIsDialogOpen(false)}
               >
-                Close
+                {t('Close')}
               </Button>
             </div>
           </div>

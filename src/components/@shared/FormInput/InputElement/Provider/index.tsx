@@ -18,6 +18,7 @@ import CircleErrorIcon from '@images/circle_error.svg'
 import CircleCheckIcon from '@images/circle_check.svg'
 import ProviderOwnerInfoModal from '@shared/ProviderOwnerInfoModal'
 import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 const CUSTOM_PROVIDER_OPTION = '__custom_provider__'
 
@@ -130,7 +131,9 @@ export default function CustomProvider(props: InputProps): ReactElement {
       if (!isValid) {
         setFieldError(
           `${field.name}.url`,
-          '✗ No valid provider detected. Check your network, your URL and try again.'
+          t(
+            '✗ No valid provider detected. Check your network, your URL and try again.'
+          )
         )
         LoggerInstance.error(
           '[Custom Provider]:',
@@ -159,7 +162,9 @@ export default function CustomProvider(props: InputProps): ReactElement {
       if (!isCompatible) {
         setFieldError(
           `${field.name}.url`,
-          '✗ This provider is incompatible with the network your wallet is connected to.'
+          t(
+            '✗ This provider is incompatible with the network your wallet is connected to.'
+          )
         )
         LoggerInstance.error(
           '[Custom Provider]:',
@@ -234,13 +239,15 @@ export default function CustomProvider(props: InputProps): ReactElement {
                 {providerUrl}
               </option>
             ))}
-            <option value={CUSTOM_PROVIDER_OPTION}>Custom provider URL</option>
+            <option value={CUSTOM_PROVIDER_OPTION}>
+              {t('Custom provider URL')}
+            </option>
           </select>
         </div>
       )}
 
       <UrlInput
-        submitText="Validate"
+        submitText={msg('Validate')}
         {...props}
         name={`${field.name}.url`}
         isLoading={isLoading}
@@ -262,7 +269,7 @@ export default function CustomProvider(props: InputProps): ReactElement {
                 setIsInfoModalOpen(true)
               }}
             >
-              Info
+              {t('Info')}
             </Button>
           ) : null
         }
@@ -272,7 +279,7 @@ export default function CustomProvider(props: InputProps): ReactElement {
         <>
           <div className={styles.defaultContainer}>
             <CircleCheckIcon />
-            <div className={styles.confirmed}>File confirmed</div>
+            <div className={styles.confirmed}>{t('File confirmed')}</div>
           </div>
           <ProviderOwnerInfoModal
             title={t('Node Owner Info')}
@@ -290,7 +297,7 @@ export default function CustomProvider(props: InputProps): ReactElement {
         >
           <div className={styles.defaultContainer}>
             <CircleErrorIcon />
-            Use Default Provider
+            {t('Use Default Provider')}
           </div>
         </Button>
       ) : null}

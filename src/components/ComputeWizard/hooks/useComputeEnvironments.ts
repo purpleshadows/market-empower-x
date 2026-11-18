@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ComputeEnvironment } from '@oceanprotocol/lib'
 import { getComputeEnvironments } from '@utils/provider'
+import { translate } from '@utils/i18n'
 
 interface UseComputeEnvironmentsParams {
   serviceEndpoint?: string
@@ -28,7 +29,8 @@ export function useComputeEnvironments({
       setComputeEnvs(envs)
     } catch (error) {
       const message =
-        (error as Error)?.message || 'Failed to load compute environments'
+        (error as Error)?.message ||
+        translate('Failed to load compute environments')
       setComputeEnvsError(message)
     } finally {
       setIsLoadingComputeEnvs(false)

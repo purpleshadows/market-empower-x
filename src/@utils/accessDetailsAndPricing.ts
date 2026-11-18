@@ -19,6 +19,7 @@ import axios, { CancelToken } from 'axios'
 import { getUserOrders } from './aquarius'
 import { AssetPrice } from '../@types/AssetPrice'
 import { getConsumeMarketFeeWei } from './consumeMarketFee'
+import { translate } from './i18n'
 import {
   isBridgedV4Asset,
   getV4SourceDid,
@@ -71,7 +72,7 @@ export function getProviderInitializationErrorMessage(error: unknown): string {
       ? error.message
       : typeof error === 'string'
       ? error
-      : 'Provider initialization failed.'
+      : translate('Provider initialization failed.')
 
   return rawMessage.trim().startsWith('{')
     ? getErrorMessage(rawMessage)
@@ -187,7 +188,10 @@ export async function getOrderPriceAndFees(
       message.includes('ConsumableCodes.CREDENTIAL_NOT_IN_ALLOW_LIST') ||
       message.includes('denied with code: 3')
     ) {
-      message = `Consumer address not found in allow list for service ${asset.id}. Access has been denied.`
+      message = translate(
+        'Consumer address not found in allow list for service {did}. Access has been denied.',
+        { did: asset.id }
+      )
     }
     // Customize error message for accountId included in deny list
     if (
@@ -195,7 +199,10 @@ export async function getOrderPriceAndFees(
       message.includes('ConsumableCodes.CREDENTIAL_IN_DENY_LIST') ||
       message.includes('denied with code: 4')
     ) {
-      message = `Consumer address found in deny list for service ${asset.id}. Access has been denied.`
+      message = translate(
+        'Consumer address found in deny list for service {did}. Access has been denied.',
+        { did: asset.id }
+      )
     }
     throw new Error(message)
   }

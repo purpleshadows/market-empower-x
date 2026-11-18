@@ -24,6 +24,7 @@ import { getObjectPropertyByPath } from '@utils/index'
 import { ComputeEnvironment, FileInfo } from '@oceanprotocol/lib'
 import ErrorSVG from '@images/circle_error.svg'
 import { ResourceType } from 'src/@types/ResourceType'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -158,6 +159,7 @@ export default function Input(props: Partial<InputProps>): ReactElement {
     errorClassName,
     ...inputElementProps
   } = props
+  const { t } = useI18n()
   const isFormikField = typeof field !== 'undefined'
   // TODO: this feels hacky as it assumes nested `values` store. But we can't use the
   // `useField()` hook in here to get `meta.error` so we have to match against form?.errors?
@@ -189,7 +191,7 @@ export default function Input(props: Partial<InputProps>): ReactElement {
         <Label htmlFor={props.name}>
           {label}
           {props.required && (
-            <span title="Required" className={styles.required}>
+            <span title={t('Required')} className={styles.required}>
               *
             </span>
           )}
@@ -217,7 +219,8 @@ export default function Input(props: Partial<InputProps>): ReactElement {
           <ErrorMessage name={field.name}>
             {(msg) => {
               if (typeof msg === 'string') {
-                return msg
+                // validation messages are English keys: shown translated
+                return t(msg)
               } else if (Array.isArray(msg) && msg[0] && (msg[0] as any).url) {
                 return (msg[0] as any).url
               } else if (msg && typeof msg === 'object' && (msg as any).url) {

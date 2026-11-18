@@ -22,6 +22,7 @@ import { customProviderUrl } from '../../app.config.cjs'
 import type { KeyValuePair } from 'src/@types/KeyValuePair'
 import { Signer } from 'ethers'
 import { toast } from 'react-toastify'
+import { translate } from './i18n'
 import { Service } from 'src/@types/ddo/Service'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { ResourceType } from 'src/@types/ResourceType'
@@ -508,7 +509,7 @@ export async function downloadFile(
       const details =
         cleanProviderMessage ||
         statusText ||
-        'Provider returned an empty error response.'
+        translate('Provider returned an empty error response.')
 
       console.error('[Download File Error]', {
         status: response.status,
@@ -518,7 +519,12 @@ export async function downloadFile(
         providerUrl: service.serviceEndpoint || customProviderUrl
       })
 
-      throw new Error(`Download failed (${response.status}): ${details}`)
+      throw new Error(
+        translate('Download failed ({status}): {details}', {
+          status: response.status,
+          details
+        })
+      )
     }
 
     const blob = await response.blob()

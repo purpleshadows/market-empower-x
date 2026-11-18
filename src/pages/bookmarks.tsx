@@ -5,9 +5,11 @@ import router from 'next/router'
 import Bookmarks from '@components/Bookmarks'
 import content from '../../content/pages/bookmarks.json'
 import styles from './bookmarks.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function PageBookmarks(): ReactElement {
-  const { title, description } = content
+  const { tc } = useI18n()
+  const { title, description } = tc(content)
 
   return (
     <Page

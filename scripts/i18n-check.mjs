@@ -40,7 +40,20 @@ const CONTENT_SKIP_KEYS = new Set([
   'language',
   'date',
   'dateFormat',
-  'ctaTo'
+  'ctaTo',
+  // links of a checkbox's options; the 404 page translates its action titles
+  'actions',
+  // form field size and step status: values the code reads
+  'size',
+  'status',
+  // site and cookie settings, a select's style and a header-name example
+  'siteUrl',
+  'siteImage',
+  'cookieName',
+  'selectStyle',
+  'placeholder_value',
+  // field values that show a field's disclaimer (compared with the form value)
+  'disclaimerValues'
 ])
 // Content that is data, not interface text.
 const CONTENT_EXCLUDE = new Set([
@@ -115,6 +128,10 @@ const contentFiles = [
   )
 ]
 const walkJson = (value, file, key) => {
+  // 'actions' are skipped, but link objects ({ title, url }, the 404 page)
+  // show their title through t(action.title): count those titles as used.
+  if (key === 'actions' && Array.isArray(value))
+    value.forEach((a) => typeof a?.title === 'string' && add(a.title, file))
   if (key && CONTENT_SKIP_KEYS.has(key)) return
   if (typeof value === 'string') add(value, file)
   else if (Array.isArray(value)) value.forEach((v) => walkJson(v, file))

@@ -3,12 +3,14 @@ import { toast } from 'react-toastify'
 import { ssiEnabled } from 'app.config.cjs'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
 import { Credential } from 'src/@types/ddo/Credentials'
+import { translate } from '@utils/i18n'
 
 export function useOpaServerChangeNotification(
   scopeId: string,
   serviceEndpoint: string,
   credentials: Credential | undefined,
-  message: string
+  // English text marked with msg(); translated when the toast is shown
+  text: string
 ): void {
   useEffect(() => {
     if (!ssiEnabled) return
@@ -48,7 +50,7 @@ export function useOpaServerChangeNotification(
       })
 
       if (hasChanged) {
-        toast.info(message, { toastId, autoClose: false })
+        toast.info(translate(text), { toastId, autoClose: false })
       }
     }
 
@@ -57,5 +59,5 @@ export function useOpaServerChangeNotification(
       cancelled = true
       toast.dismiss(toastId)
     }
-  }, [scopeId, serviceEndpoint, credentials, message])
+  }, [scopeId, serviceEndpoint, credentials, text])
 }

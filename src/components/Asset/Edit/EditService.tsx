@@ -46,6 +46,8 @@ import { assetStateToNumber } from '@utils/assetState'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
 import { useOpaServerChangeNotification } from './useOpaServerChangeNotification'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 export default function EditService({
   asset,
@@ -57,6 +59,7 @@ export default function EditService({
   accessDetails: AccessDetails | undefined
 }): ReactElement {
   const { debug } = useUserPreferences()
+  const { t, tc } = useI18n()
   const { fetchAsset, isAssetNetwork } = useAsset()
   const { address: accountId } = useAccount()
   const chainId = useChainId()
@@ -76,7 +79,9 @@ export default function EditService({
     `${asset.id}-${service.id}`,
     service.serviceEndpoint,
     service.credentials,
-    'The OPA server URL has changed. Save this service to update it in the asset.'
+    msg(
+      'The OPA server URL has changed. Save this service to update it in the asset.'
+    )
   )
 
   useEffect(() => {
@@ -304,7 +309,7 @@ export default function EditService({
       }
 
       // Edit succeeded
-      setSuccess(content.form.success)
+      setSuccess(tc(content).form.success)
       resetForm()
     } catch (error) {
       LoggerInstance.error(error.message)
@@ -337,12 +342,12 @@ export default function EditService({
       {({ isSubmitting, values }) =>
         isSubmitting || hasFeedback ? (
           <EditFeedback
-            loading="Updating service..."
+            loading={t('Updating service...')}
             error={error}
             success={success}
             setError={setError}
             successAction={{
-              name: 'Back to Asset',
+              name: t('Back to Asset'),
               onClick: async () => {
                 await fetchAsset()
               },
@@ -352,7 +357,7 @@ export default function EditService({
         ) : (
           <>
             <FormEditService
-              data={content.form.data}
+              data={tc(content.form.data)}
               chainId={asset.credentialSubject?.chainId}
               service={service}
               accessDetails={accessDetails}

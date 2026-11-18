@@ -7,21 +7,23 @@ import Info from '@images/info.svg'
 import AvailableNetworks from '@components/Publish/AvailableNetworks'
 import useNetworkMetadata from '@hooks/useNetworkMetadata'
 import { useAccount } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export default function Title({
   networkId
 }: {
   networkId: number
 }): ReactElement {
+  const { t, tc } = useI18n()
   const { address: accountId } = useAccount()
   const { isSupportedOceanNetwork } = useNetworkMetadata()
 
   return (
     <div className={styles.titleContainer}>
-      <span className={styles.titleText}>{content.title}</span>
+      <span className={styles.titleText}>{tc(content).title}</span>
       {networkId && (
         <>
-          <span className={styles.intoText}>into</span>
+          <span className={styles.intoText}>{t('into')}</span>
           <div className={styles.networkContainer}>
             <NetworkName
               networkId={networkId}

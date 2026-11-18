@@ -11,6 +11,9 @@ import InProgress from '@images/inProgress.svg'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import Button from '../atoms/Button'
 import Loader from '@shared/atoms/Loader'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
+import { computeStatusLabel } from '@utils/computeStatus'
 
 const ComputeJobs = ({
   asset,
@@ -19,6 +22,7 @@ const ComputeJobs = ({
   asset?: AssetExtended
   refetchTrigger?: number
 }) => {
+  const { t } = useI18n()
   const [jobs, setJobs] = useState<ComputeJobMetaData[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -81,7 +85,7 @@ const ComputeJobs = ({
         }
       } catch (err) {
         console.error('Error fetching compute jobs:', err)
-        setError('Failed to load compute jobs. Please try again.')
+        setError(translate('Failed to load compute jobs. Please try again.'))
         setJobs([])
       } finally {
         if (type === 'init') setIsLoading(false)
@@ -98,7 +102,7 @@ const ComputeJobs = ({
   const header = useMemo(
     () => (
       <div className={styles.headerRow}>
-        <h1 className={styles.title}>Your Compute Jobs</h1>
+        <h1 className={styles.title}>{t('Your Compute Jobs')}</h1>
         <Button
           style="gradient"
           className={styles.refreshButton}
@@ -110,18 +114,18 @@ const ComputeJobs = ({
               <Loader />
             </div>
           ) : (
-            'Refresh'
+            t('Refresh')
           )}
         </Button>
       </div>
     ),
-    [fetchComputeJobs, isRefreshing]
+    [fetchComputeJobs, isRefreshing, t]
   )
 
   if (isLoading) {
     return (
       <div className={styles.container}>
-        <h1 className={styles.title}>Your Compute Jobs</h1>
+        <h1 className={styles.title}>{t('Your Compute Jobs')}</h1>
         <div className={styles.loading}>
           <Loader />
         </div>
@@ -132,7 +136,7 @@ const ComputeJobs = ({
   if (error) {
     return (
       <div className={styles.container}>
-        <h1 className={styles.title}>Your Compute Jobs</h1>
+        <h1 className={styles.title}>{t('Your Compute Jobs')}</h1>
         <div className={styles.error}>{error}</div>
       </div>
     )
@@ -142,7 +146,7 @@ const ComputeJobs = ({
     return (
       <div className={styles.container}>
         {header}
-        <div className={styles.empty}>No compute jobs found</div>
+        <div className={styles.empty}>{t('No compute jobs found')}</div>
       </div>
     )
   }
@@ -152,13 +156,13 @@ const ComputeJobs = ({
       {header}
 
       {jobs.length === 0 ? (
-        <div className={styles.empty}>No compute jobs found</div>
+        <div className={styles.empty}>{t('No compute jobs found')}</div>
       ) : (
         <div className={styles.jobsTable}>
           <div className={styles.tableHeader}>
-            <div className={styles.statusColumn}>STATUS</div>
-            <div className={styles.actionsColumn}>ACTIONS</div>
-            <div className={styles.finishedColumn}>FINISHED</div>
+            <div className={styles.statusColumn}>{t('STATUS')}</div>
+            <div className={styles.actionsColumn}>{t('ACTIONS')}</div>
+            <div className={styles.finishedColumn}>{t('FINISHED')}</div>
           </div>
 
           {jobs.map((job) => {
@@ -188,7 +192,9 @@ const ComputeJobs = ({
                     ) : (
                       <InProgress className={styles.statusIcon} />
                     )}
-                    <div className={styles.statusText}>{job.statusText}</div>
+                    <div className={styles.statusText}>
+                      {computeStatusLabel(job.statusText, t)}
+                    </div>
                   </div>
                 </div>
                 <div className={styles.actionsCell}>
@@ -198,7 +204,7 @@ const ComputeJobs = ({
                   {dateFinishedMs ? (
                     <Time date={dateFinishedMs.toString()} isUnix relative />
                   ) : (
-                    'In progress'
+                    t('In progress')
                   )}
                 </div>
               </div>

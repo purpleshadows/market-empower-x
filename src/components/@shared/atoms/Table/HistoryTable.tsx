@@ -232,31 +232,32 @@ export default function HistoryTable({
       })
 
       columns.forEach((col) => {
-        if (col.name === 'DID') return
+        // Export field names stay English: columns keep their English name in
+        // `id` and show a translated `name`.
+        const field = String(col.id ?? col.name)
+        if (field === 'DID') return
 
         const value = col.selector(asset)
 
-        if (col.name === 'Asset') {
+        if (field === 'Asset') {
           exportedAsset.Asset = asset.credentialSubject?.metadata?.name
-        } else if (col.name === 'Network') {
+        } else if (field === 'Network') {
           const networkData = getNetworkDataById(
             networksList,
             asset.credentialSubject.chainId
           )
-          exportedAsset[col.name as string] = getNetworkDisplayName(networkData)
+          exportedAsset[field] = getNetworkDisplayName(networkData)
           exportedAsset.chainId = asset.credentialSubject.chainId
-        } else if (col.name === 'Transaction ID') {
-          exportedAsset[col.name as string] =
-            asset.indexedMetadata?.event?.txid || ''
-        } else if (col.name === 'Time') {
-          exportedAsset[col.name as string] = asset.credentialSubject?.metadata
-            ?.created
+        } else if (field === 'Transaction ID') {
+          exportedAsset[field] = asset.indexedMetadata?.event?.txid || ''
+        } else if (field === 'Time') {
+          exportedAsset[field] = asset.credentialSubject?.metadata?.created
             ? new Date(
                 asset.credentialSubject.metadata.created
               ).toLocaleString()
             : ''
         } else {
-          exportedAsset[col.name as string] = value
+          exportedAsset[field] = value
         }
       })
       return exportedAsset

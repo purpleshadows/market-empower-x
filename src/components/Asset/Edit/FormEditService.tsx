@@ -17,6 +17,7 @@ import ContainerForm from '@components/@shared/atoms/ContainerForm'
 import SSIPoliciesSection from './SSIPoliciesSection'
 import AccessRulesSection from '@components/Publish/AccessPolicies/AccessRulesSection'
 import SectionContainer from '@components/@shared/SectionContainer/SectionContainer'
+import { useI18n } from '@context/I18n'
 
 export default function FormEditService({
   data,
@@ -33,6 +34,12 @@ export default function FormEditService({
   assetType: string
   existingFileType?: string
 }): ReactElement {
+  const { t, tc } = useI18n()
+  const publishServiceFields = useMemo(() => tc(content.services.fields), [tc])
+  const consumerParametersFields = useMemo(
+    () => tc(consumerParametersContent.consumerParameters.fields),
+    [tc]
+  )
   const formUniqueId = service.id
   const { values, setFieldValue } = useFormikContext<ServiceEditForm>()
   const hasNormalizedExistingFileRef = useRef(false)
@@ -55,7 +62,7 @@ export default function FormEditService({
     {
       name: `access-${formUniqueId}-download`,
       value: 'access',
-      title: accessTypeOptionsTitles[0],
+      title: t(accessTypeOptionsTitles[0]),
       icon: <IconDownload />,
       // BoxSelection component is not a Formik component
       // so we need to handle checked state manually.
@@ -64,7 +71,7 @@ export default function FormEditService({
     {
       name: `access-${formUniqueId}-compute`,
       value: 'compute',
-      title: accessTypeOptionsTitles[1],
+      title: t(accessTypeOptionsTitles[1]),
       icon: <IconCompute />,
       checked: values.access === 'compute'
     }
@@ -205,23 +212,23 @@ export default function FormEditService({
           name="providerUrl"
           disabled={true}
         />
-        <SectionContainer title="File" border padding="16px">
+        <SectionContainer title={t('File')} border padding="16px">
           <Field
-            {...getFieldContent('files', content.services.fields)}
+            {...getFieldContent('files', publishServiceFields)}
             component={Input}
             name="files"
             activeFileType={existingFileType}
             existingFilePlaceholder={
               existingFileType
-                ? '[Encrypted file - URL not available for editing]'
+                ? t('[Encrypted file - URL not available for editing]')
                 : undefined
             }
             showExistingFileNotice={showExistingFileNotice}
           />
         </SectionContainer>
-        <SectionContainer title="Sample File" border padding="16px">
+        <SectionContainer title={t('Sample File')} border padding="16px">
           <Field
-            {...getFieldContent('links', content.services.fields)}
+            {...getFieldContent('links', publishServiceFields)}
             component={Input}
             name="links"
           />
@@ -253,10 +260,7 @@ export default function FormEditService({
         />
         {values.usesConsumerParameters && (
           <Field
-            {...getFieldContent(
-              'consumerParameters',
-              consumerParametersContent.consumerParameters.fields
-            )}
+            {...getFieldContent('consumerParameters', consumerParametersFields)}
             component={Input}
             name="consumerParameters"
             type="consumerParametersBuilder"

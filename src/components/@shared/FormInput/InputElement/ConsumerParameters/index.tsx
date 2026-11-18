@@ -8,6 +8,7 @@ import DefaultInput from './DefaultInput'
 import OptionsInput from './OptionsInput'
 import styles from './index.module.css'
 import TypeInput from './TypeInput'
+import { useI18n } from '@context/I18n'
 
 export const defaultConsumerParam: FormConsumerParameter = {
   name: '',
@@ -27,6 +28,7 @@ export const paramTypes: FormConsumerParameter['type'][] = [
 ]
 
 export function ConsumerParameters(props: InputProps): ReactElement {
+  const { t } = useI18n()
   const [field, , helpers] = useField<FormConsumerParameter[]>(props.name)
 
   const [tabIndex, setTabIndex] = useState(0)
@@ -46,7 +48,7 @@ export function ConsumerParameters(props: InputProps): ReactElement {
             title:
               param?.name?.length > 15
                 ? `${param?.name?.slice(0, 15)}...`
-                : param?.name || 'New parameter',
+                : param?.name || t('New parameter'),
             content: (
               <div>
                 {props.fields?.map((subField: InputProps) => {

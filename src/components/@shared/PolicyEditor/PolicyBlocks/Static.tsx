@@ -1,9 +1,9 @@
 import { ReactElement } from 'react'
 import { Field } from 'formik'
 import Input from '../../FormInput'
-import { getFieldContent } from '@utils/form'
 import styles from './Block.module.css'
-import fields from '../editor.json'
+import { getPolicyFieldContent } from '../fieldContent'
+import { useI18n } from '@context/I18n'
 import DeleteButton from '../../DeleteButton/DeleteButton'
 import InputGroup from '../../FormInput/InputGroup'
 
@@ -22,6 +22,7 @@ export default function StaticPolicyBlock({
   onDelete,
   readOnly = false
 }: StaticPolicyBlockProps): ReactElement {
+  const { t } = useI18n()
   const fieldName =
     innerIndex !== undefined
       ? `${name}.requestCredentials[${index}].policies[${innerIndex}].name`
@@ -31,7 +32,7 @@ export default function StaticPolicyBlock({
     <div className={styles.block}>
       <InputGroup>
         <Field
-          {...getFieldContent('staticPolicy', fields)}
+          {...getPolicyFieldContent('staticPolicy', t)}
           component={Input}
           name={fieldName}
           readOnly={readOnly}

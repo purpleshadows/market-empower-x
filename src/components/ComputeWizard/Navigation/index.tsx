@@ -6,12 +6,15 @@ import { useComputeStepCompletion } from '@hooks/useComputeStepCompletion'
 import styles from './index.module.css'
 import CheckmarkIcon from '@images/checkmark.svg'
 import { getDatasetSteps } from '@components/ComputeWizard/_steps'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 interface NavigationProps {
   flow: ComputeFlow
 }
 
 export default function Navigation({ flow }: NavigationProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue }: FormikContextType<FormComputeData> =
     useFormikContext()
   const isAlgorithmFlow = flow === 'algorithm'
@@ -23,7 +26,7 @@ export default function Navigation({ flow }: NavigationProps): ReactElement {
     ? getDatasetSteps(hasUserParamsStep, withoutDataset)
     : getDatasetSteps(hasUserParamsStep, withoutDataset).map((step) => ({
         ...step,
-        title: step.step === 1 ? 'Select Algorithm' : step.title
+        title: step.step === 1 ? msg('Select Algorithm') : step.title
       }))
   const lastCompletedStep = getLastCompletedStep()
   const progressTargetIdx = Math.min(lastCompletedStep + 1, steps.length)
@@ -62,9 +65,17 @@ export default function Navigation({ flow }: NavigationProps): ReactElement {
                 }
               }}
               aria-current={isActive ? 'step' : undefined}
-              aria-label={`Step ${step.step}: ${step.title}${
-                isCompleted ? ' (completed)' : ''
-              }`}
+              aria-label={
+                isCompleted
+                  ? t('Step {step}: {title} (completed)', {
+                      step: step.step,
+                      title: t(step.title)
+                    })
+                  : t('Step {step}: {title}', {
+                      step: step.step,
+                      title: t(step.title)
+                    })
+              }
               ref={(el) => {
                 stepRefs.current[step.step - 1] = el
               }}
@@ -81,7 +92,7 @@ export default function Navigation({ flow }: NavigationProps): ReactElement {
                   isActive ? styles.activeStepLabel : styles.inactiveStepLabel
                 }`}
               >
-                {step.title}
+                {t(step.title)}
               </span>
             </div>
           )

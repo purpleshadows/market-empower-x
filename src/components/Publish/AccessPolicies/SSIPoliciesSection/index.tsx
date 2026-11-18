@@ -5,6 +5,7 @@ import { PolicyEditor } from '@components/@shared/PolicyEditor'
 import SectionContainer from '../../../@shared/SectionContainer/SectionContainer'
 import Input from '@shared/FormInput'
 import appConfig from 'app.config.cjs'
+import { useI18n } from '@context/I18n'
 
 interface SSIPoliciesSectionProps {
   defaultPolicies: string[]
@@ -15,6 +16,7 @@ export default function SSIPoliciesSection({
   defaultPolicies,
   defaultSelectedPolicies
 }: SSIPoliciesSectionProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<FormPublishData>()
 
   const [enabled, setEnabled] = useState(false)
@@ -46,17 +48,20 @@ export default function SSIPoliciesSection({
     <>
       <Input
         name="enableSSI"
-        label="Enable SSI Policies"
+        label={t('Enable SSI Policies')}
         type="checkbox"
         options={['Enable SSI Policies']}
+        optionTitles={[t('Enable SSI Policies')]}
         checked={enabled}
         onChange={handleToggleSSI}
         hideLabel={true}
       />
       {enabled && (
         <SectionContainer
-          title="SSI Policies"
-          help="Self-sovereign identity (SSI) policies define verification requirements for asset consumers. Configure which credentials and verification policies are required to access this asset."
+          title={t('SSI Policies')}
+          help={t(
+            'Self-sovereign identity (SSI) policies define verification requirements for asset consumers. Configure which credentials and verification policies are required to access this asset.'
+          )}
         >
           <PolicyEditor
             credentials={values.credentials}

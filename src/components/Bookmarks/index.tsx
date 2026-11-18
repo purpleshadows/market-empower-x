@@ -22,6 +22,7 @@ import ExpandedServices from './BookmarksTable/ExpandedServices'
 import BookmarksSkeleton from './BookmarksTable/Skeleton'
 import { buildBookmarkColumns } from './BookmarksTable/columns'
 import styles from './Bookmarks.module.css'
+import { useI18n } from '@context/I18n'
 
 const BOOKMARKS_PAGE_SIZE = 10
 
@@ -39,6 +40,7 @@ export default function Bookmarks(): ReactElement {
   const [selectedRows, setSelectedRows] = useState<AssetExtended[]>([])
   const [clearSelected, setClearSelected] = useState(false)
   const newCancelToken = useCancelToken()
+  const { t } = useI18n()
 
   const pinnedRef = useRef<AssetExtended[]>()
   pinnedRef.current = pinned
@@ -69,8 +71,8 @@ export default function Bookmarks(): ReactElement {
   }, [selectedRows, removeBookmarks])
 
   const columns = useMemo(
-    () => buildBookmarkColumns(handleRemove),
-    [handleRemove]
+    () => buildBookmarkColumns(handleRemove, t),
+    [handleRemove, t]
   )
 
   const [currentPage, setCurrentPage] = useState(1)
@@ -83,6 +85,11 @@ export default function Bookmarks(): ReactElement {
   useEffect(() => {
     if (page !== currentPage) setCurrentPage(page)
   }, [page, currentPage])
+
+  // The catalogue link sits where {link} is in the translated sentence.
+  const [emptyBefore, emptyAfter = ''] = t(
+    'Your bookmarks will appear here. Go to the {link} and save your favourite assets by clicking the bookmark icon on the asset card or from the asset details page.'
+  ).split('{link}')
 
   const paginatedData = pinned?.slice(
     (page - 1) * BOOKMARKS_PAGE_SIZE,
@@ -138,9 +145,11 @@ export default function Bookmarks(): ReactElement {
         {selectedRows.length > 0 && (
           <div className={styles.bulkBar}>
             <span className={styles.bulkCount}>
-              {selectedRows.length} selected
+              {selectedRows.length === 1
+                ? t('1 selected')
+                : t('{count} selected', { count: selectedRows.length })}
             </span>
-            <DeleteButton text="Remove" onClick={handleRemoveSelected} />
+            <DeleteButton text={t('Remove')} onClick={handleRemoveSelected} />
           </div>
         )}
         {isLoading && !pinned ? (
@@ -152,15 +161,14 @@ export default function Bookmarks(): ReactElement {
             isLoading={isLoading}
             emptyMessage={
               chainIds.length === 0 ? (
-                'No network selected'
+                t('No network selected')
               ) : (
                 <>
-                  Your bookmarks will appear here. Go to the{' '}
+                  {emptyBefore}
                   <Link href="/search?sort=indexedMetadata.event.block&sortOrder=desc">
-                    catalogue
-                  </Link>{' '}
-                  and save your favourite assets by clicking the bookmark icon
-                  on the asset card or from the asset details page.
+                    {t('catalogue')}
+                  </Link>
+                  {emptyAfter}
                 </>
               )
             }

@@ -11,6 +11,7 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import Link from 'next/link'
 import Tooltip from '@shared/atoms/Tooltip'
 import InfoIcon from '@images/info.svg'
+import { useI18n } from '@context/I18n'
 
 interface DatasetSelectionDataset extends AssetSelectionAsset {
   checked: boolean
@@ -34,6 +35,7 @@ export default function DatasetSelection({
   disabled?: boolean
   onChange?: (value: string) => void
 }): JSX.Element {
+  const { t } = useI18n()
   const [searchValue, setSearchValue] = useState('')
   const [filteredDatasets, setfilteredDatasets] = useState<
     DatasetSelectionDataset[]
@@ -62,7 +64,7 @@ export default function DatasetSelection({
   return (
     <div className={styles.root}>
       <SearchSection
-        placeholder="Search for Datasets"
+        placeholder={t('Search for Datasets')}
         value={searchValue}
         onChange={setSearchValue}
         disabled={disabled}
@@ -71,7 +73,7 @@ export default function DatasetSelection({
         {!filteredDatasets ? (
           <Loader />
         ) : filteredDatasets.length === 0 ? (
-          <Empty message="No datasets found." />
+          <Empty message={t('No datasets found.')} />
         ) : (
           <>
             {filteredDatasets.map((dataset) => {
@@ -80,7 +82,7 @@ export default function DatasetSelection({
               const descriptionText =
                 dataset.description ||
                 dataset.serviceDescription ||
-                'No description available.'
+                t('No description available.')
               return (
                 <div
                   key={selectionValue}
@@ -138,7 +140,7 @@ export default function DatasetSelection({
                           <button
                             type="button"
                             className={styles.updateInfoButton}
-                            aria-label="Why is this dataset unavailable?"
+                            aria-label={t('Why is this dataset unavailable?')}
                             onClick={(event) => event.stopPropagation()}
                           >
                             <InfoIcon className={styles.updateInfoIcon} />
@@ -158,10 +160,10 @@ export default function DatasetSelection({
                         }}
                       >
                         {dataset.selectionDisabled
-                          ? 'Update required'
+                          ? t('Update required')
                           : isSelected
-                          ? 'Selected'
-                          : 'Select'}
+                          ? t('Selected')
+                          : t('Select')}
                       </Button>
                     </div>
                   </div>

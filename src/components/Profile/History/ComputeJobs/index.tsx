@@ -1,4 +1,4 @@
-import { ReactElement, useState } from 'react'
+import { ReactElement } from 'react'
 import Time from '@shared/atoms/Time'
 import Table, { TableOceanColumn } from '@shared/atoms/Table'
 import Button from '@shared/atoms/Button'
@@ -10,6 +10,8 @@ import styles from './index.module.css'
 import AssetListTitle from '@shared/AssetListTitle'
 import { useAccount } from 'wagmi'
 import ComputeJobsSkeleton from './Skeleton'
+import { useI18n } from '@context/I18n'
+import { computeStatusLabel } from '@utils/computeStatus'
 // import { getAsset } from '@utils/aquarius'
 // import { useCancelToken } from '@hooks/useCancelToken'
 // import { getPdf } from '@utils/invoice/createInvoice'
@@ -32,6 +34,7 @@ export default function ComputeJobs({
 }): ReactElement {
   const { address: accountId } = useAccount()
   const { chainIds } = useUserPreferences()
+  const { t } = useI18n()
 
   // const [loadingInvoice, setLoadingInvoice] = useState<string | null>(null)
   // const [pdfUrls, setPdfUrls] = useState({})
@@ -132,7 +135,7 @@ export default function ComputeJobs({
 
   const columns: TableOceanColumn<ComputeJobMetaData>[] = [
     {
-      name: 'Algorithm',
+      name: t('Algorithm'),
       selector: (row) => (
         <AssetListTitle
           did={row.algorithm ? row.algorithm.documentId : null}
@@ -141,15 +144,15 @@ export default function ComputeJobs({
       )
     },
     {
-      name: 'Network',
+      name: t('Network'),
       selector: (row) => <NetworkName networkId={row.networkId} />
     },
     {
-      name: 'Provider',
+      name: t('Provider'),
       selector: (row) => <span title={row.providerUrl}>{row.providerUrl}</span>
     },
     {
-      name: 'Created',
+      name: t('Created'),
       selector: (row) =>
         row.dateFinished ? (
           <Time
@@ -166,7 +169,7 @@ export default function ComputeJobs({
         )
     },
     {
-      name: 'Finished',
+      name: t('Finished'),
       selector: (row) =>
         row.dateFinished ? (
           <Time
@@ -183,11 +186,13 @@ export default function ComputeJobs({
         )
     },
     {
-      name: 'Status',
-      selector: (row) => <Status>{row.statusText}</Status>
+      name: t('Status'),
+      selector: (row) => (
+        <Status>{computeStatusLabel(row.statusText, t)}</Status>
+      )
     },
     {
-      name: 'Actions',
+      name: t('Actions'),
       selector: (row) => <Details job={row} />
     }
     // {
@@ -278,7 +283,7 @@ export default function ComputeJobs({
     // }
   ]
 
-  const [columnsMinimal] = useState([columns[5], columns[6], columns[4]])
+  const columnsMinimal = [columns[5], columns[6], columns[4]]
 
   return accountId ? (
     <>
@@ -286,13 +291,13 @@ export default function ComputeJobs({
         <Button
           style="text"
           size="small"
-          title="Refresh compute jobs"
+          title={t('Refresh compute jobs')}
           onClick={async () => await refetchJobs(true)}
           disabled={isLoading}
           className={styles.refresh}
         >
           <Refresh />
-          Refresh
+          {t('Refresh')}
         </Button>
       )}
       {isLoading && !jobs?.length ? (
@@ -304,12 +309,12 @@ export default function ComputeJobs({
           isLoading={isLoading}
           defaultSortFieldId="row.dateCreated"
           defaultSortAsc={false}
-          emptyMessage={chainIds.length === 0 ? 'No network selected' : null}
+          emptyMessage={chainIds.length === 0 ? t('No network selected') : null}
           onChangePage={async () => await refetchJobs(true)}
         />
       )}
     </>
   ) : (
-    <div>Please connect your wallet.</div>
+    <div>{t('Please connect your wallet.')}</div>
   )
 }

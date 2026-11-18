@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useRef } from 'react'
+import { ReactElement, useEffect, useMemo, useRef } from 'react'
 import { Field, Form, useFormikContext } from 'formik'
 import Input from '@shared/FormInput'
 import FormActions from './FormActions'
@@ -35,12 +35,22 @@ import {
   normalizeDockerImageReference
 } from '@utils/docker'
 import DockerRegistryChecksum from '@shared/DockerRegistryChecksum'
+import { useI18n } from '@context/I18n'
 
-const { data } = content.form
-const assetTypeOptionsTitles = getFieldContent('type', data).options
+// Option values stay in English (they are compared and stored).
+const assetTypeOptionsTitles = getFieldContent(
+  'type',
+  content.form.data
+).options
 
 export default function FormEditMetadata(): ReactElement {
   const { asset } = useAsset()
+  const { t, tc } = useI18n()
+  const data = useMemo(() => tc(content.form.data), [tc])
+  const consumerParametersFields = useMemo(
+    () => tc(consumerParametersContent.consumerParameters.fields),
+    [tc]
+  )
   const { values, setFieldTouched, setFieldValue } =
     useFormikContext<MetadataEditForm>()
   const firstPageLoad = useRef<boolean>(true)
@@ -72,13 +82,13 @@ export default function FormEditMetadata(): ReactElement {
   const assetTypeOptions: BoxSelectionOption[] = [
     {
       name: assetTypeOptionsTitles[0].toLowerCase(),
-      title: assetTypeOptionsTitles[0],
+      title: t(assetTypeOptionsTitles[0]),
       checked: values.type === assetTypeOptionsTitles[0].toLowerCase(),
       icon: <IconDataset />
     },
     {
       name: assetTypeOptionsTitles[1].toLowerCase(),
-      title: assetTypeOptionsTitles[1],
+      title: t(assetTypeOptionsTitles[1]),
       checked: values.type === assetTypeOptionsTitles[1].toLowerCase(),
       icon: <IconAlgorithm />
     }
@@ -164,7 +174,7 @@ export default function FormEditMetadata(): ReactElement {
 
       setFieldValue('uploadedLicense', license)
     } catch (err) {
-      toast.error('Could not upload file')
+      toast.error(t('Could not upload file'))
       LoggerInstance.error(err)
       setFieldValue('uploadedLicense', undefined)
       onError()
@@ -273,7 +283,7 @@ export default function FormEditMetadata(): ReactElement {
         </SectionContainer>
         {asset.credentialSubject?.metadata?.type === 'algorithm' && (
           <>
-            <SectionContainer title="Docker configuration" required>
+            <SectionContainer title={t('Docker configuration')} required>
               <Field
                 {...getFieldContent('containerImage', data)}
                 component={Input}
@@ -330,7 +340,7 @@ export default function FormEditMetadata(): ReactElement {
               <Field
                 {...getFieldContent(
                   'consumerParameters',
-                  consumerParametersContent.consumerParameters.fields
+                  consumerParametersFields
                 )}
                 component={Input}
                 name="consumerParameters"
@@ -360,9 +370,9 @@ export default function FormEditMetadata(): ReactElement {
           name="assetState"
         />
 
-        <SectionContainer title="License" required>
+        <SectionContainer title={t('License')} required>
           <Field
-            {...getFieldContent('licenseTypeSelection', content.form.data)}
+            {...getFieldContent('licenseTypeSelection', data)}
             component={Input}
             name="useRemoteLicense"
           />
@@ -370,7 +380,7 @@ export default function FormEditMetadata(): ReactElement {
           {values.useRemoteLicense ? (
             <div className={styles.licenseUploadContainer}>
               <Label htmlFor="license">
-                License File <span className={styles.required}>*</span>
+                {t('License File')} <span className={styles.required}>*</span>
               </Label>
               <FileUpload
                 fileName={values.uploadedLicense?.name}
@@ -379,7 +389,7 @@ export default function FormEditMetadata(): ReactElement {
                     ?.size as number | undefined
                 }
                 fileType={primaryUploadedLicenseDocument?.fileType}
-                buttonLabel="Upload File"
+                buttonLabel={t('Upload File')}
                 setFileItem={handleLicenseFileUpload}
                 buttonStyle="accent"
                 disabled={!!primaryUploadedLicenseDocument}
@@ -391,7 +401,7 @@ export default function FormEditMetadata(): ReactElement {
           ) : (
             <div className={styles.licenseUrlContainer}>
               <Field
-                {...getFieldContent('license', content.form.data)}
+                {...getFieldContent('license', data)}
                 component={Input}
                 name="licenseUrl"
               />

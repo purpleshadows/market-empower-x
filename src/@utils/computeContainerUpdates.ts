@@ -1,9 +1,12 @@
 import { getHash } from '@oceanprotocol/lib'
 import { Asset } from 'src/@types/Asset'
 import { PublisherTrustedAlgorithms, Service } from 'src/@types/ddo/Service'
+import { msg } from './i18n'
 
-export const CONTAINER_UPDATE_REQUIRED_MESSAGE =
+// English; translated where it is set as a selection's disabled reason.
+export const CONTAINER_UPDATE_REQUIRED_MESSAGE = msg(
   'The algorithm metadata and dataset allowlist checksums do not match. The algorithm owner must verify the algorithm metadata, and the dataset owner must refresh the selected algorithm checksums.'
+)
 
 export function getExplicitTrustedAlgorithm(
   datasetService: Service,

@@ -32,6 +32,7 @@ import ExpandedServices from './ExpandedServices'
 import { truncateDid } from '@utils/string'
 import ExplorerLink from '@shared/ExplorerLink'
 import Time from '@shared/atoms/Time'
+import { useI18n } from '@context/I18n'
 
 // 6 cols: Asset | DID | Network | Time | Transaction ID | Sales
 const headerWidths = ['55%', '60%', '70%', '55%', '60%', '50%']
@@ -113,14 +114,18 @@ export default function HistoryData({
   const { ownAccount } = useProfile()
   const { filters, ignorePurgatory } = useFilter()
   const { networksList } = useNetworkMetadata()
+  const { t } = useI18n()
 
+  // `id` stays English: HistoryTable's export uses it as the field name.
   const columns: TableOceanColumn<AssetExtended>[] = useMemo(
     () => [
       {
-        name: 'Asset',
+        id: 'Asset',
+        name: t('Asset'),
         selector: (asset) => <AssetTitle asset={asset} maxTitleLength={80} />
       },
       {
+        id: 'DID',
         name: 'DID',
         selector: (asset) => (
           <span className={styles.identifier} title={asset.id}>
@@ -129,7 +134,8 @@ export default function HistoryData({
         )
       },
       {
-        name: 'Network',
+        id: 'Network',
+        name: t('Network'),
         selector: (asset) => {
           const networkData = getNetworkDataById(
             networksList,
@@ -144,14 +150,16 @@ export default function HistoryData({
         }
       },
       {
-        name: 'Time',
+        id: 'Time',
+        name: t('Time'),
         selector: (asset) => {
           const created = asset.credentialSubject?.metadata?.created
           return created ? <Time date={created} relative /> : '-'
         }
       },
       {
-        name: 'Transaction ID',
+        id: 'Transaction ID',
+        name: t('Transaction ID'),
         selector: (asset) => {
           const txid = asset.indexedMetadata?.event?.txid
           if (!txid) return ''
@@ -168,12 +176,13 @@ export default function HistoryData({
         }
       },
       {
-        name: 'Sales',
+        id: 'Sales',
+        name: t('Sales'),
         selector: (asset) => getOrders(asset),
         maxWidth: '5rem'
       }
     ],
-    [networksList]
+    [networksList, t]
   )
   const activeChainIds = useMemo(
     () => validatedSupportedChains || [],
@@ -389,7 +398,7 @@ export default function HistoryData({
             paginationPerPage={9}
             emptyMessage={
               validatedSupportedChains.length === 0
-                ? 'No network selected'
+                ? t('No network selected')
                 : null
             }
             exportEnabled={hasVisibleResults}
@@ -424,6 +433,6 @@ export default function HistoryData({
       </div>
     </div>
   ) : (
-    <div>Please connect your wallet.</div>
+    <div>{t('Please connect your wallet.')}</div>
   )
 }

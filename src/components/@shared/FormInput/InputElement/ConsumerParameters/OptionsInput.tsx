@@ -5,10 +5,12 @@ import { ErrorMessage, Field, useFormikContext } from 'formik'
 import { getObjectPropertyByPath } from '@utils/index'
 import FormAlignedKeyValue from '../KeyValueInput/FormAlignedKeyValue'
 import styles from './OptionsInput.module.css'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
 export default function OptionsInput(props: any): ReactElement {
+  const { t } = useI18n()
   const { errors, touched } = useFormikContext<FormPublishData>()
 
   const hasError = (): boolean =>
@@ -22,13 +24,15 @@ export default function OptionsInput(props: any): ReactElement {
         {...props}
         component={FormAlignedKeyValue}
         uniqueKeys
-        keyPlaceholder="value"
-        valuePlaceholder="label"
+        keyPlaceholder={t('value')}
+        valuePlaceholder={t('label')}
       />
 
       {hasError() && (
         <div className={styles.error}>
-          <ErrorMessage name={props.name} />
+          <ErrorMessage name={props.name}>
+            {(msg) => (typeof msg === 'string' ? t(msg) : msg)}
+          </ErrorMessage>
         </div>
       )}
     </div>

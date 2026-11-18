@@ -10,8 +10,10 @@ import InputElement from '@shared/FormInput/InputElement'
 import isUrl from 'is-url-superb'
 import { isCID } from '@utils/ipfs'
 import { StorageType } from '@utils/provider'
+import { useI18n } from '@context/I18n'
 
 export interface URLInputProps {
+  /** English text, shown translated (pass msg('…')) */
   submitText: string
   handleButtonClick(e: React.SyntheticEvent, data: string): void
   isLoading: boolean
@@ -60,6 +62,7 @@ export default function URLInput({
   inputType = 'url',
   ...props
 }: URLInputProps): ReactElement {
+  const { t } = useI18n()
   const [field, meta] = useField(name)
   const [isButtonDisabled, setIsButtonDisabled] = useState(true)
   const inputValues = (props as any)?.value
@@ -127,7 +130,7 @@ export default function URLInput({
             {submitText === 'Validate' ? (
               <PublishButton
                 icon="validate"
-                text={submitText}
+                text={t(submitText)}
                 buttonStyle="primary"
                 onClick={(e: React.SyntheticEvent) => {
                   e.preventDefault()
@@ -145,7 +148,7 @@ export default function URLInput({
                 }}
                 disabled={isActionButtonDisabled}
               >
-                {isLoading ? <Loader variant="white" /> : submitText}
+                {isLoading ? <Loader variant="white" /> : t(submitText)}
               </Button>
             )}
 
@@ -163,7 +166,7 @@ export default function URLInput({
           <ErrorMessage name={field.name}>
             {(msg) => {
               if (typeof msg === 'string') {
-                return msg
+                return t(msg)
               } else if (Array.isArray(msg) && (msg as any)[0]?.url) {
                 return (msg as any)[0].url
               } else if (msg && typeof msg === 'object' && (msg as any).url) {

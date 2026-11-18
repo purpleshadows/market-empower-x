@@ -41,6 +41,8 @@ import { useUserPreferences } from '@context/UserPreferences'
 import { useSsiWallet } from '@context/SsiWallet'
 import { useProfile } from '@context/Profile'
 import { secondsToString } from '@utils/ddo'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 import {
   getAlgorithmAssetSelectionListForComputeWizard,
   getAlgorithmsForAsset
@@ -313,6 +315,7 @@ export default function ComputeWizardController({
   mode,
   rerunConfig
 }: ControllerProps): ReactElement {
+  const { t } = useI18n()
   useUserPreferences()
   const { isAssetNetwork } = useAsset()
   const { isConnected } = useAccount()
@@ -656,14 +659,14 @@ export default function ComputeWizardController({
       )
 
       if (!selectedComputeEnv || !selectedComputeEnv.id || !selectedResources)
-        throw new Error('Error getting compute environment!')
+        throw new Error(translate('Error getting compute environment!'))
 
       if (
         isAlgorithmFlow &&
         !formValues?.withoutDataset &&
         !effectiveDatasetServices.length
       ) {
-        throw new Error('Please select at least one dataset.')
+        throw new Error(translate('Please select at least one dataset.'))
       }
 
       const actualAlgorithmAsset = isAlgorithmFlow
@@ -680,7 +683,8 @@ export default function ComputeWizardController({
 
       const algoServices = actualAlgorithmAsset.credentialSubject.services || []
       const algoIndex = algoServices.findIndex((s) => s.id === algoServiceId)
-      if (algoIndex === -1) throw new Error('Algorithm serviceId not found.')
+      if (algoIndex === -1)
+        throw new Error(translate('Algorithm serviceId not found.'))
 
       actualAlgoService = algoServices[algoIndex]
       actualSvcIndex = algoIndex
@@ -692,7 +696,12 @@ export default function ComputeWizardController({
             (s) => s.id === service.id
           )
           if (datasetIndex === -1)
-            throw new Error(`ServiceId ${service.id} not found in ${asset.id}`)
+            throw new Error(
+              translate('ServiceId {serviceId} not found in {did}', {
+                serviceId: service.id,
+                did: asset.id
+              })
+            )
 
           return {
             asset,
@@ -742,7 +751,9 @@ export default function ComputeWizardController({
 
       if (!paymentTokenAddress) {
         throw new Error(
-          'No payment token selected. Please choose a price token in C2D Environment Configuration.'
+          translate(
+            'No payment token selected. Please choose a price token in C2D Environment Configuration.'
+          )
         )
       }
 
@@ -795,7 +806,9 @@ export default function ComputeWizardController({
       })
 
       if (!initResult)
-        throw new Error('Error initializing provider for compute job')
+        throw new Error(
+          translate('Error initializing provider for compute job')
+        )
 
       setDatasetOrderPriceAndFees(
         initResult.datasetResponses?.[0]?.datasetOrderPriceResponse
@@ -813,7 +826,9 @@ export default function ComputeWizardController({
       }
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Failed to initialize provider.'
+        err instanceof Error
+          ? err.message
+          : translate('Failed to initialize provider.')
       if (isDockerRegistryAuthError(err)) {
         setError(undefined)
         await formikRef.current?.setFieldValue(
@@ -878,7 +893,10 @@ export default function ComputeWizardController({
         if (!cancelled) setError(undefined)
       } catch (err) {
         if (!cancelled) {
-          setError((err as Error)?.message || 'Failed to load compute assets.')
+          setError(
+            (err as Error)?.message ||
+              translate('Failed to load compute assets.')
+          )
         }
       } finally {
         if (!cancelled) setIsLoading(false)
@@ -904,7 +922,7 @@ export default function ComputeWizardController({
   useEffect(() => {
     const newError = error
     if (!newError) return
-    const errorMsg = newError + '. Please retry.'
+    const errorMsg = translate('{error}. Please retry.', { error: newError })
     toast.error(errorMsg)
   }, [error])
 
@@ -983,7 +1001,7 @@ export default function ComputeWizardController({
       } = await initPriceAndFees(datasetServices, formikValues, true)
 
       if (!datasetResponses || !selectedComputeEnv || !selectedResources) {
-        throw new Error('Missing compute initialization data.')
+        throw new Error(translate('Missing compute initialization data.'))
       }
 
       const { output, encryptionKey } = createComputeOutput(
@@ -1051,12 +1069,12 @@ export default function ComputeWizardController({
           'MetaMask Tx Signature: User denied'
         )
       ) {
-        toast.info('Transaction was cancelled by user')
+        toast.info(t('Transaction was cancelled by user'))
         return
       }
 
       const message =
-        (error as Error)?.message || 'Failed to start compute job.'
+        (error as Error)?.message || t('Failed to start compute job.')
       if (!isDockerRegistryAuthError(error)) {
         setError(message)
       }
@@ -1093,7 +1111,7 @@ export default function ComputeWizardController({
             const result = await checkVerifierSessionId(sessionId)
             if (!result?.success) {
               toast.error(
-                'Credentials expired. Please re-verify your credentials.'
+                t('Credentials expired. Please re-verify your credentials.')
               )
               return
             }
@@ -1110,7 +1128,7 @@ export default function ComputeWizardController({
         !values.termsAndConditions ||
         !values.acceptPublishingLicense
       ) {
-        toast.error('Please complete all required fields.')
+        toast.error(t('Please complete all required fields.'))
         return
       }
 
@@ -1130,7 +1148,7 @@ export default function ComputeWizardController({
           values.queueMaxWaitTimeUnit
         )
       ) {
-        toast.error('Please enter a valid maximum waiting time.')
+        toast.error(t('Please enter a valid maximum waiting time.'))
         return
       }
 
@@ -1138,7 +1156,9 @@ export default function ComputeWizardController({
         selectEnvAndResources(values)
       if (!selectedComputeEnv || !selectedResources) {
         toast.error(
-          'Please configure the compute environment resources before proceeding.'
+          t(
+            'Please configure the compute environment resources before proceeding.'
+          )
         )
         return
       }
@@ -1149,7 +1169,7 @@ export default function ComputeWizardController({
         (!values.dataset || values.dataset.length === 0)
       ) {
         toast.error(
-          'Please select at least one dataset to run against the algorithm.'
+          t('Please select at least one dataset to run against the algorithm.')
         )
         return
       }
@@ -1164,7 +1184,7 @@ export default function ComputeWizardController({
       } else {
         actualSelectedDataset = [asset]
         if (!actualSelectedAlgorithm) {
-          toast.error('Please select an algorithm before continuing.')
+          toast.error(t('Please select an algorithm before continuing.'))
           return
         }
       }
@@ -1235,7 +1255,7 @@ export default function ComputeWizardController({
         error?.message?.includes('User denied') ||
         error?.message?.includes('MetaMask Tx Signature: User denied')
       ) {
-        toast.info('Transaction was cancelled by user')
+        toast.info(t('Transaction was cancelled by user'))
         return
       }
 
@@ -1254,7 +1274,9 @@ export default function ComputeWizardController({
       !datasetServices.length &&
       !formikValues?.withoutDataset
     ) {
-      toast.error('Please select at least one dataset before calculating fees.')
+      toast.error(
+        t('Please select at least one dataset before calculating fees.')
+      )
       return
     }
 
@@ -1272,13 +1294,13 @@ export default function ComputeWizardController({
         true,
         false
       )
-      toast.error('Enter both the registry username and password.')
+      toast.error(t('Enter both the registry username and password.'))
       return
     }
 
     try {
       await initPriceAndFees(datasetServices, formikValues, false)
-      toast.info('Compute provider initialized successfully.')
+      toast.info(t('Compute provider initialized successfully.'))
     } catch {
       // Initialization errors are surfaced once through initError.
     }

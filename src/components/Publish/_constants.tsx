@@ -20,6 +20,7 @@ import { Compute } from 'src/@types/ddo/Service'
 import { AdditionalCredentials } from './AdditionalCredentials'
 import { AccessPolicies } from './AccessPolicies'
 import { createEmptyUrlFileInfo } from './_license'
+import { msg } from '@utils/i18n'
 
 export const wizardSteps: StepContent[] = [
   {
@@ -180,6 +181,15 @@ export const algorithmContainerPresets: MetadataAlgorithmContainer[] = [
     entrypoint: 'python $ALGO',
     checksum: ''
   }
+]
+
+// Step names of content/publish/feedback.json, listed for the translation
+// checker ('name' keys of content files are not collected); Submission/Feedback
+// shows them translated.
+export const PUBLISH_FEEDBACK_NAMES = [
+  msg('Create Tokens & Pricing'),
+  msg('Construct & Encrypt DDO'),
+  msg('Publish DDO')
 ]
 
 export const initialPublishFeedback: PublishFeedback = contentFeedback

@@ -1,5 +1,6 @@
 import type { EscrowContract } from '@oceanprotocol/lib'
 import { Contract, formatUnits } from 'ethers'
+import { translate } from '@utils/i18n'
 import { getFirstEscrowAuthorization } from './escrowAuthorization'
 
 export async function prepareEscrowPayment({
@@ -70,11 +71,11 @@ export async function prepareEscrowPayment({
     if (allowance < depositAmount) {
       const approval = await erc20.approve(escrowAddress, depositAmount)
       if (!approval) {
-        throw new Error('Escrow token approval was not confirmed.')
+        throw new Error(translate('Escrow token approval was not confirmed.'))
       }
       const receipt = await approval.wait()
       if (receipt?.status !== 1) {
-        throw new Error('Escrow token approval was not confirmed.')
+        throw new Error(translate('Escrow token approval was not confirmed.'))
       }
     }
   }
@@ -106,11 +107,15 @@ export async function prepareEscrowPayment({
     decimals
   )
   if (!transaction) {
-    throw new Error('Escrow payment was not confirmed. Please try again.')
+    throw new Error(
+      translate('Escrow payment was not confirmed. Please try again.')
+    )
   }
   const receipt = await transaction.wait()
   if (receipt?.status !== 1) {
-    throw new Error('Escrow payment was not confirmed. Please try again.')
+    throw new Error(
+      translate('Escrow payment was not confirmed. Please try again.')
+    )
   }
   onPrepared?.()
   return true

@@ -11,6 +11,7 @@ import { JsonRpcProvider } from 'ethers'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { truncateDid } from '@utils/string'
 import styles from './HistoryData.module.css'
+import { useI18n } from '@context/I18n'
 
 interface HistoryServiceStats {
   datatokenAddress?: string
@@ -85,9 +86,13 @@ function getServicePrice(
   return { value, tokenSymbol }
 }
 
-function formatPrice(value: number, tokenSymbol?: string): string {
+function formatPrice(
+  value: number,
+  tokenSymbol: string | undefined,
+  freeLabel: string
+): string {
   const amount = Number.isFinite(value) ? value : 0
-  if (amount === 0) return 'Free'
+  if (amount === 0) return freeLabel
   return tokenSymbol ? `${amount} ${tokenSymbol}` : `${amount}`
 }
 
@@ -103,6 +108,7 @@ export default function ExpandedServices({
   data: AssetExtended
 }): ReactElement {
   const { approvedBaseTokens } = useMarketMetadata()
+  const { t } = useI18n()
   const services = data.credentialSubject?.services || []
   const [fetchedTokenSymbols, setFetchedTokenSymbols] = useState<
     Record<string, string>
@@ -177,7 +183,9 @@ export default function ExpandedServices({
   if (!services.length) {
     return (
       <div className={styles.expanded}>
-        <div className={styles.servicesCard}>No services for this asset.</div>
+        <div className={styles.servicesCard}>
+          {t('No services for this asset.')}
+        </div>
       </div>
     )
   }
@@ -186,13 +194,13 @@ export default function ExpandedServices({
     <div className={styles.expanded}>
       <div className={styles.servicesCard}>
         <div className={styles.expandedHeader}>
-          <div className={styles.expandedNameHeader}>Service name</div>
-          <div className={styles.expandedServiceId}>Service ID</div>
-          <div className={styles.expandedType}>Type</div>
-          <div className={styles.expandedDatatoken}>Datatoken</div>
-          <div className={styles.expandedSales}>Sales</div>
-          <div className={styles.expandedPrice}>Price</div>
-          <div className={styles.expandedRevenue}>Revenue</div>
+          <div className={styles.expandedNameHeader}>{t('Service name')}</div>
+          <div className={styles.expandedServiceId}>{t('Service ID')}</div>
+          <div className={styles.expandedType}>{t('Type')}</div>
+          <div className={styles.expandedDatatoken}>{t('Datatoken')}</div>
+          <div className={styles.expandedSales}>{t('Sales')}</div>
+          <div className={styles.expandedPrice}>{t('Price')}</div>
+          <div className={styles.expandedRevenue}>{t('Revenue')}</div>
         </div>
         {services.map((service, index) => {
           const serviceStats = getServiceStats(
@@ -211,7 +219,7 @@ export default function ExpandedServices({
           const sales = serviceStats?.orders || 0
           const revenue = sales * price.value
           const isCompute = service.type === 'compute'
-          const typeLabel = isCompute ? 'Compute' : 'Download'
+          const typeLabel = isCompute ? t('Compute') : t('Download')
 
           return (
             <div
@@ -220,7 +228,7 @@ export default function ExpandedServices({
             >
               <div className={styles.expandedName}>
                 <span className={styles.serviceNameText} title={service.name}>
-                  {service.name || `Service ${index + 1}`}
+                  {service.name || t('Service {number}', { number: index + 1 })}
                 </span>
               </div>
               <div className={styles.expandedServiceId}>
@@ -236,7 +244,7 @@ export default function ExpandedServices({
               </div>
               <div className={styles.expandedSales}>{sales}</div>
               <div className={styles.expandedPrice}>
-                {formatPrice(price.value, price.tokenSymbol)}
+                {formatPrice(price.value, price.tokenSymbol, t('Free'))}
               </div>
               <div className={styles.expandedRevenue}>
                 {formatRevenue(revenue, price.tokenSymbol)}

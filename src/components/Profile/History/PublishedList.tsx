@@ -12,6 +12,7 @@ import { useFilter, Filters } from '@context/Filter'
 import { useDebouncedCallback } from 'use-debounce'
 import { useUserPreferences } from '@context/UserPreferences'
 import { State } from 'src/@types/ddo/State'
+import { useI18n } from '@context/I18n'
 
 const defaultAssetStates = [
   State.Active,
@@ -32,6 +33,7 @@ export default function PublishedList({
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState<number>(1)
   const newCancelToken = useCancelToken()
+  const { t } = useI18n()
   const filtersKey = JSON.stringify(filters || {})
   const supportedChainsKey = JSON.stringify(validatedSupportedChains || [])
 
@@ -123,6 +125,6 @@ export default function PublishedList({
       </div>
     </div>
   ) : (
-    <div>Please connect your wallet.</div>
+    <div>{t('Please connect your wallet.')}</div>
   )
 }

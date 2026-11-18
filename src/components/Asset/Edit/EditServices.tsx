@@ -5,12 +5,14 @@ import ServiceCard from '../AssetContent/ServiceCard'
 import AddServiceCard from './AddServiceCard'
 import styles from './index.module.css'
 import { AssetExtended } from 'src/@types/AssetExtended'
+import { useI18n } from '@context/I18n'
 
 export default function EditServices({
   asset
 }: {
   asset: AssetExtended
 }): ReactElement {
+  const { t } = useI18n()
   const [selectedService, setSelectedService] = useState<number | undefined>() // -1 is the new service, undefined is none
 
   return (
@@ -34,8 +36,11 @@ export default function EditServices({
           <div className={styles.servicesHeader}>
             <h3>
               {selectedService === -1
-                ? 'Add a new service'
-                : `Edit service ${asset.credentialSubject?.services[selectedService].name}`}
+                ? t('Add a new service')
+                : t('Edit service {name}', {
+                    name: asset.credentialSubject?.services[selectedService]
+                      .name
+                  })}
             </h3>
           </div>
 

@@ -12,6 +12,7 @@ import Pagination from '@components/@shared/Pagination'
 import { useAccount } from 'wagmi'
 import SearchSection from '@shared/SearchSection'
 import Link from 'next/link'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -63,6 +64,7 @@ export default function AssetSelection({
   priceOnRight?: boolean
   assetSelectionFooterAction?: ReactNode
 }): JSX.Element {
+  const { t } = useI18n()
   const [searchValue, setSearchValue] = useState('')
   const [filteredAssets, setFilteredAssets] = useState<AssetSelectionAsset[]>(
     []
@@ -151,7 +153,7 @@ export default function AssetSelection({
         {!assets ? (
           <Loader />
         ) : assets && !assets.length ? (
-          <Empty message="No assets found." />
+          <Empty message={t('No assets found.')} />
         ) : (
           <>
             {paginatedAssets.map((asset: AssetSelectionAsset) => (
@@ -211,7 +213,7 @@ export default function AssetSelection({
                       >
                         <Badge
                           isValid={false}
-                          verifiedService="Access denied"
+                          verifiedService={t('Access denied')}
                         />
                       </Tooltip>
                     )}

@@ -2,9 +2,9 @@ import { ReactElement } from 'react'
 import { Field } from 'formik'
 import Button from '../../atoms/Button'
 import Input from '../../FormInput'
-import { getFieldContent } from '@utils/form'
 import styles from './Block.module.css'
-import fields from '../editor.json'
+import { getPolicyFieldContent } from '../fieldContent'
+import { useI18n } from '@context/I18n'
 import DeleteButton from '../../DeleteButton/DeleteButton'
 import { credentialFieldOptions } from '../constant/credentialFields'
 
@@ -27,6 +27,7 @@ export default function CustomPolicyBlock({
   onValueChange,
   credentialType
 }: CustomPolicyBlockProps): ReactElement {
+  const { t } = useI18n()
   function newRule() {
     if (!policy.rules) {
       policy.rules = []
@@ -47,7 +48,7 @@ export default function CustomPolicyBlock({
     <div className={styles.block}>
       <div className={styles.header}>
         <Field
-          {...getFieldContent('name', fields)}
+          {...getPolicyFieldContent('name', t)}
           component={Input}
           name={`${name}.requestCredentials[${index}].policies[${innerIndex}].name`}
           required
@@ -60,7 +61,8 @@ export default function CustomPolicyBlock({
           <div key={ruleIndex} className={styles.ruleRow}>
             <div className={styles.fieldContainer}>
               <label htmlFor={`customPolicy.rules.${index}.leftValue`}>
-                Credential field<span className={styles.required}>*</span>
+                {t('Credential field')}
+                <span className={styles.required}>*</span>
               </label>
               <Field
                 as="select"
@@ -68,7 +70,7 @@ export default function CustomPolicyBlock({
                 className={styles.ruleInput}
                 required
               >
-                <option value="">Select field</option>
+                <option value="">{t('Select field')}</option>
                 {options.map((field) => (
                   <option key={field} value={field}>
                     {field}
@@ -77,13 +79,13 @@ export default function CustomPolicyBlock({
               </Field>
             </div>
             <Field
-              {...getFieldContent('operator', fields)}
+              {...getPolicyFieldContent('operator', t)}
               component={Input}
               name={`${name}.requestCredentials[${index}].policies[${innerIndex}].rules[${ruleIndex}].operator`}
               className={styles.operatorInput}
             />
             <Field
-              {...getFieldContent('rightValue', fields)}
+              {...getPolicyFieldContent('rightValue', t)}
               component={Input}
               name={`${name}.requestCredentials[${index}].policies[${innerIndex}].rules[${ruleIndex}].rightValue`}
               className={styles.ruleInput}
@@ -98,7 +100,7 @@ export default function CustomPolicyBlock({
           onClick={newRule}
           className={styles.newArgument}
         >
-          New rule
+          {t('New rule')}
         </Button>
       </div>
     </div>

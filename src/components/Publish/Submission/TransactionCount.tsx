@@ -1,5 +1,6 @@
 import ExplorerLink from '@shared/ExplorerLink'
 import styles from './TransactionCount.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function TransactionCount({
   txCount,
@@ -10,17 +11,20 @@ export default function TransactionCount({
   chainId: number
   txHash: string
 }) {
+  const { t } = useI18n()
   return txHash ? (
     <ExplorerLink
       networkId={chainId}
       path={`/tx/${txHash}`}
       className={styles.txHash}
     >
-      View Transaction
+      {t('View Transaction')}
     </ExplorerLink>
   ) : (
     <span className={styles.txHash}>
-      {txCount} Transaction{txCount > 1 ? 's' : ''}
+      {txCount > 1
+        ? t('{count} Transactions', { count: txCount })
+        : t('{count} Transaction', { count: txCount })}
     </span>
   )
 }

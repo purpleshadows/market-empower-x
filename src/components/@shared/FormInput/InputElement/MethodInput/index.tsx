@@ -5,6 +5,7 @@ import InputGroup from '@shared/FormInput/InputGroup'
 import InputElement from '@shared/FormInput/InputElement'
 import Download2Icon from '@images/download2.svg'
 import { StorageType } from '@utils/provider'
+import { useI18n } from '@context/I18n'
 
 export interface MethodInputProps {
   handleButtonClick(method: string): void
@@ -27,6 +28,7 @@ export default function MethodInput({
   storageType: _storageType,
   ...props
 }: MethodInputProps): ReactElement {
+  const { t } = useI18n()
   const [field, meta] = useField(name)
   const [methodSelected, setMethod] = useState(field?.value[0]?.method || 'get')
 
@@ -80,7 +82,9 @@ export default function MethodInput({
 
       {meta.touched && meta.error && (
         <div className={styles.error}>
-          <ErrorMessage name={field.name} />
+          <ErrorMessage name={field.name}>
+            {(msg) => (typeof msg === 'string' ? t(msg) : msg)}
+          </ErrorMessage>
         </div>
       )}
     </>

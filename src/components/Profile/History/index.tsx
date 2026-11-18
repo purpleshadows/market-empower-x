@@ -11,6 +11,8 @@ import { LoggerInstance } from '@oceanprotocol/lib'
 import { useAccount } from 'wagmi'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import HistoryData from './HistoryData'
+import { useI18n } from '@context/I18n'
+import { TranslateVars } from '@utils/i18n'
 
 interface HistoryTab {
   title: string
@@ -23,20 +25,21 @@ function getTabs(
   jobs: ComputeJobMetaData[],
   isLoadingJobs: boolean,
   refetchJobs: boolean,
-  setRefetchJobs: any
+  setRefetchJobs: any,
+  t: (text: string, vars?: TranslateVars) => string
 ): HistoryTab[] {
   const defaultTabs: HistoryTab[] = [
     {
-      title: 'Published',
+      title: t('Published'),
       content: <PublishedList accountId={accountId} />
     },
     {
-      title: 'Downloads',
+      title: t('Downloads'),
       content: <Downloads accountId={accountId} />
     }
   ]
   const computeTab: HistoryTab = {
-    title: 'Compute Jobs',
+    title: t('Compute Jobs'),
     content: (
       <ComputeJobs
         jobs={jobs}
@@ -50,7 +53,7 @@ function getTabs(
   }
 
   const history: HistoryTab = {
-    title: 'History',
+    title: t('History'),
     content: <HistoryData accountId={accountId} />
   }
   if (accountId === userAccountId) {
@@ -77,6 +80,7 @@ export default function HistoryPage({
   const signer = useEthersSigner()
   const { chainIds } = useUserPreferences()
   const newCancelToken = useCancelToken()
+  const { t } = useI18n()
 
   const [refetchJobs, setRefetchJobs] = useState(false)
   const [isLoadingJobs, setIsLoadingJobs] = useState(false)
@@ -148,7 +152,8 @@ export default function HistoryPage({
     jobs,
     isLoadingJobs,
     refetchJobs,
-    setRefetchJobs
+    setRefetchJobs,
+    t
   )
 
   return (

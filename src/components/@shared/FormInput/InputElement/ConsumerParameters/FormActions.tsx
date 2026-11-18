@@ -9,6 +9,7 @@ import {
 import { getObjectPropertyByPath } from '@utils/index'
 import { defaultConsumerParam } from '.'
 import { toast } from 'react-toastify'
+import { useI18n } from '@context/I18n'
 
 export default function FormActions({
   fieldName,
@@ -21,6 +22,7 @@ export default function FormActions({
   onParameterAdded?: (index: number) => void
   onParameterDeleted?: (previousIndex: number) => void
 }): ReactElement {
+  const { t } = useI18n()
   const { errors, setFieldTouched, validateField } =
     useFormikContext<FormPublishData>()
   const [field, , helpers] = useField<FormConsumerParameter[]>(fieldName)
@@ -42,7 +44,9 @@ export default function FormActions({
     // Check errors on current tab before creating a new param
     if (getObjectPropertyByPath(errors, `${field.name}[${index}]`)) {
       toast.error(
-        'Cannot add new parameter. Current parameter definition contains errors.'
+        t(
+          'Cannot add new parameter. Current parameter definition contains errors.'
+        )
       )
       return
     }
@@ -70,7 +74,7 @@ export default function FormActions({
           deleteParameter(index)
         }}
       >
-        Delete parameter
+        {t('Delete parameter')}
       </Button>
       <Button
         style="primary"
@@ -80,7 +84,7 @@ export default function FormActions({
           addParameter(index)
         }}
       >
-        Add new parameter
+        {t('Add new parameter')}
       </Button>
     </div>
   )

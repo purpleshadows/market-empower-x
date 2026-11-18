@@ -9,58 +9,69 @@ import {
   normalizeDockerImageReference,
   parseDockerImageReference
 } from '@utils/docker'
+import { msg, translate } from '@utils/i18n'
+
+// Messages are functions so they are translated when the form validates,
+// in the language chosen at that moment.
 
 const validationRequestCredentials = {
-  format: Yup.string().required('Required'),
-  type: Yup.string().required('Required'),
+  format: Yup.string().required(() => translate('Required')),
+  type: Yup.string().required(() => translate('Required')),
   policies: Yup.array().of(
     Yup.object().shape({
       type: Yup.string(),
       name: Yup.string()
         .when('type', {
           is: 'staticPolicy',
-          then: (shema) => shema.required('Required')
+          then: (shema) => shema.required(() => translate('Required'))
         })
         .when('type', {
           is: 'customUrlPolicy',
-          then: (shema) => shema.required('Required')
+          then: (shema) => shema.required(() => translate('Required'))
         })
         .when('type', {
           is: 'customPolicy',
           then: (shema) =>
             shema
-              .required('Required')
-              .matches(/^[A-Za-z]+$/, 'Only letters A–Z are allowed')
+              .required(() => translate('Required'))
+              .matches(/^[A-Za-z]+$/, () =>
+                translate('Only letters A–Z are allowed')
+              )
         }),
       args: Yup.array().when('type', {
         is: 'parameterizedPolicy',
-        then: (shema) => shema.of(Yup.string().required('Required'))
+        then: (shema) =>
+          shema.of(Yup.string().required(() => translate('Required')))
       }),
       policy: Yup.string().when('type', {
         is: 'parameterizedPolicy',
-        then: (shema) => shema.required('Required')
+        then: (shema) => shema.required(() => translate('Required'))
       }),
       policyUrl: Yup.string().when('type', {
         is: 'customUrlPolicy',
         then: (shema) =>
           shema
-            .required('Required')
-            .test('isValidUrl', 'Invalid URL format', (value) => {
-              if (!value) return false
-              const trimmedValue = value.trim()
-              if (
-                !trimmedValue.startsWith('http://') &&
-                !trimmedValue.startsWith('https://')
-              ) {
-                return false
+            .required(() => translate('Required'))
+            .test(
+              'isValidUrl',
+              () => translate('Invalid URL format'),
+              (value) => {
+                if (!value) return false
+                const trimmedValue = value.trim()
+                if (
+                  !trimmedValue.startsWith('http://') &&
+                  !trimmedValue.startsWith('https://')
+                ) {
+                  return false
+                }
+                try {
+                  const url = new URL(trimmedValue)
+                  return url.protocol === 'http:' || url.protocol === 'https:'
+                } catch {
+                  return false
+                }
               }
-              try {
-                const url = new URL(trimmedValue)
-                return url.protocol === 'http:' || url.protocol === 'https:'
-              } catch {
-                return false
-              }
-            })
+            )
       }),
       arguments: Yup.array()
         .when('type', {
@@ -68,8 +79,8 @@ const validationRequestCredentials = {
           then: (shema) =>
             shema.of(
               Yup.object().shape({
-                name: Yup.string().required('Required'),
-                value: Yup.string().required('Required')
+                name: Yup.string().required(() => translate('Required')),
+                value: Yup.string().required(() => translate('Required'))
               })
             )
         })
@@ -78,8 +89,8 @@ const validationRequestCredentials = {
           then: (shema) =>
             shema.of(
               Yup.object().shape({
-                name: Yup.string().required('Required'),
-                value: Yup.string().required('Required')
+                name: Yup.string().required(() => translate('Required')),
+                value: Yup.string().required(() => translate('Required'))
               })
             )
         }),
@@ -88,9 +99,9 @@ const validationRequestCredentials = {
         then: (shema) =>
           shema.of(
             Yup.object().shape({
-              leftValue: Yup.string().required('Required'),
-              operator: Yup.string().required('Required'),
-              rightValue: Yup.string().required('Required')
+              leftValue: Yup.string().required(() => translate('Required')),
+              operator: Yup.string().required(() => translate('Required')),
+              rightValue: Yup.string().required(() => translate('Required'))
             })
           )
       })
@@ -99,40 +110,48 @@ const validationRequestCredentials = {
 }
 
 const validationVpPolicy = {
-  type: Yup.string().required('Required'),
+  type: Yup.string().required(() => translate('Required')),
   name: Yup.mixed().when('type', {
     is: 'staticVpPolicy',
     then: (shema) =>
-      shema.test('static-name', 'Required', (value) => {
-        if (typeof value === 'string') return value.trim().length > 0
-        if (
-          value &&
-          typeof value === 'object' &&
-          typeof (value as any).policy === 'string'
-        ) {
-          return (value as any).policy.trim().length > 0
+      shema.test(
+        'static-name',
+        () => translate('Required'),
+        (value) => {
+          if (typeof value === 'string') return value.trim().length > 0
+          if (
+            value &&
+            typeof value === 'object' &&
+            typeof (value as any).policy === 'string'
+          ) {
+            return (value as any).policy.trim().length > 0
+          }
+          return false
         }
-        return false
-      })
+      )
   }),
   policy: Yup.string().when('type', {
     is: 'argumentVpPolicy',
-    then: (shema) => shema.required('Required')
+    then: (shema) => shema.required(() => translate('Required'))
   }),
   args: Yup.string().when('type', {
     is: 'argumentVpPolicy',
-    then: (shema) => shema.required('Required')
+    then: (shema) => shema.required(() => translate('Required'))
   }),
   url: Yup.string().when('type', {
     is: 'externalEvpForwardVpPolicy',
     then: (shema) =>
-      shema.test('isValidUrlOpt', 'Invalid URL format', (value) => {
-        // Optional here to avoid transient invalid state; main enforcement occurs on credentials.externalEvpForwardUrl
-        if (!value) return true
-        const trimmedValue = value.trim()
-        const pattern = /^https?:\/\/\S+$/i
-        return pattern.test(trimmedValue)
-      })
+      shema.test(
+        'isValidUrlOpt',
+        () => translate('Invalid URL format'),
+        (value) => {
+          // Optional here to avoid transient invalid state; main enforcement occurs on credentials.externalEvpForwardUrl
+          if (!value) return true
+          const trimmedValue = value.trim()
+          const pattern = /^https?:\/\/\S+$/i
+          return pattern.test(trimmedValue)
+        }
+      )
   })
 }
 
@@ -140,14 +159,16 @@ const validationCredentials = {
   requestCredentials: Yup.array().of(
     Yup.object().shape(validationRequestCredentials)
   ),
-  vcPolicies: Yup.array().of(Yup.string().required('Required')),
+  vcPolicies: Yup.array().of(
+    Yup.string().required(() => translate('Required'))
+  ),
   vpPolicies: Yup.array().of(Yup.object().shape(validationVpPolicy)),
   allow: Yup.array().of(Yup.string()).nullable(),
   deny: Yup.array().of(Yup.string()).nullable(),
   allowInputValue: Yup.string().nullable(),
   externalEvpForwardUrl: Yup.string().test(
     'external-evp-url',
-    'Invalid URL format',
+    () => translate('Invalid URL format'),
     function (value) {
       const vpPolicies = (this.parent as any)?.vpPolicies || []
       const hasExternal = vpPolicies.some(
@@ -166,16 +187,24 @@ const validationCredentials = {
 
 export const metadataValidationSchema = Yup.object().shape({
   name: Yup.string()
-    .min(4, (param) => `Title must be at least ${param.min} characters`)
-    .required('Required'),
-  description: Yup.string().required('Required').min(10),
+    .min(4, (param) =>
+      translate('Title must be at least {min} characters', { min: param.min })
+    )
+    .required(() => translate('Required')),
+  description: Yup.string()
+    .required(() => translate('Required'))
+    .min(10, (param) =>
+      translate('Description must be at least {min} characters', {
+        min: param.min
+      })
+    ),
   copyrightHolder: Yup.string().nullable(),
-  providedBy: testOptionalUrl('Provided By must be a valid URL.'),
+  providedBy: testOptionalUrl(msg('Provided By must be a valid URL.')),
   links: Yup.array()
     .of(
       Yup.object().shape({
         key: Yup.string(),
-        value: testOptionalUrl('Each link must be a valid URL.')
+        value: testOptionalUrl(msg('Each link must be a valid URL.'))
       })
     )
     .nullable(),
@@ -183,47 +212,53 @@ export const metadataValidationSchema = Yup.object().shape({
   containerImage: Yup.string().when('type', {
     is: 'algorithm',
     then: Yup.string()
-      .required('Required')
+      .required(() => translate('Required'))
       .test('docker-image', function (value) {
         try {
           const parsedReference = parseDockerImageReference(value)
           return parsedReference.tag
             ? this.createError({
-                message: 'Enter the Docker tag in the separate tag field'
+                message: translate(
+                  'Enter the Docker tag in the separate tag field'
+                )
               })
             : true
         } catch (error) {
-          return this.createError({ message: error.message })
+          return this.createError({ message: translate(error.message) })
         }
       })
   }),
   containerTag: Yup.string().when('type', {
     is: 'algorithm',
     then: Yup.string()
-      .required('Required')
+      .required(() => translate('Required'))
       .test('docker-tag', function (value) {
         try {
           normalizeDockerImageReference(this.parent.containerImage, value)
           return true
         } catch (error) {
-          return this.createError({ message: error.message })
+          return this.createError({ message: translate(error.message) })
         }
       })
   }),
   containerChecksum: Yup.string().when('type', {
     is: 'algorithm',
-    then: Yup.string().trim().required('Required')
+    then: Yup.string()
+      .trim()
+      .required(() => translate('Required'))
   }),
   containerEntrypoint: Yup.string().when('type', {
     is: 'algorithm',
-    then: Yup.string().trim().required('Required')
+    then: Yup.string()
+      .trim()
+      .required(() => translate('Required'))
   }),
   usesConsumerParameters: Yup.boolean(),
   consumerParameters: Yup.array().when('usesConsumerParameters', {
     is: true,
     then: Yup.array()
       .of(Yup.object().shape(validationConsumerParameters))
-      .required('Required'),
+      .required(() => translate('Required')),
     otherwise: Yup.array()
       .nullable()
       .transform((value) => value || null)
@@ -237,7 +272,9 @@ export const metadataValidationSchema = Yup.object().shape({
     is: false,
     then: Yup.array().test('urlTest', (array, context) => {
       if (!array || !array[0]) {
-        return context.createError({ message: `Need a valid url` })
+        return context.createError({
+          message: translate('Need a valid url')
+        })
       }
       const { url, valid } = array[0] as {
         url: string
@@ -245,11 +282,15 @@ export const metadataValidationSchema = Yup.object().shape({
         valid: boolean
       }
       if (!url || url.length === 0) {
-        return context.createError({ message: `Need a valid url` })
+        return context.createError({
+          message: translate('Need a valid url')
+        })
       }
       // Only check valid flag if validation has been attempted (valid is not undefined)
       if (valid !== undefined && !valid) {
-        return context.createError({ message: `Need a valid url` })
+        return context.createError({
+          message: translate('Need a valid url')
+        })
       }
       return true
     })
@@ -258,7 +299,9 @@ export const metadataValidationSchema = Yup.object().shape({
     is: true,
     then: Yup.object().test('remoteTest', (license, context) => {
       if (!license) {
-        return context.createError({ message: `Need a license file` })
+        return context.createError({
+          message: translate('Need a license file')
+        })
       }
       return true
     })
@@ -266,17 +309,18 @@ export const metadataValidationSchema = Yup.object().shape({
   additionalDdos: Yup.array()
     .of(
       Yup.object().shape({
-        data: Yup.string().required('Required'),
-        type: Yup.string().required('Required')
+        data: Yup.string().required(() => translate('Required')),
+        type: Yup.string().required(() => translate('Required'))
       })
     )
     .nullable()
 })
 
-const noWhitespaceTest = (fieldName: string) =>
+// `text` is the whole English message, marked with msg()
+const noWhitespaceTest = (text: string) =>
   Yup.string().test(
     'no-whitespace',
-    `${fieldName} cannot have leading or trailing spaces`,
+    () => translate(text),
     (value) => {
       if (!value) return true
       return value === value.trim()
@@ -285,19 +329,29 @@ const noWhitespaceTest = (fieldName: string) =>
 
 export const serviceValidationSchema = Yup.object().shape({
   name: Yup.string()
-    .min(4, (param) => `Name must be at least ${param.min} characters`)
-    .required('Required'),
-  description: Yup.string().required('Required').min(10),
+    .min(4, (param) =>
+      translate('Name must be at least {min} characters', { min: param.min })
+    )
+    .required(() => translate('Required')),
+  description: Yup.string()
+    .required(() => translate('Required'))
+    .min(10, (param) =>
+      translate('Description must be at least {min} characters', {
+        min: param.min
+      })
+    ),
   price: Yup.number()
-    .required('Required')
-    .min(1, 'Price must be at least 1')
-    .max(
-      1000000,
-      (param: { max: number }) => `Must be less than or equal to ${param.max}`
+    .required(() => translate('Required'))
+    .min(1, () => translate('Price must be at least 1'))
+    .max(1000000, (param: { max: number }) =>
+      translate('Must be less than or equal to {max}', { max: param.max })
     )
     .test(
       'maxDigitsAfterDecimal',
-      `Must have maximum ${MAX_DECIMALS} decimal digits`,
+      () =>
+        translate('Must have maximum {count} decimal digits', {
+          count: MAX_DECIMALS
+        }),
       function (_value, ctx) {
         const rawValue = getOriginalValue(ctx, _value)
         if (rawValue === undefined || rawValue === null || rawValue === '') {
@@ -315,11 +369,14 @@ export const serviceValidationSchema = Yup.object().shape({
         s3Access: Yup.object().when('type', {
           is: 's3',
           then: Yup.object().shape({
-            endpoint: noWhitespaceTest('Endpoint')
+            endpoint: noWhitespaceTest(
+              msg('Endpoint cannot have leading or trailing spaces')
+            )
               .nullable()
               .test(
                 'endpoint-trim',
-                'Endpoint cannot have leading or trailing spaces',
+                () =>
+                  translate('Endpoint cannot have leading or trailing spaces'),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
@@ -329,47 +386,68 @@ export const serviceValidationSchema = Yup.object().shape({
               .nullable()
               .test(
                 'region-trim',
-                'Region cannot have leading or trailing spaces',
+                () =>
+                  translate('Region cannot have leading or trailing spaces'),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
                 }
               ),
-            bucket: noWhitespaceTest('Bucket name')
+            bucket: noWhitespaceTest(
+              msg('Bucket name cannot have leading or trailing spaces')
+            )
               .nullable()
               .test(
                 'bucket-trim',
-                'Bucket name cannot have leading or trailing spaces',
+                () =>
+                  translate(
+                    'Bucket name cannot have leading or trailing spaces'
+                  ),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
                 }
               ),
-            objectKey: noWhitespaceTest('Object key')
+            objectKey: noWhitespaceTest(
+              msg('Object key cannot have leading or trailing spaces')
+            )
               .nullable()
               .test(
                 'objectKey-trim',
-                'Object key cannot have leading or trailing spaces',
+                () =>
+                  translate(
+                    'Object key cannot have leading or trailing spaces'
+                  ),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
                 }
               ),
-            accessKeyId: noWhitespaceTest('Access Key ID')
+            accessKeyId: noWhitespaceTest(
+              msg('Access Key ID cannot have leading or trailing spaces')
+            )
               .nullable()
               .test(
                 'accessKeyId-trim',
-                'Access Key ID cannot have leading or trailing spaces',
+                () =>
+                  translate(
+                    'Access Key ID cannot have leading or trailing spaces'
+                  ),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
                 }
               ),
-            secretAccessKey: noWhitespaceTest('Secret Access Key')
+            secretAccessKey: noWhitespaceTest(
+              msg('Secret Access Key cannot have leading or trailing spaces')
+            )
               .nullable()
               .test(
                 'secretAccessKey-trim',
-                'Secret Access Key cannot have leading or trailing spaces',
+                () =>
+                  translate(
+                    'Secret Access Key cannot have leading or trailing spaces'
+                  ),
                 (value) => {
                   if (!value) return true
                   return value === value.trim()
@@ -380,96 +458,115 @@ export const serviceValidationSchema = Yup.object().shape({
         })
       })
     )
-    .test('files-validation', 'Please provide a valid file', function (files) {
-      const fileList = (files || []) as any[]
-      const hasEncryptedFile = fileList.some(
-        (file) =>
-          (file?.type === 'hidden' || file?.isEncrypted) &&
-          (!file?.url || file.url?.trim() === '')
-      )
+    .test(
+      'files-validation',
+      () => translate('Please provide a valid file'),
+      function (files) {
+        const fileList = (files || []) as any[]
+        const hasEncryptedFile = fileList.some(
+          (file) =>
+            (file?.type === 'hidden' || file?.isEncrypted) &&
+            (!file?.url || file.url?.trim() === '')
+        )
 
-      if (hasEncryptedFile) {
-        return true
-      }
-      if (fileList.length === 0) {
-        return this.createError({ message: 'At least one file is required' })
-      }
+        if (hasEncryptedFile) {
+          return true
+        }
+        if (fileList.length === 0) {
+          return this.createError({
+            message: translate('At least one file is required')
+          })
+        }
 
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i]
+        for (let i = 0; i < fileList.length; i++) {
+          const file = fileList[i]
 
-        if (isS3File(file) && file.s3Access) {
-          const {
-            endpoint,
-            region,
-            bucket,
-            objectKey,
-            accessKeyId,
-            secretAccessKey
-          } = file.s3Access
+          if (isS3File(file) && file.s3Access) {
+            const {
+              endpoint,
+              region,
+              bucket,
+              objectKey,
+              accessKeyId,
+              secretAccessKey
+            } = file.s3Access
 
-          if (endpoint && endpoint !== endpoint.trim()) {
-            return this.createError({
-              message: 'Endpoint cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.endpoint`
-            })
-          }
-          if (region && region !== region.trim()) {
-            return this.createError({
-              message: 'Region cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.region`
-            })
-          }
-          if (bucket && bucket !== bucket.trim()) {
-            return this.createError({
-              message: 'Bucket name cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.bucket`
-            })
-          }
-          if (objectKey && objectKey !== objectKey.trim()) {
-            return this.createError({
-              message: 'Object key cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.objectKey`
-            })
-          }
-          if (accessKeyId && accessKeyId !== accessKeyId.trim()) {
-            return this.createError({
-              message: 'Access Key ID cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.accessKeyId`
-            })
-          }
-          if (secretAccessKey && secretAccessKey !== secretAccessKey.trim()) {
-            return this.createError({
-              message:
-                'Secret Access Key cannot have leading or trailing spaces',
-              path: `${this.path}[${i}].s3Access.secretAccessKey`
-            })
+            if (endpoint && endpoint !== endpoint.trim()) {
+              return this.createError({
+                message: translate(
+                  'Endpoint cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.endpoint`
+              })
+            }
+            if (region && region !== region.trim()) {
+              return this.createError({
+                message: translate(
+                  'Region cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.region`
+              })
+            }
+            if (bucket && bucket !== bucket.trim()) {
+              return this.createError({
+                message: translate(
+                  'Bucket name cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.bucket`
+              })
+            }
+            if (objectKey && objectKey !== objectKey.trim()) {
+              return this.createError({
+                message: translate(
+                  'Object key cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.objectKey`
+              })
+            }
+            if (accessKeyId && accessKeyId !== accessKeyId.trim()) {
+              return this.createError({
+                message: translate(
+                  'Access Key ID cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.accessKeyId`
+              })
+            }
+            if (secretAccessKey && secretAccessKey !== secretAccessKey.trim()) {
+              return this.createError({
+                message: translate(
+                  'Secret Access Key cannot have leading or trailing spaces'
+                ),
+                path: `${this.path}[${i}].s3Access.secretAccessKey`
+              })
+            }
           }
         }
-      }
 
-      const hasValidFile = fileList.some(
-        (file) => file?.url?.trim() && file.valid !== false
-      )
-      return (
-        hasValidFile ||
-        this.createError({ message: 'Please provide a valid file URL' })
-      )
-    }),
-  timeout: Yup.string().required('Required'),
+        const hasValidFile = fileList.some(
+          (file) => file?.url?.trim() && file.valid !== false
+        )
+        return (
+          hasValidFile ||
+          this.createError({
+            message: translate('Please provide a valid file URL')
+          })
+        )
+      }
+    ),
+  timeout: Yup.string().required(() => translate('Required')),
   usesConsumerParameters: Yup.boolean(),
   consumerParameters: Yup.array().when('usesConsumerParameters', {
     is: true,
     then: Yup.array()
       .of(Yup.object().shape(validationConsumerParameters))
-      .required('Required'),
+      .required(() => translate('Required')),
     otherwise: Yup.array()
       .nullable()
       .transform((value) => value || null)
   }),
   paymentCollector: Yup.string().test(
     'ValidAddress',
-    'Must be a valid Ethereum Address.',
+    () => translate('Must be a valid Ethereum Address.'),
     (value) => {
       return isAddress(value)
     }
@@ -482,15 +579,17 @@ export const serviceValidationSchema = Yup.object().shape({
 
 export const newServiceValidationSchema = serviceValidationSchema.shape({
   price: Yup.number()
-    .required('Required')
-    .min(0, 'Price must be at least 0')
-    .max(
-      1000000,
-      (param: { max: number }) => `Must be less than or equal to ${param.max}`
+    .required(() => translate('Required'))
+    .min(0, () => translate('Price must be at least 0'))
+    .max(1000000, (param: { max: number }) =>
+      translate('Must be less than or equal to {max}', { max: param.max })
     )
     .test(
       'maxDigitsAfterDecimal',
-      `Must have maximum ${MAX_DECIMALS} decimal digits`,
+      () =>
+        translate('Must have maximum {count} decimal digits', {
+          count: MAX_DECIMALS
+        }),
       function (_value, ctx) {
         const rawValue = getOriginalValue(ctx, _value)
         if (rawValue === undefined || rawValue === null || rawValue === '') {

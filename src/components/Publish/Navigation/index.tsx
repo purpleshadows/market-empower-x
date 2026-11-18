@@ -7,8 +7,10 @@ import { useProgressBar } from '../../../@hooks/useProgressBar'
 import { useStepCompletion } from '../../../@hooks/useStepCompletion'
 import styles from './index.module.css'
 import CheckmarkIcon from '@images/checkmark.svg'
+import { useI18n } from '@context/I18n'
 
 export default function Navigation(): ReactElement {
+  const { t } = useI18n()
   const router = useRouter()
   const { values, setFieldValue }: FormikContextType<FormPublishData> =
     useFormikContext()
@@ -55,6 +57,8 @@ export default function Navigation(): ReactElement {
         {wizardSteps.map((step) => {
           const isActive = step.step === currentStep
           const isCompleted = getSuccessClass(step.step)
+          // step titles come from content/publish/form.json
+          const stepTitle = t(step.title)
           return (
             <div
               key={step.step}
@@ -66,9 +70,17 @@ export default function Navigation(): ReactElement {
               role="button"
               tabIndex={0}
               aria-current={isActive ? 'step' : undefined}
-              aria-label={`Step ${step.step}: ${step.title}${
-                isCompleted ? ' (completed)' : ''
-              }`}
+              aria-label={
+                isCompleted
+                  ? t('Step {number}: {title} (completed)', {
+                      number: step.step,
+                      title: stepTitle
+                    })
+                  : t('Step {number}: {title}', {
+                      number: step.step,
+                      title: stepTitle
+                    })
+              }
               ref={(el) => {
                 stepRefs.current[step.step - 1] = el
               }}
@@ -85,7 +97,7 @@ export default function Navigation(): ReactElement {
                   isActive ? styles.activeStepLabel : styles.inactiveStepLabel
                 }`}
               >
-                {step.title}
+                {stepTitle}
               </span>
             </div>
           )

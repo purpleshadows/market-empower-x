@@ -6,6 +6,7 @@ import {
   getTimeRemainingText,
   shouldShowExpirationWarning
 } from '@utils/credentialExpiration'
+import { translate } from '@utils/i18n'
 
 export interface UseCredentialExpirationReturn {
   credentialStatus: CredentialStatus
@@ -91,7 +92,7 @@ export function useCredentialExpiration(
 
   const timeRemainingText = credentialStatus.timeRemaining
     ? getTimeRemainingText(credentialStatus.timeRemaining)
-    : 'Credentials not verified'
+    : translate('Credentials not verified')
 
   const showExpirationWarning = credentialStatus.timeRemaining
     ? shouldShowExpirationWarning(credentialStatus.timeRemaining)

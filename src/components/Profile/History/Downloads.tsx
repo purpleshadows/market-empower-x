@@ -25,6 +25,7 @@ import useNetworkMetadata, {
   getNetworkDisplayName
 } from '@hooks/useNetworkMetadata'
 import { truncateDid } from '@utils/string'
+import { useI18n } from '@context/I18n'
 
 // 4 cols: Asset | DID | Network | Time
 const headerWidths = ['55%', '60%', '70%', '55%']
@@ -94,9 +95,13 @@ function getDownloadedServicePrice(
   return { tokenSymbol, value }
 }
 
-function formatPrice(value: number, tokenSymbol?: string): string {
+function formatPrice(
+  value: number,
+  tokenSymbol?: string,
+  freeLabel = 'Free'
+): string {
   const amount = Number.isFinite(value) ? value : 0
-  if (amount === 0) return 'Free'
+  if (amount === 0) return freeLabel
   return tokenSymbol ? `${amount} ${tokenSymbol}` : `${amount}`
 }
 
@@ -107,13 +112,14 @@ function DownloadedServices({
   data: DownloadedAsset
   tokenSymbolMap?: Record<string, string>
 }): ReactElement {
+  const { t } = useI18n()
   const services = data.downloadedServices || []
 
   if (!services.length) {
     return (
       <div className={historyStyles.expanded}>
         <div className={historyStyles.servicesCard}>
-          No downloaded services for this asset.
+          {t('No downloaded services for this asset.')}
         </div>
       </div>
     )
@@ -123,11 +129,15 @@ function DownloadedServices({
     <div className={historyStyles.expanded}>
       <div className={historyStyles.servicesCard}>
         <div className={historyStyles.downloadsExpandedHeader}>
-          <div className={historyStyles.expandedNameHeader}>Service name</div>
-          <div className={historyStyles.expandedServiceId}>Service ID</div>
-          <div className={historyStyles.expandedServiceId}>Order ID</div>
-          <div className={historyStyles.expandedType}>Type</div>
-          <div className={historyStyles.expandedPrice}>Price</div>
+          <div className={historyStyles.expandedNameHeader}>
+            {t('Service name')}
+          </div>
+          <div className={historyStyles.expandedServiceId}>
+            {t('Service ID')}
+          </div>
+          <div className={historyStyles.expandedServiceId}>{t('Order ID')}</div>
+          <div className={historyStyles.expandedType}>{t('Type')}</div>
+          <div className={historyStyles.expandedPrice}>{t('Price')}</div>
         </div>
         {services.map((service) => {
           const price = getDownloadedServicePrice(data, service, tokenSymbolMap)
@@ -169,10 +179,12 @@ function DownloadedServices({
                 )}
               </div>
               <div className={historyStyles.expandedType}>
-                {service.serviceType === 'compute' ? 'Compute' : 'Download'}
+                {service.serviceType === 'compute'
+                  ? t('Compute')
+                  : t('Download')}
               </div>
               <div className={historyStyles.expandedPrice}>
-                {formatPrice(price.value, price.tokenSymbol)}
+                {formatPrice(price.value, price.tokenSymbol, t('Free'))}
               </div>
             </div>
           )
@@ -196,6 +208,7 @@ export default function ComputeDownloads({
     useProfile()
   const { approvedBaseTokens, validatedSupportedChains } = useMarketMetadata()
   const { networksList } = useNetworkMetadata()
+  const { t } = useI18n()
   const [fetchedTokenSymbols, setFetchedTokenSymbols] = useState<
     Record<string, string>
   >({})
@@ -435,7 +448,7 @@ export default function ComputeDownloads({
 
   const columns: TableOceanColumn<DownloadedAsset>[] = [
     {
-      name: 'Asset',
+      name: t('Asset'),
       selector: (row) => <AssetTitle asset={row.asset} maxTitleLength={80} />,
       grow: 2.5
     },
@@ -449,12 +462,12 @@ export default function ComputeDownloads({
       grow: 1.4
     },
     {
-      name: 'Network',
+      name: t('Network'),
       selector: (row) => <NetworkName networkId={row.networkId} />,
       grow: 1.6
     },
     {
-      name: 'Time',
+      name: t('Time'),
       selector: (row) => {
         const created = row.asset.credentialSubject?.metadata?.created
         return created ? <Time date={created} relative /> : '-'
@@ -559,7 +572,7 @@ export default function ComputeDownloads({
           isLoading={isDownloadsLoading}
           emptyMessage={
             validatedSupportedChains.length === 0
-              ? 'No network available'
+              ? t('No network available')
               : null
           }
           expandableRows
@@ -578,12 +591,12 @@ export default function ComputeDownloads({
             onClick={handleExport}
             disabled={!downloads?.length}
           >
-            Export data
+            {t('Export data')}
           </Button>
         </div>
       </>
     )
   ) : (
-    <div>Please connect your wallet.</div>
+    <div>{t('Please connect your wallet.')}</div>
   )
 }

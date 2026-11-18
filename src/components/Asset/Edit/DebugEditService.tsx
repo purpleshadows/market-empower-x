@@ -1,5 +1,6 @@
 import { ReactElement, useEffect, useState } from 'react'
 import DebugOutput from '@shared/DebugOutput'
+import { useI18n } from '@context/I18n'
 import { useCancelToken } from '@hooks/useCancelToken'
 import { transformComputeFormToServiceComputeOptions } from '@utils/compute'
 import { ServiceEditForm } from './_types'
@@ -27,6 +28,7 @@ export default function DebugEditService({
   asset: Asset
   service: Service
 }): ReactElement {
+  const { t } = useI18n()
   const [valuePreview, setValuePreview] = useState({})
   const [updatedService, setUpdatedService] = useState<Service>()
   const newCancelToken = useCancelToken()
@@ -85,9 +87,13 @@ export default function DebugEditService({
 
   return (
     <>
-      <DebugOutput title="Collected Form Values" output={valuePreview} large />
       <DebugOutput
-        title="Transformed Service Values"
+        title={t('Collected Form Values')}
+        output={valuePreview}
+        large
+      />
+      <DebugOutput
+        title={t('Transformed Service Values')}
         output={updatedService}
         large
       />

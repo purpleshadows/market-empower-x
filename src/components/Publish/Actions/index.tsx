@@ -14,6 +14,7 @@ import useNetworkMetadata from '@hooks/useNetworkMetadata'
 import { isAddress } from 'ethers'
 import isUrl from 'is-url-superb'
 import { isPrimaryLicenseReady } from '../_license'
+import { useI18n } from '@context/I18n'
 
 function isValidUrl(url: string): boolean {
   if (!url?.trim()) return false
@@ -33,6 +34,7 @@ export default function Actions({
   scrollToRef: RefObject<any>
   did: string
 }): ReactElement {
+  const { t } = useI18n()
   const router = useRouter()
   const { isSupportedOceanNetwork } = useNetworkMetadata()
   const {
@@ -248,10 +250,10 @@ export default function Actions({
       {did ? (
         <SuccessConfetti
           className={styles.successConfettiWrapper}
-          success="Successfully published!"
+          success={t('Successfully published!')}
           action={
             <Button style="accent" to={`/asset/${did}`}>
-              View Asset
+              {t('View Asset')}
             </Button>
           }
         />
@@ -259,7 +261,7 @@ export default function Actions({
         <>
           {values.user.stepCurrent > 1 && (
             <Button onClick={handlePrevious} disabled={isSubmitting}>
-              Back
+              {t('Back')}
             </Button>
           )}
 
@@ -269,7 +271,7 @@ export default function Actions({
               onClick={handleNext}
               disabled={isContinueDisabled}
             >
-              Continue
+              {t('Continue')}
             </Button>
           ) : // !address ? (
           // <Button type="submit" style="primary" onClick={handleActivation}>
@@ -284,7 +286,7 @@ export default function Actions({
                 disabled
                 className={styles.infoButton}
               >
-                Unsupported Network <Info className={styles.infoIcon} />
+                {t('Unsupported Network')} <Info className={styles.infoIcon} />
               </Button>
             </Tooltip>
           ) : (
@@ -296,9 +298,9 @@ export default function Actions({
               {isSubmitting ? (
                 <Loader variant="primary" />
               ) : hasSubmitError ? (
-                'Retry'
+                t('Retry')
               ) : (
-                'Submit'
+                t('Submit')
               )}
             </Button>
           )}

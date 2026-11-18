@@ -6,6 +6,7 @@ import EscrowWithdrawModal from './EscrowWithdrawModal'
 import { formatToFixedNoRounding } from '@utils/numbers'
 import { parseTokenSelection } from './TokenSelector'
 import { useChainId } from 'wagmi'
+import { useI18n } from '@context/I18n'
 import useNetworkMetadata, {
   getNetworkDataById,
   getNetworkDisplayName
@@ -47,6 +48,7 @@ export default function Stats({
   const activeChainIdString = activeChainId?.toString()
   const { networksList } = useNetworkMetadata()
   const [showModal, setShowModal] = useState(false)
+  const { t } = useI18n()
 
   const activeToken =
     selectedToken ||
@@ -78,14 +80,14 @@ export default function Stats({
   return (
     <div className={styles.stats}>
       <NumberUnit
-        label={`Sale${activeSales === 1 ? '' : 's'}`}
+        label={activeSales === 1 ? t('Sale') : t('Sales')}
         value={activeSales < 0 ? 0 : activeSales}
       />
-      <NumberUnit label="Published" value={activeAssetsTotal} />
-      <NumberUnit label="Downloads" value={activeDownloadsTotal} />
+      <NumberUnit label={t('Published')} value={activeAssetsTotal} />
+      <NumberUnit label={t('Downloads')} value={activeDownloadsTotal} />
       {activeToken && (
         <NumberUnit
-          label="Revenue"
+          label={t('Revenue')}
           value={
             <TokenAmount
               amount={formatToFixedNoRounding(selectedRevenue, 3)}
@@ -98,7 +100,7 @@ export default function Stats({
       {ownAccount && activeToken && (
         <>
           <NumberUnit
-            label="Balance"
+            label={t('Balance')}
             value={
               <TokenAmount
                 amount={formatToFixedNoRounding(selectedBalance, 3)}
@@ -112,7 +114,7 @@ export default function Stats({
             }
           />
           <NumberUnit
-            label="Escrow Locked Funds"
+            label={t('Escrow Locked Funds')}
             value={
               <TokenAmount
                 amount={formatToFixedNoRounding(selectedEscrowLocked, 3)}
@@ -130,7 +132,7 @@ export default function Stats({
             style={{ cursor: hasAvailable ? 'pointer' : 'default' }}
           >
             <NumberUnit
-              label="Escrow Available Funds"
+              label={t('Escrow Available Funds')}
               value={
                 <TokenAmount
                   amount={formatToFixedNoRounding(selectedEscrowAvailable, 3)}
@@ -145,7 +147,7 @@ export default function Stats({
             />
             {hasAvailable && (
               <span className={styles.withdrawHint}>
-                👉 Click to Withdraw 👈
+                👉 {t('Click to Withdraw')} 👈
               </span>
             )}
           </div>

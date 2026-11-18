@@ -16,6 +16,7 @@ import AccessRulesSection from '@components/Publish/AccessPolicies/AccessRulesSe
 import SSIPoliciesSection from './SSIPoliciesSection'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import SectionContainer from '@components/@shared/SectionContainer/SectionContainer'
+import { useI18n } from '@context/I18n'
 
 export default function FormAddService({
   data,
@@ -28,6 +29,12 @@ export default function FormAddService({
   assetType: string
   serviceEndpoint: string
 }): ReactElement {
+  const { t, tc } = useI18n()
+  const publishServiceFields = useMemo(() => tc(content.services.fields), [tc])
+  const consumerParametersFields = useMemo(
+    () => tc(consumerParametersContent.consumerParameters.fields),
+    [tc]
+  )
   const { approvedBaseTokens } = useMarketMetadata()
   const { values, setFieldValue } = useFormikContext<ServiceEditForm>()
   const baseTokenOptions = useMemo(() => {
@@ -78,7 +85,7 @@ export default function FormAddService({
     {
       name: 'access-download',
       value: 'access',
-      title: accessTypeOptionsTitles[0],
+      title: t(accessTypeOptionsTitles[0]),
       icon: <IconDownload />,
       // BoxSelection component is not a Formik component
       // so we need to handle checked state manually.
@@ -87,7 +94,7 @@ export default function FormAddService({
     {
       name: 'access-compute',
       value: 'compute',
-      title: accessTypeOptionsTitles[1],
+      title: t(accessTypeOptionsTitles[1]),
       icon: <IconCompute />,
       checked: values.access === 'compute'
     }
@@ -157,7 +164,7 @@ export default function FormAddService({
           step={0.000001}
         />
         <Field
-          label="Price Token"
+          label={t('Price Token')}
           component={Input}
           name="baseToken"
           type="select"
@@ -192,14 +199,14 @@ export default function FormAddService({
         />
         <SectionContainer border padding="16px">
           <Field
-            {...getFieldContent('files', content.services.fields)}
+            {...getFieldContent('files', publishServiceFields)}
             component={Input}
             name="files"
           />
         </SectionContainer>
         <SectionContainer border padding="16px">
           <Field
-            {...getFieldContent('links', content.services.fields)}
+            {...getFieldContent('links', publishServiceFields)}
             component={Input}
             name="links"
           />
@@ -226,10 +233,7 @@ export default function FormAddService({
         />
         {values.usesConsumerParameters && (
           <Field
-            {...getFieldContent(
-              'consumerParameters',
-              consumerParametersContent.consumerParameters.fields
-            )}
+            {...getFieldContent('consumerParameters', consumerParametersFields)}
             component={Input}
             name="consumerParameters"
             type="consumerParametersBuilder"

@@ -130,7 +130,7 @@ export default function EnvironmentSelection({
   return (
     <div className={styles.root}>
       <SearchSection
-        placeholder="Search for C2D Environments"
+        placeholder={t('Search for C2D Environments')}
         value={searchValue}
         onChange={setSearchValue}
         disabled={disabled}
@@ -139,7 +139,7 @@ export default function EnvironmentSelection({
         {!filteredEnvironments ? (
           <Loader />
         ) : filteredEnvironments && !filteredEnvironments.length ? (
-          <Empty message="No environments found." />
+          <Empty message={t('No environments found.')} />
         ) : (
           <>
             {filteredEnvironments.map(
@@ -162,7 +162,8 @@ export default function EnvironmentSelection({
                       <div className={styles.titleSection}>
                         <div className={styles.titleRow}>
                           <h3 className={styles.title}>
-                            {env.description || `Environment ${index + 1}`}
+                            {env.description ||
+                              t('Environment {number}', { number: index + 1 })}
                           </h3>
                           <Button
                             style="outlined"
@@ -173,7 +174,7 @@ export default function EnvironmentSelection({
                               handleOpenInfo()
                             }}
                           >
-                            Info
+                            {t('Info')}
                           </Button>
                         </div>
                         <div className={styles.envId}>
@@ -182,14 +183,16 @@ export default function EnvironmentSelection({
                       </div>
                       <div className={styles.statusTags}>
                         {freeAvailable && (
-                          <StatusTag type="free">Free</StatusTag>
+                          <StatusTag type="free">{t('Free')}</StatusTag>
                         )}
-                        {hasPaid && <StatusTag type="paid">Paid</StatusTag>}
+                        {hasPaid && (
+                          <StatusTag type="paid">{t('Paid')}</StatusTag>
+                        )}
                         {gpuAvailable && (
                           <StatusTag
                             type="gpu"
                             tooltip={
-                              gpuDescription || 'GPU accelerated environment'
+                              gpuDescription || t('GPU accelerated environment')
                             }
                           >
                             GPU
@@ -201,7 +204,9 @@ export default function EnvironmentSelection({
                     <div className={styles.cardContent}>
                       <p className={styles.description}>
                         {env.description ||
-                          'Workspace configured for testing and running C2D processes.'}
+                          t(
+                            'Workspace configured for testing and running C2D processes.'
+                          )}
                       </p>
 
                       <div className={styles.cardActions}>
@@ -210,10 +215,10 @@ export default function EnvironmentSelection({
                             style="slim"
                             className={styles.selectedButton}
                           >
-                            Selected
+                            {t('Selected')}
                           </Button>
                         ) : (
-                          <Button style="slim">Select</Button>
+                          <Button style="slim">{t('Select')}</Button>
                         )}
                       </div>
                     </div>

@@ -3,7 +3,8 @@ import {
   useCallback,
   useEffect,
   useState,
-  ChangeEvent
+  ChangeEvent,
+  useMemo
 } from 'react'
 import { Field, useFormikContext } from 'formik'
 import Input from '@shared/FormInput'
@@ -29,13 +30,18 @@ import { isAddress } from 'ethers'
 import styles from './index.module.css'
 import { refreshTrustedAlgorithmContainerChecksums } from '@utils/compute'
 import { toast } from 'react-toastify'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
-const ALLOW_ANY_PUBLISHED_ALGORITHMS = 'Allow any published algorithms'
-const ALLOW_SELECTED_ALGORITHMS = 'Allow selected algorithms'
-const ALLOW_SPECIFIC_TRUSTED_ALGORITHM_PUBLISHERS =
+// Select values: they stay in English, the select shows them translated.
+const ALLOW_ANY_PUBLISHED_ALGORITHMS = msg('Allow any published algorithms')
+const ALLOW_SELECTED_ALGORITHMS = msg('Allow selected algorithms')
+const ALLOW_SPECIFIC_TRUSTED_ALGORITHM_PUBLISHERS = msg(
   'Allow specific trusted algorithm publishers'
-const ALLOW_ALL_TRUSTED_ALGORITHM_PUBLISHERS =
+)
+const ALLOW_ALL_TRUSTED_ALGORITHM_PUBLISHERS = msg(
   'Allow all trusted algorithm publishers'
+)
 
 const isAllowAnyPublishedAlgorithms = (value: string) =>
   value === ALLOW_ANY_PUBLISHED_ALGORITHMS
@@ -57,6 +63,8 @@ export default function FormEditComputeService({
   serviceCompute: Compute
 }): ReactElement {
   const { address: accountId } = useAccount()
+  const { t, tc } = useI18n()
+  const data = useMemo(() => tc(content.form.data), [tc])
   const newCancelToken = useCancelToken()
   const { values, setFieldValue, setFieldTouched } =
     useFormikContext<Record<string, any>>()
@@ -108,17 +116,20 @@ export default function FormEditComputeService({
         trustedAlgorithms
       )
       toast.success(
-        `Image checksums refreshed for ${
-          trustedAlgorithms.length
-        } selected algorithm${
-          trustedAlgorithms.length === 1 ? '' : 's'
-        }. Submit to save the dataset service.`
+        trustedAlgorithms.length === 1
+          ? t(
+              'Image checksums refreshed for 1 selected algorithm. Submit to save the dataset service.'
+            )
+          : t(
+              'Image checksums refreshed for {count} selected algorithms. Submit to save the dataset service.',
+              { count: trustedAlgorithms.length }
+            )
       )
     } catch (error) {
       toast.error(
         error instanceof Error
-          ? error.message
-          : 'Could not refresh the selected algorithm checksums.'
+          ? t(error.message)
+          : t('Could not refresh the selected algorithm checksums.')
       )
     } finally {
       setIsRefreshingChecksums(false)
@@ -201,19 +212,19 @@ export default function FormEditComputeService({
     setAddressError('')
 
     if (!addressInputValue.trim()) {
-      setAddressError('Please enter an address')
+      setAddressError(t('Please enter an address'))
       return
     }
 
     const newAddress = addressInputValue.trim()
 
     if (!(newAddress === '*' || isAddress(newAddress))) {
-      setAddressError('Wallet address is invalid')
+      setAddressError(t('Wallet address is invalid'))
       return
     }
 
     if (addressList.includes(newAddress.toLowerCase())) {
-      setAddressError('Wallet address already added to the list')
+      setAddressError(t('Wallet address already added to the list'))
       return
     }
 
@@ -299,12 +310,14 @@ export default function FormEditComputeService({
 
   return (
     <SectionContainer
-      title="Set Allowed Algorithms"
-      help="Only the algorithms selected here will be allowed to run on your dataset. Uncheck all to remove any access to your dataset."
+      title={t('Set Allowed Algorithms')}
+      help={t(
+        'Only the algorithms selected here will be allowed to run on your dataset. Uncheck all to remove any access to your dataset.'
+      )}
     >
       <SectionContainer border>
         <Field
-          {...getFieldContent('allowAllPublishedAlgorithms', content.form.data)}
+          {...getFieldContent('allowAllPublishedAlgorithms', data)}
           component={Input}
           name="allowAllPublishedAlgorithms"
           selectStyle="accent"
@@ -312,7 +325,7 @@ export default function FormEditComputeService({
         />
 
         <Field
-          {...getFieldContent('publisherTrustedAlgorithms', content.form.data)}
+          {...getFieldContent('publisherTrustedAlgorithms', data)}
           component={Input}
           name="publisherTrustedAlgorithms"
           options={allAlgorithms}
@@ -331,8 +344,8 @@ export default function FormEditComputeService({
                   onClick={handleRefreshChecksums}
                 >
                   {isRefreshingChecksums
-                    ? 'Refreshing image checksums...'
-                    : 'Refresh image checksum for selected algorithms'}
+                    ? t('Refreshing image checksums...')
+                    : t('Refresh image checksum for selected algorithms')}
                 </Button>
               </div>
             ) : undefined
@@ -345,10 +358,7 @@ export default function FormEditComputeService({
         className={styles.publisherTrustedAlgorithmPublishersContainer}
       >
         <Field
-          {...getFieldContent(
-            'publisherTrustedAlgorithmPublishers',
-            content.form.data
-          )}
+          {...getFieldContent('publisherTrustedAlgorithmPublishers', data)}
           component={Input}
           name="publisherTrustedAlgorithmPublishers"
           selectStyle="accent"
@@ -367,7 +377,7 @@ export default function FormEditComputeService({
               <div style={{ flex: 1, minWidth: 0 }}>
                 <input
                   type="text"
-                  placeholder="e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa"
+                  placeholder={t('e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa')}
                   value={addressInputValue}
                   onChange={(e) => {
                     setAddressInputValue(e.target.value)
@@ -388,7 +398,7 @@ export default function FormEditComputeService({
                 )}
                 className={styles.addAddressButton}
               >
-                <AddAddress /> Add
+                <AddAddress /> {t('Add')}
               </Button>
             </div>
             {addressError && (

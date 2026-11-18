@@ -25,11 +25,21 @@ export function getComputeFeedback(
   datatokenSymbol?: string,
   assetType?: string
 ): { [key in number]: string } {
+  // 'dataset' / 'algorithm' from the DDO, shown in the current language.
+  const type = assetType ? translate(assetType) : assetType
   return {
-    0: `Setting price and fees for ${assetType}`,
-    1: `Approving ${datatokenSymbol} and ordering ${assetType} `,
-    2: `Approving ${baseTokenSymbol} and ordering ${assetType}`,
-    3: `Ordering ${assetType}`,
-    4: 'Generating signature. Starting compute job ...'
+    0: translate('Setting price and fees for {assetType}', {
+      assetType: type
+    }),
+    1: translate('Approving {symbol} and ordering {assetType}', {
+      symbol: datatokenSymbol,
+      assetType: type
+    }),
+    2: translate('Approving {symbol} and ordering {assetType}', {
+      symbol: baseTokenSymbol,
+      assetType: type
+    }),
+    3: translate('Ordering {assetType}', { assetType: type }),
+    4: translate('Generating signature. Starting compute job ...')
   }
 }

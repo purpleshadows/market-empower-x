@@ -1,7 +1,7 @@
 import Input from '@shared/FormInput'
 import { Field, useFormikContext } from 'formik'
-import { ReactElement } from 'react'
-import content from '../../../../content/publish/form.json'
+import { ReactElement, useMemo } from 'react'
+import formContent from '../../../../content/publish/form.json'
 import { getFieldContent } from '@utils/form'
 import { FileUpload } from '@components/@shared/FileUpload'
 import Label from '@components/@shared/FormInput/Label'
@@ -12,8 +12,11 @@ import SectionContainer from '../../@shared/SectionContainer/SectionContainer'
 import styles from './index.module.css'
 import DockerRegistryChecksum from '@shared/DockerRegistryChecksum'
 import { FormPublishData } from '../_types'
+import { useI18n } from '@context/I18n'
 
 export default function MetadataFields(): ReactElement {
+  const { t, tc } = useI18n()
+  const content = useMemo(() => tc(formContent), [tc])
   const { setFieldTouched, setFieldValue } = useFormikContext<FormPublishData>()
   const {
     values,
@@ -33,6 +36,7 @@ export default function MetadataFields(): ReactElement {
     handleAdditionalFileSourceChange,
     handleResetPrimaryUploadedLicense,
     languageOptions,
+    languageOptionTitles,
     getCurrentDescriptionLanguageName,
     handleDescriptionLanguageChange
   } = useMetadata()
@@ -65,6 +69,8 @@ export default function MetadataFields(): ReactElement {
         type="select"
         selectStyle="serviceLanguage"
         options={languageOptions}
+        optionTitles={languageOptionTitles}
+        sortOptions={false}
         value={getCurrentDescriptionLanguageName()}
         onChange={(e) => handleDescriptionLanguageChange(e.target.value)}
       />
@@ -126,13 +132,18 @@ export default function MetadataFields(): ReactElement {
             {...getFieldContent('dataSubjectConsent', content.metadata.fields)}
             component={Input}
             name="metadata.dataSubjectConsent"
+            optionTitles={[
+              t(
+                'I confirm that I have the consent of data subjects/holders to publish this asset'
+              )
+            ]}
           />
         </div>
       )}
 
       {values.metadata.type === 'algorithm' && (
         <>
-          <SectionContainer title="Docker configuration" required>
+          <SectionContainer title={t('Docker configuration')} required>
             <Field
               {...getFieldContent('dockerImage', content.metadata.fields)}
               component={Input}
@@ -191,7 +202,7 @@ export default function MetadataFields(): ReactElement {
         </>
       )}
 
-      <SectionContainer title="License Type" required>
+      <SectionContainer title={t('License Type')} required>
         <div
           className={`${styles.licenseContainer} ${styles.licenseInteractionScope}`}
         >
@@ -203,6 +214,8 @@ export default function MetadataFields(): ReactElement {
               )}
               component={Input}
               name="metadata.licenseTypeSelection"
+              optionTitles={[t('URL'), t('Upload license file')]}
+              sortOptions={false}
             />
           </div>
 
@@ -219,7 +232,7 @@ export default function MetadataFields(): ReactElement {
           {primaryLicenseType === 'Upload license file' && (
             <div className={styles.licenseUrlContainer}>
               <Label htmlFor="license" className={styles.primaryLicenseLabel}>
-                License File <span className={styles.required}>*</span>
+                {t('License File')} <span className={styles.required}>*</span>
               </Label>
               <FileUpload
                 fileName={values.metadata.uploadedLicense?.name}
@@ -228,7 +241,7 @@ export default function MetadataFields(): ReactElement {
                     ?.size as number | undefined
                 }
                 fileType={primaryUploadedLicenseDocument?.fileType}
-                buttonLabel="Upload File"
+                buttonLabel={t('Upload File')}
                 setFileItem={handleLicenseFileUpload}
                 buttonStyle="accent"
                 disabled={!!primaryUploadedLicenseDocument}
@@ -260,6 +273,7 @@ export default function MetadataFields(): ReactElement {
           {...getFieldContent('termsAndConditions', content.metadata.fields)}
           component={Input}
           name="metadata.termsAndConditions"
+          optionTitles={[t('Terms and Conditions')]}
         />
       </div>
     </>

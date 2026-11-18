@@ -29,6 +29,7 @@ import {
   FormPublishData
 } from '../_types'
 import { supportedLanguages } from '@components/Asset/languageType'
+import { useI18n } from '@context/I18n'
 
 const assetTypeOptionsTitles = getFieldContent(
   'type',
@@ -36,6 +37,7 @@ const assetTypeOptionsTitles = getFieldContent(
 ).options
 
 export default function useMetadata() {
+  const { t } = useI18n()
   const { values, setFieldValue, setFieldTouched, setFieldError } =
     useFormikContext<FormPublishData>()
   const [additionalFilesUploading, setAdditionalFilesUploading] = useState<
@@ -46,11 +48,17 @@ export default function useMetadata() {
   >({})
   const [, meta] = useField('metadata.dockerImageCustomChecksum')
 
+  // Option values stay the English names (looked up below); the select shows
+  // them translated, sorted in the current language.
   const languageOptions = useMemo(() => {
     return supportedLanguages
       .map((lang) => lang.name)
-      .sort((a, b) => a.localeCompare(b))
-  }, [])
+      .sort((a, b) => t(a).localeCompare(t(b)))
+  }, [t])
+  const languageOptionTitles = useMemo(
+    () => languageOptions.map((name) => t(name)),
+    [languageOptions, t]
+  )
 
   useEffect(() => {
     if (!values.metadata.descriptionLanguage) {
@@ -99,20 +107,20 @@ export default function useMetadata() {
     () => [
       {
         name: assetTypeOptionsTitles[0].toLowerCase(),
-        title: assetTypeOptionsTitles[0],
+        title: t(assetTypeOptionsTitles[0]),
         checked:
           values.metadata.type === assetTypeOptionsTitles[0].toLowerCase(),
         icon: createElement(IconDataset)
       },
       {
         name: assetTypeOptionsTitles[1].toLowerCase(),
-        title: assetTypeOptionsTitles[1],
+        title: t(assetTypeOptionsTitles[1]),
         checked:
           values.metadata.type === assetTypeOptionsTitles[1].toLowerCase(),
         icon: createElement(IconAlgorithm)
       }
     ],
-    [values.metadata.type]
+    [values.metadata.type, t]
   )
 
   const dockerImageOptions: BoxSelectionOption[] = useMemo(
@@ -124,11 +132,11 @@ export default function useMetadata() {
       })),
       {
         name: 'custom',
-        title: 'Custom',
+        title: t('Custom'),
         checked: values.metadata.dockerImage === 'custom'
       }
     ],
-    [values.metadata.dockerImage]
+    [values.metadata.dockerImage, t]
   )
 
   useEffect(() => {
@@ -196,7 +204,7 @@ export default function useMetadata() {
 
       setFieldValue('metadata.uploadedLicense', license)
     } catch (error) {
-      toast.error('Could not upload file')
+      toast.error(t('Could not upload file'))
       LoggerInstance.error(error)
       setFieldValue('metadata.uploadedLicense', undefined)
       onError()
@@ -226,7 +234,7 @@ export default function useMetadata() {
       }
       await setAdditionalFiles(additionalFiles)
     } catch (error) {
-      toast.error('Could not upload file')
+      toast.error(t('Could not upload file'))
       LoggerInstance.error(error)
 
       const additionalFiles = getAdditionalFilesSnapshot()
@@ -443,6 +451,7 @@ export default function useMetadata() {
     handleAdditionalFileSourceChange,
     handleResetPrimaryUploadedLicense,
     languageOptions,
+    languageOptionTitles,
     getCurrentDescriptionLanguageName,
     handleDescriptionLanguageChange
   }

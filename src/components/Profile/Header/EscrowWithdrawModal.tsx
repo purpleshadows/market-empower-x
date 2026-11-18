@@ -8,6 +8,8 @@ import { Signer, formatUnits, parseUnits } from 'ethers'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import Modal from '@shared/atoms/Modal'
 import Button from '@shared/atoms/Button'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 interface EscrowFunds {
   available: string
@@ -21,13 +23,17 @@ function getValidationError(value: string, funds: EscrowFunds): string {
   try {
     const amount = parseUnits(value.trim(), funds.decimals)
     if (amount <= 0n)
-      return 'Please enter a withdrawal amount greater than zero.'
+      return translate('Please enter a withdrawal amount greater than zero.')
     if (amount > parseUnits(funds.available, funds.decimals)) {
-      return 'Amount can’t be greater than your available escrow funds.'
+      return translate(
+        'Amount can’t be greater than your available escrow funds.'
+      )
     }
     return ''
   } catch {
-    return `Enter a valid amount with at most ${funds.decimals} decimals.`
+    return translate('Enter a valid amount with at most {decimals} decimals.', {
+      decimals: funds.decimals
+    })
   }
 }
 
@@ -47,6 +53,7 @@ export default function EscrowWithdrawModal({
   ])
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const { t } = useI18n()
   const tokens = Object.values(escrowFundsByToken || {})
   const availableTokens = tokens.length ? tokens : [escrowFunds]
   const selectedFunds = availableTokens.filter((funds) =>
@@ -69,7 +76,7 @@ export default function EscrowWithdrawModal({
   async function handleWithdraw() {
     if (isWithdrawDisabled) return
     if (!walletClient || !chainId) {
-      setError('Wallet or network not detected.')
+      setError(t('Wallet or network not detected.'))
       return
     }
     setError('')
@@ -77,7 +84,7 @@ export default function EscrowWithdrawModal({
     try {
       const escrowAddress = getOceanConfig(chainId)?.escrowAddress
       if (!escrowAddress)
-        throw new Error('Escrow is not configured for this network.')
+        throw new Error(t('Escrow is not configured for this network.'))
       const signer = walletClient as unknown as Signer
       const escrow = new EscrowContract(escrowAddress, signer, chainId)
       const owner = await signer.getAddress()
@@ -94,7 +101,10 @@ export default function EscrowWithdrawModal({
           BigInt(balances[index].available.toString())
         ) {
           throw new Error(
-            `Available ${funds.symbol} balance changed. Refresh your funds and try again.`
+            t(
+              'Available {symbol} balance changed. Refresh your funds and try again.',
+              { symbol: funds.symbol }
+            )
           )
         }
       })
@@ -105,11 +115,11 @@ export default function EscrowWithdrawModal({
         )
       )
       if (!transaction) {
-        throw new Error('Withdrawal was not confirmed. Please try again.')
+        throw new Error(t('Withdrawal was not confirmed. Please try again.'))
       }
       const receipt = await transaction.wait()
       if (receipt?.status !== 1)
-        throw new Error('Withdrawal was not confirmed. Please try again.')
+        throw new Error(t('Withdrawal was not confirmed. Please try again.'))
       // The contract can skip an insufficient balance without reverting the batch.
       const withdrawn = new Map<string, bigint>()
       for (const log of receipt.logs) {
@@ -134,12 +144,14 @@ export default function EscrowWithdrawModal({
         )
       ) {
         throw new Error(
-          'Not all withdrawals completed. Review the refreshed balances and enter the remaining amounts.'
+          t(
+            'Not all withdrawals completed. Review the refreshed balances and enter the remaining amounts.'
+          )
         )
       }
       onClose()
     } catch (err) {
-      setError(err.message || 'Withdrawal failed. Please try again.')
+      setError(err.message || t('Withdrawal failed. Please try again.'))
     } finally {
       setIsLoading(false)
     }
@@ -147,7 +159,7 @@ export default function EscrowWithdrawModal({
 
   return (
     <Modal
-      title="Withdraw Escrow Funds"
+      title={t('Withdraw Escrow Funds')}
       isOpen
       onToggleModal={() => !isLoading && onClose()}
       shouldCloseOnOverlayClick={!isLoading}
@@ -156,8 +168,9 @@ export default function EscrowWithdrawModal({
       <div className={styles.content}>
         {availableTokens.length > 1 && (
           <p className={styles.hint}>
-            Select tokens to withdraw in one transaction. Locked funds cannot be
-            withdrawn.
+            {t(
+              'Select tokens to withdraw in one transaction. Locked funds cannot be withdrawn.'
+            )}
           </p>
         )}
         {availableTokens.map((funds) => {
@@ -188,7 +201,7 @@ export default function EscrowWithdrawModal({
                   {funds.symbol}
                 </label>
                 <span className={styles.label}>
-                  Available: {funds.available}
+                  {t('Available: {amount}', { amount: funds.available })}
                 </span>
               </div>
               {selected && (
@@ -197,7 +210,7 @@ export default function EscrowWithdrawModal({
                     className={styles.label}
                     htmlFor={`escrow-amount-${address}`}
                   >
-                    Amount ({funds.symbol})
+                    {t('Amount ({symbol})', { symbol: funds.symbol })}
                   </label>
                   <div className={styles.inputRow}>
                     <input
@@ -224,7 +237,7 @@ export default function EscrowWithdrawModal({
                       disabled={isLoading}
                       className={styles.maxButton}
                     >
-                      Max
+                      {t('Max')}
                     </Button>
                   </div>
                   {validationError && (
@@ -252,7 +265,7 @@ export default function EscrowWithdrawModal({
             onClick={onClose}
             disabled={isLoading}
           >
-            Close
+            {t('Close')}
           </Button>
           <Button
             style="primary"
@@ -260,7 +273,7 @@ export default function EscrowWithdrawModal({
             onClick={handleWithdraw}
             disabled={isWithdrawDisabled}
           >
-            {isLoading ? 'Withdrawing...' : 'Withdraw'}
+            {isLoading ? t('Withdrawing...') : t('Withdraw')}
           </Button>
         </div>
       </div>

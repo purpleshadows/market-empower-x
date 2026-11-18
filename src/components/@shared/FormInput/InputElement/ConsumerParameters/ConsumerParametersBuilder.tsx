@@ -9,6 +9,7 @@ import styles from './ConsumerParametersBuilder.module.css'
 import AddParam from '@images/add_param.svg'
 import BinIcon from '@images/bin.svg'
 import Button from '../../../atoms/Button'
+import { useI18n } from '@context/I18n'
 
 const defaultConsumerParam: FormConsumerParameter = {
   name: '',
@@ -28,6 +29,7 @@ const paramTypes: FormConsumerParameter['type'][] = [
 ]
 
 export function ConsumerParametersBuilder(props: InputProps): ReactElement {
+  const { t } = useI18n()
   const [field, , helpers] = useField<FormConsumerParameter[]>(props.name)
   const [expandedIndex, setExpandedIndex] = useState(0)
 
@@ -64,7 +66,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
   }
 
   if (!parameters.length) {
-    return <div>Loading...</div>
+    return <div>{t('Loading...')}</div>
   }
 
   return (
@@ -87,7 +89,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                       setExpandedIndex(index)
                     }}
                   >
-                    PARAM {index + 1}
+                    {t('PARAM {number}', { number: index + 1 })}
                     {parameters.length > 1 && isExpanded && (
                       <button
                         type="button"
@@ -97,7 +99,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                           deleteParameter(index)
                         }}
                       >
-                        <BinIcon /> Delete
+                        <BinIcon /> {t('Delete')}
                       </button>
                     )}
                   </div>
@@ -108,7 +110,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <Field
                             name={`${field.name}[${index}].name`}
-                            label="Parameter Name"
+                            label={t('Parameter Name')}
                             required
                             component={Input}
                             className={styles.fullWidthInput}
@@ -117,7 +119,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <Field
                             name={`${field.name}[${index}].label`}
-                            label="Parameter Label"
+                            label={t('Parameter Label')}
                             required
                             component={Input}
                             className={styles.fullWidthInput}
@@ -129,7 +131,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <Field
                             name={`${field.name}[${index}].description`}
-                            label="Description"
+                            label={t('Description')}
                             required
                             component={Input}
                             className={styles.fullWidthInput}
@@ -138,7 +140,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <TypeInput
                             name={`${field.name}[${index}].type`}
-                            label="Parameter Type"
+                            label={t('Parameter Type')}
                             required
                             type="select"
                             options={paramTypes}
@@ -153,7 +155,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <Field
                             name={`${field.name}[${index}].required`}
-                            label="Required"
+                            label={t('Required')}
                             required
                             type="select"
                             options={['optional', 'required']}
@@ -164,7 +166,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                         <div className={styles.formColumn}>
                           <DefaultInput
                             name={`${field.name}[${index}].default`}
-                            label="Default Value"
+                            label={t('Default Value')}
                             required
                             index={index}
                             inputName={props.name}
@@ -178,7 +180,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
                           <div className={styles.formColumnFull}>
                             <OptionsInput
                               name={`${field.name}[${index}].options`}
-                              label="Options"
+                              label={t('Options')}
                               value={paramData.options}
                             />
                           </div>
@@ -198,7 +200,7 @@ export function ConsumerParametersBuilder(props: InputProps): ReactElement {
       </div>
       <div className={styles.addButtonContainer}>
         <Button type="button" style="gradient" onClick={addParameter}>
-          <AddParam /> Add parameter
+          <AddParam /> {t('Add parameter')}
         </Button>
       </div>
     </>

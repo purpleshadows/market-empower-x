@@ -1,6 +1,7 @@
 import { ReactElement, useEffect, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { useFormikContext } from 'formik'
+import { useI18n } from '@context/I18n'
 import { AssetSelectionAsset } from '@shared/FormInput/InputElement/AssetSelection'
 import { ComputeEnvironment, ProviderFees } from '@oceanprotocol/lib'
 import { Asset } from 'src/@types/Asset'
@@ -151,6 +152,7 @@ export default function Steps({
   baseTokenAddress,
   setBaseTokenAddress
 }: StepsProps): ReactElement {
+  const { t } = useI18n()
   const { address: accountId } = useAccount()
   const { values } = useFormikContext<FormComputeData>()
   const [tokenInfo, setTokenInfo] = useState<TokenInfo | undefined>(undefined)
@@ -423,10 +425,10 @@ export default function Steps({
             setIsBalanceSufficient={setIsBalanceSufficient}
           />
         ) : (
-          <div>Invalid step</div>
+          <div>{t('Invalid step')}</div>
         )
       default:
-        return <div>Invalid step: {currentStep}</div>
+        return <div>{t('Invalid step: {step}', { step: currentStep })}</div>
     }
   }
 
@@ -602,10 +604,10 @@ export default function Steps({
               setIsBalanceSufficient={setIsBalanceSufficient}
             />
           ) : (
-            <div>Invalid step</div>
+            <div>{t('Invalid step')}</div>
           )
         default:
-          return <div>Invalid step: {currentStep}</div>
+          return <div>{t('Invalid step: {step}', { step: currentStep })}</div>
       }
     }
 
@@ -755,10 +757,10 @@ export default function Steps({
             tokenInfo={tokenInfo}
           />
         ) : (
-          <div>Invalid step</div>
+          <div>{t('Invalid step')}</div>
         )
       default:
-        return <div>Invalid step: {currentStep}</div>
+        return <div>{t('Invalid step: {step}', { step: currentStep })}</div>
     }
   }
 

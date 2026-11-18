@@ -8,12 +8,14 @@ import { toast } from 'react-toastify'
 import InputGroup from '../../InputGroup'
 import InputElement from '..'
 import { InputProps } from '../..'
+import { useI18n } from '@context/I18n'
 
 interface CredentialProps extends InputProps {
   buttonStyle?: 'primary' | 'ghost' | 'text' | 'accent' | 'ocean'
 }
 
 export default function Credentials(props: CredentialProps) {
+  const { t } = useI18n()
   const [field] = useField(props.name)
   const { setFieldValue } = useFormikContext()
   const [addressList, setAddressList] = useState<string[]>(field.value || [])
@@ -44,12 +46,12 @@ export default function Credentials(props: CredentialProps) {
     e.preventDefault()
 
     if (!(value === '*' || isAddress(value))) {
-      toast.error('Wallet address is invalid')
+      toast.error(t('Wallet address is invalid'))
       return
     }
 
     if (addressList.includes(value.toLowerCase())) {
-      toast.error('Wallet address already added into the list')
+      toast.error(t('Wallet address already added into the list'))
       return
     }
 
@@ -77,7 +79,7 @@ export default function Credentials(props: CredentialProps) {
         />
         <PublishButton
           icon="add"
-          text="ADD"
+          text={t('ADD')}
           buttonStyle="primary"
           onClick={handleAddValue}
           disabled={hasWildcard}
@@ -86,7 +88,7 @@ export default function Credentials(props: CredentialProps) {
         {!hasWildcard && (
           <PublishButton
             icon="add"
-            text="ADD ALL"
+            text={t('ADD ALL')}
             buttonStyle="primary"
             onClick={handleAddAll}
             type="button"
@@ -101,7 +103,7 @@ export default function Credentials(props: CredentialProps) {
               <InputGroup>
                 <InputElement
                   name={`address[${i}]`}
-                  value={value === '*' ? 'All Wallets (*)' : value}
+                  value={value === '*' ? t('All Wallets (*)') : value}
                   disabled
                 />
                 <DeleteButton onClick={() => handleDeleteAddress(value)} />

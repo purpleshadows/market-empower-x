@@ -4,6 +4,7 @@ import styles from './index.module.css'
 import { useProfile } from '@context/Profile'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { useChainId } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export const getTokenSelectionValue = (
   symbol: string,
@@ -37,6 +38,7 @@ export default function TokenSelector({
   const { approvedBaseTokens } = useMarketMetadata()
   const activeChainId = useChainId()
   const activeChainIdString = activeChainId?.toString()
+  const { t } = useI18n()
 
   const availableTokens = useMemo<TokenOption[]>(() => {
     const options = new Map<string, TokenOption>()
@@ -115,7 +117,7 @@ export default function TokenSelector({
     return (
       <div className={styles.selectorColumn}>
         <div className={styles.tokenPlaceholder}>
-          No tokens detected for this profile.
+          {t('No tokens detected for this profile.')}
         </div>
       </div>
     )
@@ -128,7 +130,7 @@ export default function TokenSelector({
 
   return (
     <div className={styles.selectorColumn}>
-      <div className={styles.selectorLabel}>Select a token</div>
+      <div className={styles.selectorLabel}>{t('Select a token')}</div>
       <InputElement
         name="tokenSelect"
         type="select"

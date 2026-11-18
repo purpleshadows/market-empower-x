@@ -9,9 +9,11 @@ import Alert from '@shared/atoms/Alert'
 import contentPage from '../../../../content/pages/edit.json'
 import Container from '@shared/atoms/Container'
 import EditServices from './EditServices'
+import { useI18n } from '@context/I18n'
 
 export default function Edit({ uri }: { uri: string }): ReactElement {
   const { asset, error, isInPurgatory, title, isOwner } = useAsset()
+  const { t, tc } = useI18n()
   const [pageTitle, setPageTitle] = useState<string>('')
   const [tabIndex, setTabIndex] = useState(0)
 
@@ -21,30 +23,30 @@ export default function Edit({ uri }: { uri: string }): ReactElement {
     const pageTitle = isInPurgatory
       ? ''
       : !isOwner
-      ? 'Edit action not available'
-      : `Edit ${title}`
+      ? t('Edit action not available')
+      : t('Edit {title}', { title })
 
     setPageTitle(pageTitle)
-  }, [asset, isInPurgatory, title, isOwner])
+  }, [asset, isInPurgatory, title, isOwner, t])
 
   const tabs = [
     {
-      title: 'Edit Asset',
+      title: t('Edit Asset'),
       content: <EditMetadata asset={asset} />
     },
     {
-      title: 'Edit Services',
+      title: t('Edit Services'),
       content: <EditServices asset={asset} />
     }
   ]
 
   return (
-    <Page title={pageTitle} description={contentPage.description} uri={uri}>
+    <Page title={pageTitle} description={tc(contentPage).description} uri={uri}>
       {!asset?.accessDetails ? (
         <Loader />
       ) : !isOwner ? (
         <Alert
-          title="Edit action available only to asset owner"
+          title={t('Edit action available only to asset owner')}
           text={error}
           state="error"
         />

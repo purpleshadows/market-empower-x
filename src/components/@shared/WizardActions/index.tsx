@@ -5,6 +5,7 @@ import { FormikContextType, useFormikContext } from 'formik'
 import { FormComputeData } from '@components/ComputeWizard/_types'
 import ButtonBuy from '@components/Asset/AssetActions/ButtonBuy'
 import { getDatasetSteps } from '@components/ComputeWizard/_steps'
+import { useI18n } from '@context/I18n'
 
 interface WizardActionsProps {
   disabled?: boolean
@@ -45,7 +46,7 @@ interface WizardActionsProps {
 }
 
 export default function WizardActions({
-  continueButtonText = 'Continue',
+  continueButtonText,
   scrollToRef,
   isContinueDisabled,
   rightAlignFirstStep = true,
@@ -80,6 +81,7 @@ export default function WizardActions({
   isInitLoading,
   onInitCompute
 }: WizardActionsProps): ReactElement {
+  const { t } = useI18n()
   const {
     values,
     isSubmitting,
@@ -183,7 +185,7 @@ export default function WizardActions({
           onClick={onInitCompute}
           disabled={isInitLoading || isFinalComputeActionDisabled}
         >
-          {isInitLoading ? 'Calculating...' : 'Calculate Extra Fees'}
+          {isInitLoading ? t('Calculating...') : t('Calculate Extra Fees')}
         </Button>
       )
     }
@@ -194,7 +196,7 @@ export default function WizardActions({
     <footer className={actionsClassName}>
       {currentStep > 1 && (
         <Button type="button" onClick={handlePrevious} disabled={isSubmitting}>
-          Back
+          {t('Back')}
         </Button>
       )}
       {!isLastStep ? (
@@ -204,7 +206,7 @@ export default function WizardActions({
           onClick={handleNext}
           disabled={isContinueDisabled}
         >
-          {continueButtonText}
+          {continueButtonText ?? t('Continue')}
         </Button>
       ) : (
         <ComputeButton />

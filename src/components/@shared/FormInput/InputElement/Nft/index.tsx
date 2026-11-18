@@ -6,8 +6,10 @@ import { useField } from 'formik'
 import { ReactElement, useEffect } from 'react'
 import Refresh from '@images/refresh.svg'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function Nft(props: InputProps): ReactElement {
+  const { t } = useI18n()
   const [field, , helpers] = useField(props.name)
 
   const refreshNftMetadata = () => {
@@ -32,7 +34,7 @@ export default function Nft(props: InputProps): ReactElement {
               style="text"
               size="small"
               className={styles.refresh}
-              title="Generate new image"
+              title={t('Generate new image')}
               onClick={(e) => {
                 e.preventDefault()
                 refreshNftMetadata()

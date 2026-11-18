@@ -3,6 +3,7 @@ import slugify from 'slugify'
 import classNames from 'classnames/bind'
 import styles from './index.module.css'
 import Option from './Option'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -26,6 +27,7 @@ export default function InputRadio({
   variant = 'default',
   ...props
 }: InputRadioProps): ReactElement {
+  const { t } = useI18n()
   return (
     <div className={styles.radioGroup}>
       {options &&
@@ -37,7 +39,7 @@ export default function InputRadio({
                 variant === 'accent' ? styles.accentRadio : ''
               }`}
               id={slugify(option)}
-              title={optionTitles?.[index] || option}
+              title={t(optionTitles?.[index] || option)}
             />
             <label
               className={cx({
@@ -45,10 +47,10 @@ export default function InputRadio({
                 [inputSize]: inputSize
               })}
               htmlFor={slugify(option)}
-              title={optionTitles?.[index] || option}
+              title={t(optionTitles?.[index] || option)}
             >
               <Option
-                option={option}
+                option={t(option)}
                 prefix={prefixes?.[index]}
                 postfix={postfixes?.[index]}
                 action={actions?.[index]}

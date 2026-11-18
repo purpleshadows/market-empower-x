@@ -3,6 +3,7 @@ import isUrl from 'is-url-superb'
 import * as Yup from 'yup'
 import { isAddress } from 'ethers'
 import { isGoogleUrl, isValidWebUrl } from './url/index'
+import { msg, translate } from './i18n'
 
 export type YupTestContext = Yup.TestContext<Record<string, unknown>>
 
@@ -19,9 +20,12 @@ export function getOriginalValue(
 
 // Optional URL field validation, reused by the metadata `providedBy` and
 // `links` value fields. Empty passes; scheme-less hosts are accepted.
-export function testOptionalUrl(message = 'Must be a valid URL.') {
-  return Yup.string().test('optional-url', message, (value) =>
-    isValidWebUrl(value)
+// The message is English; it is translated when the error is shown.
+export function testOptionalUrl(message = msg('Must be a valid URL.')) {
+  return Yup.string().test(
+    'optional-url',
+    () => translate(message),
+    (value) => isValidWebUrl(value)
   )
 }
 
@@ -42,7 +46,7 @@ export function testLinks(_isEdit?: boolean) {
         // if we're in publish, the field must be valid
         if (!validField) {
           validField = false
-          errorMessage = 'Must be a valid url.'
+          errorMessage = translate('Must be a valid url.')
         }
         // we allow submit on empty sample field
         if (
@@ -55,25 +59,28 @@ export function testLinks(_isEdit?: boolean) {
         // if the url has google drive, we need to block the user from submit
         if (isGoogleUrl(value?.toString())) {
           validField = false
-          errorMessage =
+          errorMessage = translate(
             'Google Drive is not a supported hosting service. Please use an alternative.'
+          )
         }
         break
       case 'ipfs':
         validField = isCID(value?.toString())
-        errorMessage = !value?.toString() ? 'CID required.' : 'CID not valid.'
+        errorMessage = !value?.toString()
+          ? translate('CID required.')
+          : translate('CID not valid.')
         break
       case 'arweave':
         validField = value && !value?.toString().includes('http')
         errorMessage = !value?.toString()
-          ? 'Transaction ID required.'
-          : 'Transaction ID not valid.'
+          ? translate('Transaction ID required.')
+          : translate('Transaction ID not valid.')
         break
       case 'smartcontract':
         validField = isAddress(value?.toString())
         errorMessage = !value?.toString()
-          ? 'Address required.'
-          : 'Address not valid.'
+          ? translate('Address required.')
+          : translate('Address not valid.')
         break
     }
 

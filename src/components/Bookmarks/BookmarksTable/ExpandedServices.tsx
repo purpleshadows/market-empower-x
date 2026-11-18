@@ -1,7 +1,7 @@
 import { ReactElement, useEffect, useMemo, useState } from 'react'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import Price from '@shared/Price'
-import { secondsToString } from '@utils/ddo'
+import { formatDurationLabel, secondsToString } from '@utils/ddo'
 import Download from '@images/download.svg'
 import Compute from '@images/compute.svg'
 import BranchArrow from '@images/arrow_branch.svg'
@@ -17,6 +17,7 @@ import { getOceanConfig } from '@utils/ocean'
 import { getTokenInfo } from '@utils/wallet'
 import { JsonRpcProvider } from 'ethers'
 import styles from '../Bookmarks.module.css'
+import { useI18n } from '@context/I18n'
 
 function getServicePrice(
   asset: AssetExtended,
@@ -82,6 +83,7 @@ export default function ExpandedServices({
   data: AssetExtended
 }): ReactElement {
   const { approvedBaseTokens } = useMarketMetadata()
+  const { t } = useI18n()
   const services = data.credentialSubject?.services || []
   const [fetchedTokenSymbols, setFetchedTokenSymbols] = useState<
     Record<string, string>
@@ -156,7 +158,9 @@ export default function ExpandedServices({
   if (!services.length) {
     return (
       <div className={styles.expanded}>
-        <div className={styles.servicesCard}>No services for this asset.</div>
+        <div className={styles.servicesCard}>
+          {t('No services for this asset.')}
+        </div>
       </div>
     )
   }
@@ -165,10 +169,10 @@ export default function ExpandedServices({
     <div className={styles.expanded}>
       <div className={styles.servicesCard}>
         <div className={styles.expandedHeader}>
-          <div className={styles.expandedNameHeader}>Name</div>
-          <div className={styles.expandedType}>Service type</div>
-          <div className={styles.expandedDuration}>Duration</div>
-          <div className={styles.expandedPrice}>Price</div>
+          <div className={styles.expandedNameHeader}>{t('Name')}</div>
+          <div className={styles.expandedType}>{t('Service type')}</div>
+          <div className={styles.expandedDuration}>{t('Duration')}</div>
+          <div className={styles.expandedPrice}>{t('Price')}</div>
         </div>
         {services.map((service, index) => {
           const isCompute = service.type === 'compute'
@@ -191,19 +195,22 @@ export default function ExpandedServices({
                   aria-hidden="true"
                 />
                 <span className={styles.serviceNameText} title={service.name}>
-                  {service.name || `Service ${index + 1}`}
+                  {service.name || t('Service {number}', { number: index + 1 })}
                 </span>
               </div>
               <div className={styles.expandedType}>
                 <TypeIcon
                   role="img"
-                  aria-label={isCompute ? 'Compute' : 'Download'}
+                  aria-label={isCompute ? t('Compute') : t('Download')}
                   className={styles.serviceIcon}
                 />
-                {isCompute ? 'Compute' : 'Download'}
+                {isCompute ? t('Compute') : t('Download')}
               </div>
               <div className={styles.expandedDuration}>
-                {secondsToString(Number(service.timeout) || 0)}
+                {formatDurationLabel(
+                  secondsToString(Number(service.timeout) || 0),
+                  t
+                )}
               </div>
               <div className={styles.expandedPrice}>
                 <Price price={prices} size="small" />

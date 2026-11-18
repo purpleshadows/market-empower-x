@@ -1,3 +1,5 @@
+import { translate } from '@utils/i18n'
+
 export type ComputeStartProgressPhase =
   | 'escrow'
   | `dataset:${number}`
@@ -37,35 +39,44 @@ export function createComputeStartProgress({
   datasets = [],
   algorithm
 }: ComputeStartProgressAssets = {}): ComputeStartProgressStep[] {
+  // Labels are translated when the progress list is created (on each start).
   return [
     {
       id: 'escrow',
-      label: 'Prepare escrow funds and provider authorization',
-      shortLabel: 'Escrow',
+      label: translate('Prepare escrow funds and provider authorization'),
+      shortLabel: translate('Escrow'),
       status: 'pending'
     },
     ...datasets.map(({ name }, index) => ({
       id: getDatasetProgressPhase(index),
-      label: `Approve and buy dataset${name ? `: ${name}` : ` ${index + 1}`}`,
-      shortLabel: capitalizeFirstLetter(name || `Dataset ${index + 1}`),
+      label: name
+        ? translate('Approve and buy dataset: {name}', { name })
+        : translate('Approve and buy dataset {number}', { number: index + 1 }),
+      shortLabel: capitalizeFirstLetter(
+        name || translate('Dataset {number}', { number: index + 1 })
+      ),
       status: 'pending' as const
     })),
     ...(algorithm
       ? [
           {
             id: 'algorithm' as const,
-            label: `Approve and buy algorithm${
-              algorithm.name ? `: ${algorithm.name}` : ''
-            }`,
-            shortLabel: capitalizeFirstLetter(algorithm.name || 'Algorithm'),
+            label: algorithm.name
+              ? translate('Approve and buy algorithm: {name}', {
+                  name: algorithm.name
+                })
+              : translate('Approve and buy algorithm'),
+            shortLabel: capitalizeFirstLetter(
+              algorithm.name || translate('Algorithm')
+            ),
             status: 'pending' as const
           }
         ]
       : []),
     {
       id: 'create',
-      label: 'Creating job in progress',
-      shortLabel: 'Create job',
+      label: translate('Creating job in progress'),
+      shortLabel: translate('Create job'),
       status: 'pending'
     }
   ]

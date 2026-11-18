@@ -3,9 +3,12 @@ import Publish from '../../components/Publish'
 import Page from '@shared/Page'
 import content from '../../../content/publish/index.json'
 import router from 'next/router'
+import { useI18n } from '@context/I18n'
 
 export default function PagePublish(): ReactElement {
-  const { title, description } = content
+  const { tc } = useI18n()
+  const pageContent = tc(content)
+  const { title, description } = pageContent
 
   return (
     <Page
@@ -14,7 +17,7 @@ export default function PagePublish(): ReactElement {
       uri={router.route}
       noPageHeader
     >
-      <Publish content={content} />
+      <Publish content={pageContent} />
     </Page>
   )
 }

@@ -15,6 +15,9 @@ import { useMarketMetadata } from '@context/MarketMetadata'
 import { resolveServiceTokenSymbol } from '@utils/priceToken'
 import Tooltip from '@shared/atoms/Tooltip'
 import InfoIcon from '@images/info.svg'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
+import { formatDurationLabel } from '@utils/ddo'
 
 type DatasetService = {
   id?: string
@@ -159,7 +162,7 @@ function normalizeDatasets(raw: DatasetItem[] = []): NormalizedAsset[] {
       id: s.serviceId,
       title: s.serviceName,
       name: s.serviceName,
-      description: s.serviceDescription || 'No description',
+      description: s.serviceDescription || translate('No description'),
       type: s.serviceType,
       duration: Number(s.serviceDuration ?? 0),
       price: Number(s.price ?? d.datasetPrice ?? 0),
@@ -343,8 +346,9 @@ function List({
   isDatasetFlow: boolean
   isLoading?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const headerTitle = title
-  const servicesColumnTitle = isDatasetFlow ? 'SERVICE' : 'SERVICES'
+  const servicesColumnTitle = isDatasetFlow ? t('SERVICE') : t('SERVICES')
   const skeletonItems = Array.from({ length: 3 })
 
   return (
@@ -359,11 +363,11 @@ function List({
           <div className={styles.header}>
             <div className={styles.checkboxColumn} />
             <div className={styles.servicesColumn}>{servicesColumnTitle}</div>
-            <div className={styles.titleColumn}>TITLE</div>
-            <div className={styles.descriptionColumn}>DESCRIPTION</div>
-            <div className={styles.typeColumn}>TYPE</div>
-            <div className={styles.durationColumn}>DURATION</div>
-            <div className={styles.priceColumn}>PRICE</div>
+            <div className={styles.titleColumn}>{t('TITLE')}</div>
+            <div className={styles.descriptionColumn}>{t('DESCRIPTION')}</div>
+            <div className={styles.typeColumn}>{t('TYPE')}</div>
+            <div className={styles.durationColumn}>{t('DURATION')}</div>
+            <div className={styles.priceColumn}>{t('PRICE')}</div>
           </div>
         </div>
 
@@ -453,7 +457,9 @@ function List({
                               <button
                                 type="button"
                                 className={styles.updateInfoButton}
-                                aria-label="Why is this service unavailable?"
+                                aria-label={t(
+                                  'Why is this service unavailable?'
+                                )}
                               >
                                 <InfoIcon className={styles.updateInfoIcon} />
                               </button>
@@ -464,10 +470,13 @@ function List({
                         <div className={styles.durationColumn}>
                           {Number(service.duration) === 0 ||
                           Number.isNaN(Number(service.duration))
-                            ? 'Forever'
-                            : `${Math.floor(
-                                Number(service.duration) / (60 * 60 * 24)
-                              )} days`}
+                            ? t('Forever')
+                            : formatDurationLabel(
+                                `${Math.floor(
+                                  Number(service.duration) / (60 * 60 * 24)
+                                )} days`,
+                                t
+                              )}
                         </div>
                         <div className={styles.priceColumn}>
                           {service.price}{' '}
@@ -493,6 +502,7 @@ export default function SelectServicesStep({
   flow: ComputeFlow
   ddoListAlgorithms?: Asset[]
 }): ReactElement {
+  const { t } = useI18n()
   const isDatasetFlow = flow === 'dataset'
   const singleSelection = isDatasetFlow
   const { values, setFieldValue } = useFormikContext<FormValues>()
@@ -557,7 +567,8 @@ export default function SelectServicesStep({
           title: extractString(svc.name) || svc.type,
           name: extractString(svc.name) || svc.type,
           description:
-            extractString(svc.description) || `Service for ${svc.type}`,
+            extractString(svc.description) ||
+            translate('Service for {type}', { type: svc.type }),
           type: svc.type,
           serviceEndpoint: svc.serviceEndpoint,
           duration: Number(svc.timeout ?? 0),
@@ -576,7 +587,7 @@ export default function SelectServicesStep({
           id: assetDdo.id,
           name:
             extractString(assetDdo.credentialSubject?.metadata?.name) ||
-            'Selected Algorithm',
+            translate('Selected Algorithm'),
           expanded: true,
           checked: true,
           services: normalizedServices
@@ -588,7 +599,7 @@ export default function SelectServicesStep({
           name: normalized.name,
           description:
             extractString(assetDdo.credentialSubject?.metadata?.description) ||
-            'Algorithm service',
+            translate('Algorithm service'),
           expanded: true,
           checked: true,
           services: normalizedServices.map((svc) => ({
@@ -748,8 +759,8 @@ export default function SelectServicesStep({
   if (isDatasetFlow && assets.length === 0 && !isLoading) {
     return (
       <div className={styles.container}>
-        <StepTitle title="Select Algorithm Service" />
-        <p>Please select an algorithm first</p>
+        <StepTitle title={t('Select Algorithm Service')} />
+        <p>{t('Please select an algorithm first')}</p>
       </div>
     )
   }
@@ -757,7 +768,9 @@ export default function SelectServicesStep({
   return (
     <div className={styles.listWrapper}>
       <List
-        title={isDatasetFlow ? 'Select Algorithm Service' : 'Select Services'}
+        title={
+          isDatasetFlow ? t('Select Algorithm Service') : t('Select Services')
+        }
         assets={assets}
         onToggleAsset={handleToggleAsset}
         onToggleService={handleToggleService}
@@ -765,10 +778,7 @@ export default function SelectServicesStep({
         isDatasetFlow={isDatasetFlow}
         isLoading={isLoading}
       />
-      <LoaderOverlay
-        visible={isLoading}
-        message={isDatasetFlow ? 'Loading services...' : 'Loading services...'}
-      />
+      <LoaderOverlay visible={isLoading} message={t('Loading services...')} />
     </div>
   )
 }

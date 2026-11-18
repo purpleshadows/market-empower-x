@@ -24,6 +24,7 @@ import appConfig, {
   customProviderUrl
 } from '../../app.config.cjs'
 import { toast } from 'react-toastify'
+import { translate } from './i18n'
 import { Service } from 'src/@types/ddo/Service'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { getTokenInfo } from './wallet'
@@ -307,7 +308,9 @@ export async function order(
           currentAllowance = BigInt(parseUnits(val, decimals))
           if (currentAllowance < parsedApproveAmount) {
             if (Date.now() >= allowanceDeadline) {
-              throw new Error('Timed out waiting for token allowance update.')
+              throw new Error(
+                translate('Timed out waiting for token allowance update.')
+              )
             }
             await new Promise((resolve) => setTimeout(resolve, 1000))
           }
@@ -437,7 +440,7 @@ export async function order(
   }
 
   if (txResponse) return txResponse
-  throw new Error('Order function failed to return a transaction.')
+  throw new Error(translate('Order function failed to return a transaction.'))
 }
 
 /**
@@ -531,7 +534,7 @@ export async function handleComputeOrder(
 
     if (!initializeData) {
       console.error('initializeData is missing')
-      throw new Error('No initializeData found, please try again.')
+      throw new Error(translate('No initializeData found, please try again.'))
     }
 
     if (initializeData?.validOrder && !initializeData.providerFee) {
@@ -550,7 +553,7 @@ export async function handleComputeOrder(
         )
 
         if (!txApproveProvider)
-          throw new Error('Failed to approve provider fees!')
+          throw new Error(translate('Failed to approve provider fees!'))
 
         LoggerInstance.log(
           '[compute] Approved provider fees:',
@@ -574,7 +577,7 @@ export async function handleComputeOrder(
           initializeData.validOrder,
           initializeData.providerFee
         )
-        if (!txReuseOrder) throw new Error('Failed to reuse order!')
+        if (!txReuseOrder) throw new Error(translate('Failed to reuse order!'))
 
         const tx = await txReuseOrder.wait()
         return tx?.hash
@@ -617,12 +620,14 @@ export async function handleComputeOrder(
         transaction: orderErr.transaction,
         data: orderErr.error?.data
       })
-      toast.error(orderErr?.message || 'Order failed')
+      toast.error(orderErr?.message || translate('Order failed'))
       throw orderErr
     }
   } catch (error: any) {
     console.error('Top-level handleComputeOrder error:', error)
-    toast.error(error?.message || 'Unknown error during compute order')
+    toast.error(
+      error?.message || translate('Unknown error during compute order')
+    )
     LoggerInstance.error(`[compute] ${error?.message}`)
     throw error
   }

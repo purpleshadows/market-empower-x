@@ -11,6 +11,7 @@ import Alert from '@shared/atoms/Alert'
 import Tooltip from '@shared/atoms/Tooltip'
 import { getFeeTooltip } from '@utils/feeTooltips'
 import Link from 'next/link'
+import { useI18n } from '@context/I18n'
 
 interface PricingRowProps {
   itemName: string
@@ -66,6 +67,7 @@ export default function PricingRow({
   showStatusWithoutAction = false,
   isValueLoading = false
 }: PricingRowProps): ReactElement {
+  const { t } = useI18n()
   const {
     credentialStatus: expirationStatus,
     timeRemainingText,
@@ -84,7 +86,7 @@ export default function PricingRow({
       return null
     switch (credentialStatus) {
       case 'checking':
-        return <Loader message="Checking credentials..." noMargin={true} />
+        return <Loader message={t('Checking credentials...')} noMargin={true} />
       case 'verified':
         return (
           <div className={styles.credentialStatusContainer}>
@@ -97,7 +99,7 @@ export default function PricingRow({
               {timeRemainingText}
             </span>
             {expirationStatus.needsRefresh && (
-              <Loader message="Checking..." noMargin={true} />
+              <Loader message={t('Checking...')} noMargin={true} />
             )}
           </div>
         )
@@ -108,7 +110,7 @@ export default function PricingRow({
           <div className={styles.credentialStatusContainer}>
             <CircleX className={styles.credentialIcon} />
             <span className={styles.verifiedText}>
-              Not Allowed! Check Credentials First
+              {t('Not Allowed! Check Credentials First')}
             </span>
           </div>
         )
@@ -116,7 +118,9 @@ export default function PricingRow({
         return (
           <div className={styles.credentialStatusContainer}>
             <CircleX className={styles.credentialIcon} />
-            <span className={styles.verifiedText}>Credentials expired</span>
+            <span className={styles.verifiedText}>
+              {t('Credentials expired')}
+            </span>
           </div>
         )
       default:
@@ -147,8 +151,8 @@ export default function PricingRow({
                 target="_blank"
                 rel="noreferrer"
                 className={styles.assetLink}
-                aria-label={`Open ${label} asset`}
-                title={`Open ${label} asset`}
+                aria-label={t('Open {name} asset', { name: label })}
+                title={t('Open {name} asset', { name: label })}
               >
                 <External />
               </Link>
@@ -161,7 +165,7 @@ export default function PricingRow({
             {itemName}
           </span>
           {tooltipContent && (
-            <Tooltip content={tooltipContent} className={styles.tooltip} />
+            <Tooltip content={t(tooltipContent)} className={styles.tooltip} />
           )}
           {shouldShowStatus ? (
             <div className={styles.credentialIcon}>

@@ -1,5 +1,6 @@
 import type { Address, Hex } from 'viem'
 import { getCookieValue } from '../cookies'
+import { msg } from '../i18n'
 
 export type SignerServerNetwork = {
   chainId: number
@@ -50,7 +51,7 @@ async function signerServerRequest<T>(
   }
 
   if (!response.ok) {
-    throw new Error(data.error || 'Signer server request failed.')
+    throw new Error(data.error || msg('Signer server request failed.'))
   }
 
   return data as T

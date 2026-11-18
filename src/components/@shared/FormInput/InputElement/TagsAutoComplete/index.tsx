@@ -8,6 +8,7 @@ import { getAllowedErc20ChainIds } from '@utils/runtimeConfig'
 import { useCancelToken } from '@hooks/useCancelToken'
 import styles from './index.module.css'
 import { matchSorter } from 'match-sorter'
+import { useI18n } from '@context/I18n'
 
 interface AutoCompleteOption {
   readonly value: string
@@ -17,6 +18,7 @@ interface AutoCompleteOption {
 export default function TagsAutoComplete({
   ...props
 }: InputProps): ReactElement {
+  const { t } = useI18n()
   const { name, placeholder } = props
   const [tagsList, setTagsList] = useState<AutoCompleteOption[]>()
   const [matchedTagsList, setMatchedTagsList] = useState<AutoCompleteOption[]>(
@@ -82,7 +84,9 @@ export default function TagsAutoComplete({
       isMulti
       isClearable={false}
       noOptionsMessage={() =>
-        'Start typing to get suggestions based on tags from all published assets.'
+        t(
+          'Start typing to get suggestions based on tags from all published assets.'
+        )
       }
       onChange={(value: AutoCompleteOption[]) => handleChange(value)}
       onInputChange={(value) => handleOptionsFilter(tagsList, value)}

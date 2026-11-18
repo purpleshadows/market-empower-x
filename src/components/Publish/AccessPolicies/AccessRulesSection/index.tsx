@@ -14,6 +14,18 @@ import Label from '../../../@shared/FormInput/Label'
 import ContainerForm from '../../../@shared/atoms/ContainerForm'
 import Tooltip from '@shared/atoms/Tooltip'
 import Markdown from '@shared/Markdown'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
+
+// Dropdown values (compared in the code below), in the order the select shows
+// them; their labels are translated where rendered.
+const SELECT_OPTION = msg('Please select an option')
+const ALLOW_ALL = msg('Allow all addresses')
+const ALLOW_SPECIFIC = msg('Allow specific addresses')
+const DENY_ALL = msg('Deny all addresses')
+const DENY_SPECIFIC = msg('Deny specific addresses')
+const ALLOW_OPTIONS = [ALLOW_ALL, ALLOW_SPECIFIC, SELECT_OPTION]
+const DENY_OPTIONS = [DENY_ALL, DENY_SPECIFIC, SELECT_OPTION]
 
 interface AccessRulesSectionProps {
   fieldPrefix?: string
@@ -22,6 +34,7 @@ interface AccessRulesSectionProps {
 export default function AccessRulesSection({
   fieldPrefix = 'credentials'
 }: AccessRulesSectionProps = {}): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<any>()
   const [allowInputValue, setAllowInputValue] = useState(
     values.credentials?.allowInputValue || ''
@@ -100,22 +113,22 @@ export default function AccessRulesSection({
     e.preventDefault()
 
     if (allowDropdownValue === 'Please select an option') {
-      toast.error('Please select an option for Allow ETH Address')
+      toast.error(t('Please select an option for Allow ETH Address'))
       return
     }
 
     if (!allowInputValue.trim()) {
-      toast.error('Please enter an address')
+      toast.error(t('Please enter an address'))
       return
     }
 
     if (!(allowInputValue === '*' || isAddress(allowInputValue))) {
-      toast.error('Wallet address is invalid')
+      toast.error(t('Wallet address is invalid'))
       return
     }
 
     if (allowList.includes(allowInputValue.toLowerCase())) {
-      toast.error('Wallet address already added to the allow list')
+      toast.error(t('Wallet address already added to the allow list'))
       return
     }
 
@@ -142,22 +155,22 @@ export default function AccessRulesSection({
     e.preventDefault()
 
     if (denyDropdownValue === 'Please select an option') {
-      toast.error('Please select an option for Deny ETH Address')
+      toast.error(t('Please select an option for Deny ETH Address'))
       return
     }
 
     if (!denyInputValue.trim()) {
-      toast.error('Please enter an address')
+      toast.error(t('Please enter an address'))
       return
     }
 
     if (!(denyInputValue === '*' || isAddress(denyInputValue))) {
-      toast.error('Wallet address is invalid')
+      toast.error(t('Wallet address is invalid'))
       return
     }
 
     if (denyList.includes(denyInputValue.toLowerCase())) {
-      toast.error('Wallet address already added to the deny list')
+      toast.error(t('Wallet address already added to the deny list'))
       return
     }
 
@@ -195,14 +208,18 @@ export default function AccessRulesSection({
   }
 
   return (
-    <SectionContainer title="Access Rules" gap="16px">
+    <SectionContainer title={t('Access Rules')} gap="16px">
       <ContainerForm>
         <div>
           <Label htmlFor="allowDropdown">
-            Allow ETH Address
+            {t('Allow ETH Address')}
             <Tooltip
               content={
-                <Markdown text="Web3 wallet addresses are used to control access to registered assets. Indicate specific wallet addresses to allow access to the asset, or allow access to all wallets by selecting 'Allow all addresses'." />
+                <Markdown
+                  text={t(
+                    "Web3 wallet addresses are used to control access to registered assets. Indicate specific wallet addresses to allow access to the asset, or allow access to all wallets by selecting 'Allow all addresses'."
+                  )}
+                />
               }
             />
           </Label>
@@ -212,15 +229,11 @@ export default function AccessRulesSection({
             type="select"
             selectStyle="accent"
             size="default"
-            options={
-              hasAllowAll
-                ? ['Allow all addresses']
-                : [
-                    'Please select an option',
-                    'Allow specific addresses',
-                    'Allow all addresses'
-                  ]
-            }
+            options={hasAllowAll ? [ALLOW_ALL] : ALLOW_OPTIONS}
+            optionTitles={(hasAllowAll ? [ALLOW_ALL] : ALLOW_OPTIONS).map(
+              (option) => t(option)
+            )}
+            sortOptions={false}
             value={allowDropdownValue}
             onChange={handleAllowDropdownChange}
             disabled={hasAllowAll}
@@ -234,7 +247,7 @@ export default function AccessRulesSection({
                 marginTop: '8px'
               }}
             >
-              All wallet addresses are allowed access.
+              {t('All wallet addresses are allowed access.')}
             </div>
           )}
         </div>
@@ -243,7 +256,7 @@ export default function AccessRulesSection({
           <>
             <InputElement
               name="allowAddress"
-              placeholder="e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa"
+              placeholder={t('e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa')}
               value={allowInputValue}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setAllowInputValue(e.target.value)
@@ -258,7 +271,7 @@ export default function AccessRulesSection({
               type="button"
               disabled={!allowInputValue.trim()}
             >
-              <AddIcon /> Add new address
+              <AddIcon /> {t('Add new address')}
             </Button>
           </>
         )}
@@ -269,7 +282,7 @@ export default function AccessRulesSection({
               <InputGroup key={`allow-${index}`}>
                 <InputElement
                   name={`allowAddress-${index}`}
-                  value={address === '*' ? 'All Wallets (*)' : address}
+                  value={address === '*' ? t('All Wallets (*)') : address}
                   disabled
                 />
                 <DeleteButton
@@ -284,10 +297,14 @@ export default function AccessRulesSection({
       <ContainerForm gap="16px">
         <div>
           <Label htmlFor="denyDropdown">
-            Deny ETH Address
+            {t('Deny ETH Address')}
             <Tooltip
               content={
-                <Markdown text="Web3 wallet addresses are used to control access to registered assets. Indicate specific wallet addresses to deny access to the asset, or deny access to all wallets by selecting 'Deny all addresses'." />
+                <Markdown
+                  text={t(
+                    "Web3 wallet addresses are used to control access to registered assets. Indicate specific wallet addresses to deny access to the asset, or deny access to all wallets by selecting 'Deny all addresses'."
+                  )}
+                />
               }
             />
           </Label>
@@ -296,15 +313,11 @@ export default function AccessRulesSection({
             name="denyDropdown"
             type="select"
             selectStyle="accent"
-            options={
-              hasDenyAll
-                ? ['Deny all addresses']
-                : [
-                    'Please select an option',
-                    'Deny specific addresses',
-                    'Deny all addresses'
-                  ]
-            }
+            options={hasDenyAll ? [DENY_ALL] : DENY_OPTIONS}
+            optionTitles={(hasDenyAll ? [DENY_ALL] : DENY_OPTIONS).map(
+              (option) => t(option)
+            )}
+            sortOptions={false}
             hideLabel
             value={denyDropdownValue}
             onChange={handleDenyDropdownChange}
@@ -319,7 +332,7 @@ export default function AccessRulesSection({
                 marginTop: '8px'
               }}
             >
-              All wallet addresses are denied access.
+              {t('All wallet addresses are denied access.')}
             </div>
           )}
         </div>
@@ -328,7 +341,7 @@ export default function AccessRulesSection({
           <>
             <InputElement
               name="denyAddress"
-              placeholder="e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa"
+              placeholder={t('e.g. 0xea9889df0f0f9f7f4f6fsdffa3a5a6a7aa')}
               value={denyInputValue}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setDenyInputValue(e.target.value)
@@ -343,7 +356,7 @@ export default function AccessRulesSection({
               type="button"
               disabled={!denyInputValue.trim()}
             >
-              <AddIcon /> Add new address
+              <AddIcon /> {t('Add new address')}
             </Button>
           </>
         )}
@@ -354,7 +367,7 @@ export default function AccessRulesSection({
               <InputGroup key={`deny-${index}`}>
                 <InputElement
                   name={`denyAddress-${index}`}
-                  value={address === '*' ? 'All Wallets (*)' : address}
+                  value={address === '*' ? t('All Wallets (*)') : address}
                   disabled
                 />
                 <DeleteButton

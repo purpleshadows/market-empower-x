@@ -7,6 +7,7 @@ import { FormPublishData } from '../_types'
 import { getFieldContent } from '@utils/form'
 import CoinSelect from './CoinSelect'
 import Alert from '@shared/atoms/Alert'
+import { useI18n } from '@context/I18n'
 
 export default function Price({
   approvedBaseTokens,
@@ -15,6 +16,7 @@ export default function Price({
   approvedBaseTokens?: TokenInfo[]
   content?: any
 }): ReactElement {
+  const { t } = useI18n()
   const [field, meta] = useField('pricing.price')
 
   const { values } = useFormikContext<FormPublishData>()
@@ -30,6 +32,11 @@ export default function Price({
             {...getFieldContent('freeAgreement', content.fields)}
             component={Input}
             name="pricing.freeAgreement"
+            optionTitles={[
+              t(
+                'I want this asset to be free. I understand network fees are still to be paid'
+              )
+            ]}
           />
         </div>
       ) : (
@@ -37,8 +44,10 @@ export default function Price({
           {noApprovedTokens && (
             <div style={{ marginBottom: '1.5rem' }}>
               <Alert
-                title="No Supported Currencies Used"
-                text="There are currently no approved currencies available for pricing on this network. Please contact the administrator or switch to a supported network. For details on accepted currencies, consult https://docs.oceanenterprise.io/developers/networks#supported-currencies."
+                title={t('No Supported Currencies Used')}
+                text={t(
+                  'There are currently no approved currencies available for pricing on this network. Please contact the administrator or switch to a supported network. For details on accepted currencies, consult https://docs.oceanenterprise.io/developers/networks#supported-currencies.'
+                )}
                 state="error"
               />
             </div>

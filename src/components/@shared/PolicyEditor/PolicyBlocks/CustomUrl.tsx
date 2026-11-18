@@ -2,9 +2,9 @@ import { ReactElement } from 'react'
 import { Field } from 'formik'
 import Button from '../../atoms/Button'
 import Input from '../../FormInput'
-import { getFieldContent } from '@utils/form'
 import styles from './Block.module.css'
-import fields from '../editor.json'
+import { getPolicyFieldContent } from '../fieldContent'
+import { useI18n } from '@context/I18n'
 import DeleteButton from '../../DeleteButton/DeleteButton'
 
 interface CustomUrlPolicyBlockProps {
@@ -24,6 +24,7 @@ export default function CustomUrlPolicyBlock({
   onDelete,
   onValueChange
 }: CustomUrlPolicyBlockProps): ReactElement {
+  const { t } = useI18n()
   function newArgument() {
     if (!policy.arguments) {
       policy.arguments = []
@@ -41,8 +42,8 @@ export default function CustomUrlPolicyBlock({
     <div className={styles.block}>
       <div className={`${styles.header}`}>
         <Field
-          label="Custom URL Policy Name"
-          placeholder="Enter policy name"
+          label={t('Custom URL Policy Name')}
+          placeholder={t('Enter policy name')}
           component={Input}
           name={`${name}.requestCredentials[${index}].policies[${innerIndex}].name`}
           required
@@ -52,7 +53,7 @@ export default function CustomUrlPolicyBlock({
 
       <div className={styles.content}>
         <Field
-          {...getFieldContent('policyUrl', fields)}
+          {...getPolicyFieldContent('policyUrl', t)}
           component={Input}
           name={`${name}.requestCredentials[${index}].policies[${innerIndex}].policyUrl`}
         />
@@ -63,13 +64,13 @@ export default function CustomUrlPolicyBlock({
         {policy.arguments?.map((argument, argIndex) => (
           <div key={argIndex} className={styles.argumentRow}>
             <Field
-              {...getFieldContent('name', fields)}
+              {...getPolicyFieldContent('name', t)}
               component={Input}
               name={`${name}.requestCredentials[${index}].policies[${innerIndex}].arguments[${argIndex}].name`}
               className={styles.argumentInput}
             />
             <Field
-              {...getFieldContent('value', fields)}
+              {...getPolicyFieldContent('value', t)}
               component={Input}
               name={`${name}.requestCredentials[${index}].policies[${innerIndex}].arguments[${argIndex}].value`}
               className={styles.argumentInput}
@@ -87,7 +88,7 @@ export default function CustomUrlPolicyBlock({
           onClick={newArgument}
           className={styles.newArgument}
         >
-          New argument
+          {t('New argument')}
         </Button>
       </div>
     </div>

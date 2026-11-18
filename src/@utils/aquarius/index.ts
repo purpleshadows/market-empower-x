@@ -28,6 +28,7 @@ import { Filters } from '@context/Filter'
 import { filterSets } from '@components/Search/Filter'
 import { Asset } from 'src/@types/Asset'
 import { resolveServiceTokenSymbol } from '@utils/priceToken'
+import { translate } from '@utils/i18n'
 import {
   CONTAINER_UPDATE_REQUIRED_MESSAGE,
   getExplicitTrustedAlgorithm,
@@ -1033,7 +1034,7 @@ export async function getAlgorithmDatasetsForComputeSelection(
         ...selection,
         selectionDisabled,
         selectionDisabledReason: selectionDisabled
-          ? CONTAINER_UPDATE_REQUIRED_MESSAGE
+          ? translate(CONTAINER_UPDATE_REQUIRED_MESSAGE)
           : undefined
       }
     })

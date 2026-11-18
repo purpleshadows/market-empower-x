@@ -20,6 +20,7 @@ import {
   ComputeStartProgressStatus
 } from '../progress'
 import { prepareEscrowPayment } from './escrowPayment'
+import { translate } from '@utils/i18n'
 
 type DatasetServiceSelection = {
   asset: AssetExtended
@@ -86,7 +87,7 @@ async function setDatasetPrice(
       datasetProviderFees
     )
     if (!datasetPriceAndFees)
-      throw new Error('Error setting dataset price and fees!')
+      throw new Error(translate('Error setting dataset price and fees!'))
 
     return datasetPriceAndFees
   }
@@ -114,7 +115,7 @@ async function setAlgoPrice(
       algoProviderFees
     )
     if (!algorithmOrderPriceAndFees)
-      throw new Error('Error setting algorithm price and fees!')
+      throw new Error(translate('Error setting algorithm price and fees!'))
 
     return algorithmOrderPriceAndFees
   }
@@ -196,7 +197,9 @@ export function useComputeInitialization({
         )
 
         if (!initializedProvider) {
-          throw new Error('Error initializing provider for compute job')
+          throw new Error(
+            translate('Error initializing provider for compute job')
+          )
         }
         const datasetResponses = await Promise.all(
           datasetsForProvider.map(
@@ -222,7 +225,9 @@ export function useComputeInitialization({
         if (shouldPrepareEscrow && selectedResources.mode === 'paid') {
           onProgress?.('escrow', 'active')
           if (!paymentTokenAddress || !web3Provider) {
-            throw new Error('Missing token or provider for escrow payment')
+            throw new Error(
+              translate('Missing token or provider for escrow payment')
+            )
           }
           const { payment } = initializedProvider
           const escrowAddress = ethers.getAddress(payment.escrowAddress)
@@ -304,7 +309,8 @@ export function useComputeInitialization({
         }
       } catch (error) {
         const message =
-          (error as Error)?.message || 'Provider initialization failed.'
+          (error as Error)?.message ||
+          translate('Provider initialization failed.')
         setInitError(message)
         throw error
       } finally {

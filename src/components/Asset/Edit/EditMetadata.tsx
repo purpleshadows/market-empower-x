@@ -34,6 +34,8 @@ import { getAsset } from '@utils/aquarius'
 import { useCancelToken } from '@hooks/useCancelToken'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
 import { useOpaServerChangeNotification } from './useOpaServerChangeNotification'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 export default function Edit({
   asset
@@ -41,6 +43,7 @@ export default function Edit({
   asset: AssetExtended
 }): ReactElement {
   const { debug } = useUserPreferences()
+  const { t, tc } = useI18n()
   const { fetchAsset, isAssetNetwork, assetState } = useAsset()
   const { address: accountId } = useAccount()
   const walletClient = useEthersSigner()
@@ -57,7 +60,7 @@ export default function Edit({
     asset.id,
     asset.credentialSubject?.services[0]?.serviceEndpoint,
     asset.credentialSubject?.credentials,
-    'The OPA server URL has changed. Save this asset to update it.'
+    msg('The OPA server URL has changed. Save this asset to update it.')
   )
 
   async function handleSubmit(values: MetadataEditForm, resetForm: () => void) {
@@ -227,7 +230,9 @@ export default function Edit({
         if (typeof setMetadataTx?.wait === 'function') {
           const receipt = await setMetadataTx.wait()
           if (receipt?.status === 0) {
-            throw new Error('Metadata transaction failed. Please try again.')
+            throw new Error(
+              msg('Metadata transaction failed. Please try again.')
+            )
           }
         }
 
@@ -256,13 +261,15 @@ export default function Edit({
         }
         if (!reindexed) {
           throw new Error(
-            'The update transaction was confirmed on-chain, but the node has not re-indexed the change yet. If the asset still shows old data after a few minutes, the node may have rejected the update.'
+            msg(
+              'The update transaction was confirmed on-chain, but the node has not re-indexed the change yet. If the asset still shows old data after a few minutes, the node may have rejected the update.'
+            )
           )
         }
       }
 
       // Edit succeeded
-      setSuccess(content.form.success)
+      setSuccess(tc(content).form.success)
       resetForm()
     } catch (error) {
       LoggerInstance.error(error.message)
@@ -290,12 +297,12 @@ export default function Edit({
       {({ isSubmitting, values }) =>
         isSubmitting || hasFeedback ? (
           <EditFeedback
-            loading="Updating asset with new metadata..."
+            loading={t('Updating asset with new metadata...')}
             error={error}
             success={success}
             setError={setError}
             successAction={{
-              name: 'Back to Asset',
+              name: t('Back to Asset'),
               onClick: async () => {
                 await fetchAsset()
               },

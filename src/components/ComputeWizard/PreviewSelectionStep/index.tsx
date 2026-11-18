@@ -15,6 +15,9 @@ import External from '@images/external.svg'
 import styles from './index.module.css'
 import StepTitle from '@shared/StepTitle'
 import { ComputeFlow, FormComputeData } from '../_types'
+import { useI18n } from '@context/I18n'
+import { translate, TranslateVars } from '@utils/i18n'
+import { formatDurationLabel } from '@utils/ddo'
 
 type RawPreviewService = {
   id?: string
@@ -82,12 +85,18 @@ function normalizeDescription(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-function formatAccessDuration(duration: number): string {
+function formatAccessDuration(
+  duration: number,
+  t: (text: string, vars?: TranslateVars) => string
+): string {
   if (Number(duration) === 0 || Number.isNaN(Number(duration))) {
-    return 'Forever'
+    return t('Forever')
   }
 
-  return `${Math.floor(Number(duration) / (60 * 60 * 24))} days`
+  return formatDurationLabel(
+    `${Math.floor(Number(duration) / (60 * 60 * 24))} days`,
+    t
+  )
 }
 
 function useClampedOverflow<T extends HTMLElement>(
@@ -133,6 +142,7 @@ function ExpandableText({
   text: string
   className: string
 }): ReactElement {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const textRef = useRef<HTMLParagraphElement>(null)
   const isExpandable = useClampedOverflow(textRef, !expanded, text)
@@ -153,7 +163,7 @@ function ExpandableText({
           className={styles.descriptionToggle}
           onClick={() => setExpanded((prev) => !prev)}
         >
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded ? t('Show less') : t('Show more')}
         </button>
       )}
     </div>
@@ -171,6 +181,7 @@ function SelectionCard({
   id: string
   services: PreviewService[]
 }): ReactElement {
+  const { t } = useI18n()
   return (
     <article className={styles.selectionCard}>
       <div className={styles.selectionHeader}>
@@ -189,7 +200,7 @@ function SelectionCard({
 
       <div className={styles.servicesSection}>
         <span className={styles.servicesSectionLabel}>
-          {services.length > 1 ? 'Selected services' : 'Selected service'}
+          {services.length > 1 ? t('Selected services') : t('Selected service')}
         </span>
         <div className={styles.servicesList}>
           {services.map((service) => (
@@ -207,11 +218,13 @@ function SelectionCard({
               <div className={styles.serviceMeta}>
                 {service.tokenSymbol && (
                   <span className={styles.metaPill}>
-                    Currency: {service.tokenSymbol}
+                    {t('Currency: {symbol}', { symbol: service.tokenSymbol })}
                   </span>
                 )}
                 <span className={styles.metaPill}>
-                  Access: {formatAccessDuration(service.duration)}
+                  {t('Access: {duration}', {
+                    duration: formatAccessDuration(service.duration, t)
+                  })}
                 </span>
               </div>
             </div>
@@ -225,7 +238,7 @@ function SelectionCard({
 function normalizePreviewService(service: RawPreviewService): PreviewService {
   return {
     id: service.serviceId ?? service.id ?? '',
-    name: service.serviceName ?? service.name ?? 'Unnamed Service',
+    name: service.serviceName ?? service.name ?? translate('Unnamed Service'),
     description: normalizeDescription(
       service.description ?? service.serviceDescription
     ),
@@ -273,7 +286,7 @@ function buildDatasetPreview(
 
       return {
         id: dataset.did || dataset.id || '',
-        name: dataset.name || 'Unnamed Dataset',
+        name: dataset.name || translate('Unnamed Dataset'),
         description: normalizeDescription(dataset.description),
         services: selectedServices.map((service) =>
           normalizePreviewService(service)
@@ -286,6 +299,7 @@ function buildDatasetPreview(
 export default function PreviewSelectionStep({
   flow
 }: PreviewSelectionStepProps): ReactElement {
+  const { t } = useI18n()
   const isDatasetFlow = flow === 'dataset'
   const { values, setFieldValue } = useFormikContext<FormComputeData>()
 
@@ -350,15 +364,15 @@ export default function PreviewSelectionStep({
     if (!algoPreview) {
       return (
         <div className={styles.container}>
-          <StepTitle title="Preview Algorithm & Service" />
-          <p>Please select an algorithm first</p>
+          <StepTitle title={t('Preview Algorithm & Service')} />
+          <p>{t('Please select an algorithm first')}</p>
         </div>
       )
     }
 
     return (
       <div className={styles.container}>
-        <StepTitle title="Preview Algorithm & Service" />
+        <StepTitle title={t('Preview Algorithm & Service')} />
         <div className={styles.previewContainer}>
           <SelectionCard
             title={algoPreview.name}
@@ -373,7 +387,7 @@ export default function PreviewSelectionStep({
 
   return (
     <div className={styles.container}>
-      <StepTitle title="Preview Selected Datasets & Services" />
+      <StepTitle title={t('Preview Selected Datasets & Services')} />
       <div className={styles.previewContainer}>
         {datasetPreview.map((dataset) => (
           <SelectionCard
@@ -385,7 +399,7 @@ export default function PreviewSelectionStep({
           />
         ))}
         {datasetPreview.length === 0 && (
-          <p className={styles.noSelection}>No services selected.</p>
+          <p className={styles.noSelection}>{t('No services selected.')}</p>
         )}
       </div>
     </div>

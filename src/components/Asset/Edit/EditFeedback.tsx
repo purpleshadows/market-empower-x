@@ -4,6 +4,7 @@ import Loader from '@shared/atoms/Loader'
 import SuccessConfetti from '@shared/SuccessConfetti'
 import { ReactElement, useState, FormEvent } from 'react'
 import styles from './EditFeedback.module.css'
+import { useI18n } from '@context/I18n'
 
 interface Action {
   name: string
@@ -28,6 +29,7 @@ function ActionSuccess({ action }: { action: Action }) {
 }
 
 function ActionError({ setError }: { setError: (error: string) => void }) {
+  const { t } = useI18n()
   return (
     <Button
       style="primary"
@@ -35,7 +37,7 @@ function ActionError({ setError }: { setError: (error: string) => void }) {
       className={styles.action}
       onClick={() => setError(undefined)}
     >
-      Try Again
+      {t('Try Again')}
     </Button>
   )
 }
@@ -53,6 +55,7 @@ export default function EditFeedback({
   successAction: Action
   setError: (error: string) => void
 }): ReactElement {
+  const { t } = useI18n()
   const [moreInfo, setMoreInfo] = useState<boolean>(false)
 
   function toggleMoreInfo(e: FormEvent<Element>) {
@@ -64,15 +67,15 @@ export default function EditFeedback({
     <div className={styles.feedback}>
       {error ? (
         <>
-          <p>Sorry, something went wrong. Please try again.</p>
-          {moreInfo && <Alert text={error} state="error" />}
+          <p>{t('Sorry, something went wrong. Please try again.')}</p>
+          {moreInfo && <Alert text={t(error)} state="error" />}
           <Button
             style="text"
             size="small"
             onClick={toggleMoreInfo}
             className={styles.moreInfo}
           >
-            {moreInfo === false ? 'More Info' : 'Hide error'}
+            {moreInfo === false ? t('More Info') : t('Hide error')}
           </Button>
           <ActionError setError={setError} />
         </>

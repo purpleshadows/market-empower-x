@@ -28,12 +28,14 @@ import { Signer, toBeHex } from 'ethers'
 import { useSsiWallet } from '@context/SsiWallet'
 import ContainerForm from '../@shared/atoms/ContainerForm'
 import { useEthersSigner } from '@hooks/useEthersSigner'
+import { useI18n } from '@context/I18n'
 
 export default function PublishPage({
   content
 }: {
   content: { title: string; description: string; warning: string }
 }): ReactElement {
+  const { t } = useI18n()
   const { debug } = useUserPreferences()
   const { address: accountId } = useAccount()
   const walletClient = useEthersSigner()
@@ -73,7 +75,7 @@ export default function PublishPage({
     }))
 
     try {
-      if (!chainId) throw new Error('No chain ID detected.')
+      if (!chainId) throw new Error(t('No chain ID detected.'))
       const config = getOceanConfig(chainId)
       LoggerInstance.log('[publish] using config: ', config)
 
@@ -81,7 +83,7 @@ export default function PublishPage({
         await createTokensAndPricing(values, accountId, config, nftFactory)
 
       const isSuccess = Boolean(erc721Address && datatokenAddress && txHash)
-      if (!isSuccess) throw new Error('No Token created. Please try again.')
+      if (!isSuccess) throw new Error(t('No Token created. Please try again.'))
 
       LoggerInstance.log('[publish] createTokensAndPricing tx', txHash)
       LoggerInstance.log('[publish] erc721Address', erc721Address)
@@ -100,7 +102,7 @@ export default function PublishPage({
     } catch (error) {
       LoggerInstance.error('[publish] error', error.message)
       if (error.message.length > 65) {
-        error.message = 'No Token created. Please try again.'
+        error.message = t('No Token created. Please try again.')
       }
 
       setFeedback((prevState) => ({
@@ -133,7 +135,7 @@ export default function PublishPage({
 
     try {
       if (!datatokenAddress || !erc721Address)
-        throw new Error('No NFT or Datatoken received. Please try again.')
+        throw new Error(t('No NFT or Datatoken received. Please try again.'))
 
       const ddo: Asset = await transformPublishFormToDdo(
         values,
@@ -143,7 +145,7 @@ export default function PublishPage({
         signer
       )
 
-      if (!ddo) throw new Error('No DDO received. Please try again.')
+      if (!ddo) throw new Error(t('No DDO received. Please try again.'))
 
       setDdo(ddo)
       LoggerInstance.log('[publish] Got new DDO', ddo)
@@ -157,7 +159,7 @@ export default function PublishPage({
       )
 
       if (!ipfsUpload)
-        throw new Error('No encrypted DDO received. Please try again.')
+        throw new Error(t('No encrypted DDO received. Please try again.'))
 
       setIpdsUpload(ipfsUpload)
       LoggerInstance.log('[publish] Got encrypted DDO', ipfsUpload.metadataIPFS)
@@ -204,10 +206,12 @@ export default function PublishPage({
 
     try {
       if (!ddo || !ipfsUpload)
-        throw new Error('No DDO received. Please try again.')
+        throw new Error(t('No DDO received. Please try again.'))
 
       if (!signer)
-        throw new Error('Wallet signer is required for blockchain transaction.')
+        throw new Error(
+          t('Wallet signer is required for blockchain transaction.')
+        )
 
       const userAddress = await signer.getAddress()
       let attempts = 0
@@ -221,7 +225,7 @@ export default function PublishPage({
         } catch (e) {
           attempts++
           if (attempts >= maxAttempts) {
-            throw new Error('Timeout waiting for permissions to be set')
+            throw new Error(t('Timeout waiting for permissions to be set'))
           }
           await new Promise((resolve) => setTimeout(resolve, 1000))
         }
@@ -242,7 +246,9 @@ export default function PublishPage({
       const txHash = setMetadataTx?.hash
 
       if (!txHash) {
-        throw new Error('No metadata transaction received. Please try again.')
+        throw new Error(
+          t('No metadata transaction received. Please try again.')
+        )
       }
 
       setFeedback((prevState) => ({
@@ -257,7 +263,7 @@ export default function PublishPage({
       if (typeof setMetadataTx.wait === 'function') {
         const receipt = await setMetadataTx.wait()
         if (receipt?.status === 0) {
-          throw new Error('Metadata transaction failed. Please try again.')
+          throw new Error(t('Metadata transaction failed. Please try again.'))
         }
       }
 

@@ -10,8 +10,10 @@ import { defaultDatatokenTemplateIndex } from 'app.config.cjs'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { Signer } from 'ethers'
+import { useI18n } from '@context/I18n'
 
 export default function Preview(): ReactElement {
+  const { t } = useI18n()
   const [asset, setAsset] = useState<AssetExtended>()
   const { address: accountId } = useAccount()
   const { values, setFieldValue } = useFormikContext<FormPublishData>()
@@ -65,7 +67,7 @@ export default function Preview(): ReactElement {
 
   return (
     <div className={styles.preview}>
-      <h3 className={styles.previewTitle}>Preview</h3>
+      <h3 className={styles.previewTitle}>{t('Preview')}</h3>
 
       <h3 className={styles.assetTitle}>{values.metadata.name}</h3>
       {asset && <AssetContent asset={asset} />}

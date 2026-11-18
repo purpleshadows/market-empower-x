@@ -3,7 +3,7 @@ import { Field, useFormikContext } from 'formik'
 import { ReactElement, useEffect, useMemo } from 'react'
 import IconDownload from '@images/download2.svg'
 import IconCompute from '@images/compute.svg'
-import content from '../../../../content/publish/form.json'
+import formContent from '../../../../content/publish/form.json'
 import { getFieldContent } from '@utils/form'
 import { FormPublishData } from '../_types'
 import { supportedLanguages } from '@components/Asset/languageType'
@@ -12,15 +12,21 @@ import AccessRulesSection from '../AccessPolicies/AccessRulesSection'
 import ConsumerParametersSection from '../../@shared/ConsumerParametersSection'
 import SSIPoliciesSection from '../../@shared/SSIPoliciesSection'
 import { isFileTypeCompatibleWithConsumerParameters } from '@utils/fileTypes'
+import { formatDurationLabel } from '@utils/ddo'
+import { useI18n } from '@context/I18n'
 
 import SectionContainer from '../../@shared/SectionContainer/SectionContainer'
 
 const accessTypeOptionsTitles = getFieldContent(
   'access',
-  content.services.fields
+  formContent.services.fields
 ).options
+const timeoutOptions = getFieldContent('timeout', formContent.services.fields)
+  .options as string[]
 
 export default function ServicesFields(): ReactElement {
+  const { t, tc } = useI18n()
+  const content = useMemo(() => tc(formContent), [tc])
   // connect with Form state, use for conditional field rendering
   const { values, setFieldValue } = useFormikContext<FormPublishData>()
 
@@ -28,12 +34,17 @@ export default function ServicesFields(): ReactElement {
   const isConsumerParametersCompatible =
     isFileTypeCompatibleWithConsumerParameters(currentFileType)
 
-  // 1. Create display options (names) and maintain code mapping
+  // 1. Create display options (names) and maintain code mapping. Option values
+  // stay the English names; the select shows them translated.
   const languageOptions = useMemo(() => {
     return supportedLanguages
       .map((lang) => lang.name)
-      .sort((a, b) => a.localeCompare(b))
-  }, [])
+      .sort((a, b) => t(a).localeCompare(t(b)))
+  }, [t])
+  const languageOptionTitles = useMemo(
+    () => languageOptions.map((name) => t(name)),
+    [languageOptions, t]
+  )
 
   // 2. Set default language (English code 'en')
   useEffect(() => {
@@ -71,7 +82,7 @@ export default function ServicesFields(): ReactElement {
     {
       name: 'download',
       value: accessTypeOptionsTitles[0].toLowerCase(),
-      title: 'Download',
+      title: t('Download'),
       icon: <IconDownload fill="var(--brand-white)" />,
       // BoxSelection component is not a Formik component
       // so we need to handle checked state manually.
@@ -81,7 +92,7 @@ export default function ServicesFields(): ReactElement {
     {
       name: accessTypeOptionsTitles[1].toLowerCase(),
       value: accessTypeOptionsTitles[1].toLowerCase(),
-      title: accessTypeOptionsTitles[1],
+      title: t(accessTypeOptionsTitles[1]),
       icon: <IconCompute />,
       checked:
         values.services[0].access === accessTypeOptionsTitles[1].toLowerCase()
@@ -130,7 +141,7 @@ export default function ServicesFields(): ReactElement {
         />
       </div>
 
-      <SectionContainer title="Service Data" required>
+      <SectionContainer title={t('Service Data')} required>
         <Field
           {...getFieldContent('name', content.services.fields)}
           component={Input}
@@ -148,6 +159,8 @@ export default function ServicesFields(): ReactElement {
           type="select"
           selectStyle="serviceLanguage"
           options={languageOptions}
+          optionTitles={languageOptionTitles}
+          sortOptions={false}
           value={getCurrentLanguageName()}
           onChange={(e) => handleLanguageChange(e.target.value)}
         />
@@ -164,6 +177,7 @@ export default function ServicesFields(): ReactElement {
           {...getFieldContent('algorithmPrivacy', content.services.fields)}
           component={Input}
           name="services[0].algorithmPrivacy"
+          optionTitles={[t('Keep my algorithm private for Compute-to-Data')]}
         />
       ) : (
         <>
@@ -184,9 +198,11 @@ export default function ServicesFields(): ReactElement {
       )}
 
       <SectionContainer
-        title="Service Configuration"
+        title={t('Service Configuration')}
         required
-        help="Configure essential settings for your service here. Upload relevant files using the appropriate field. Enter your service provider's URL and any associated links, and specify the timeout duration as needed. Ensure all details are accurately entered for optimal service performance."
+        help={t(
+          "Configure essential settings for your service here. Upload relevant files using the appropriate field. Enter your service provider's URL and any associated links, and specify the timeout duration as needed. Ensure all details are accurately entered for optimal service performance."
+        )}
       >
         {/* Card 1: Provider URL Card */}
         <SectionContainer border padding="16px">
@@ -218,6 +234,9 @@ export default function ServicesFields(): ReactElement {
             {...getFieldContent('timeout', content.services.fields)}
             component={Input}
             name="services[0].timeout"
+            optionTitles={timeoutOptions.map((option) =>
+              formatDurationLabel(option, t)
+            )}
           />
         </SectionContainer>
       </SectionContainer>

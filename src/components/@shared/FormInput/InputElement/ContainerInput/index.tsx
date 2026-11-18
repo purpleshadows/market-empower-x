@@ -5,6 +5,7 @@ import { InputProps } from '@shared/FormInput'
 import { FormPublishData } from '@components/Publish/_types'
 import { LoggerInstance } from '@oceanprotocol/lib'
 import ImageInfo from './Info'
+import { msg } from '@utils/i18n'
 import {
   getContainerChecksum,
   normalizeDockerImageReference
@@ -71,7 +72,7 @@ export default function ContainerInput(props: InputProps): ReactElement {
         />
       ) : (
         <UrlInput
-          submitText="Use"
+          submitText={msg('Use')}
           {...props}
           name={field.name}
           checkUrl={false}

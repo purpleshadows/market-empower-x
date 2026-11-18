@@ -14,6 +14,7 @@ import Button from '@shared/atoms/Button'
 import PublishButton from '@shared/PublishButton'
 import { InputProps } from '@shared/FormInput'
 import classNames from 'classnames/bind'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -32,10 +33,13 @@ interface FormAlignedKeyValueProps extends Omit<InputProps, 'value'> {
 export default function FormAlignedKeyValue({
   uniqueKeys = false,
   value,
-  keyPlaceholder = 'key',
-  valuePlaceholder = 'value',
+  keyPlaceholder: keyPlaceholderProp,
+  valuePlaceholder: valuePlaceholderProp,
   ...props
 }: FormAlignedKeyValueProps): ReactElement {
+  const { t } = useI18n()
+  const keyPlaceholder = keyPlaceholderProp ?? t('key')
+  const valuePlaceholder = valuePlaceholderProp ?? t('value')
   const { label, help, prominentHelp, form, field } = props
 
   const [currentKey, setCurrentKey] = useState('')
@@ -102,7 +106,7 @@ export default function FormAlignedKeyValue({
       <Label htmlFor={props.name}>
         {label}
         {props.required && (
-          <span title="Required" className={styles.required}>
+          <span title={t('Required')} className={styles.required}>
             *
           </span>
         )}
@@ -135,7 +139,7 @@ export default function FormAlignedKeyValue({
             />
             <PublishButton
               icon="add"
-              text="Add"
+              text={t('Add')}
               buttonStyle="primary"
               onClick={(e: React.SyntheticEvent) => {
                 e.preventDefault()
@@ -149,7 +153,7 @@ export default function FormAlignedKeyValue({
 
       {uniqueKeys && !hasOnlyUniqueKeys && (
         <p className={styles.error}>
-          {`The ${keyPlaceholder} field must be unique`}
+          {t('The {field} field must be unique', { field: keyPlaceholder })}
         </p>
       )}
 
@@ -183,7 +187,7 @@ export default function FormAlignedKeyValue({
                     }}
                     disabled={false}
                   >
-                    remove
+                    {t('remove')}
                   </Button>
                 </div>
               </div>

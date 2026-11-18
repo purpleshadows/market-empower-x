@@ -18,6 +18,7 @@ import {
 } from '@components/Publish/_license'
 import { AdditionalLicenseSourceType } from '@components/Publish/_types'
 import { supportedLanguages } from '@components/Asset/languageType'
+import { translate } from '@utils/i18n'
 
 export default function useEditMetadata() {
   const { asset } = useAsset()
@@ -325,7 +326,7 @@ export default function useEditMetadata() {
       await setAdditionalFiles(additionalFiles)
       await updateLicenseDocuments(additionalFiles)
     } catch (error) {
-      toast.error('Could not upload file')
+      toast.error(translate('Could not upload file'))
       LoggerInstance.error(error)
 
       const additionalFiles = getAdditionalFilesSnapshot()

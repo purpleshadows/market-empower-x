@@ -1,4 +1,6 @@
 import { ReactElement } from 'react'
+import { useI18n } from '@context/I18n'
+import { getFeeTooltip } from '@utils/feeTooltips'
 import PricingRow from './PricingRow'
 import styles from './index.module.css'
 
@@ -21,9 +23,13 @@ export default function RowItem({
   symbol,
   isValueLoading
 }: RowItemProps): ReactElement {
+  const { t } = useI18n()
+  // itemName is a fixed English row name (msg() in Review): the fee tooltip
+  // is looked up from the English, the label is shown translated.
   return (
     <PricingRow
-      itemName={itemName}
+      itemName={t(itemName)}
+      tooltip={getFeeTooltip(itemName)}
       value={value}
       valueParts={valueParts}
       duration={duration}

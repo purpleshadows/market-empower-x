@@ -2,6 +2,9 @@ import { FormConsumerParameter } from '@components/Publish/_types'
 import * as Yup from 'yup'
 import { SchemaLike } from 'yup/lib/types'
 import { paramTypes } from '.'
+import { msg, translate } from '@utils/i18n'
+
+// Messages are built when validation runs, so they follow the current language.
 
 export const validationConsumerParameters: {
   [key in keyof FormConsumerParameter]: SchemaLike
@@ -24,20 +27,33 @@ export const validationConsumerParameters: {
     //   )
     //   return occasions.length === 1
     // })
-    .min(1, (param) => `Name must be at least ${param.min} characters`)
-    .max(50, (param) => `Name must have maximum ${param.max} characters`)
+    .min(1, (param) =>
+      translate('Name must be at least {min} characters', { min: param.min })
+    )
+    .max(50, (param) =>
+      translate('Name must have maximum {max} characters', { max: param.max })
+    )
     .required('Required'),
   type: Yup.string().oneOf(paramTypes).required('Required'),
   description: Yup.string()
-    .min(1, (param) => `Description must be at least ${param.min} characters`)
-    .max(
-      500,
-      (param) => `Description must have maximum ${param.max} characters`
+    .min(1, (param) =>
+      translate('Description must be at least {min} characters', {
+        min: param.min
+      })
+    )
+    .max(500, (param) =>
+      translate('Description must have maximum {max} characters', {
+        max: param.max
+      })
     )
     .required('Required'),
   label: Yup.string()
-    .min(1, (param) => `Label must be at least ${param.min} characters`)
-    .max(50, (param) => `Label must have maximum ${param.max} characters`)
+    .min(1, (param) =>
+      translate('Label must be at least {min} characters', { min: param.min })
+    )
+    .max(50, (param) =>
+      translate('Label must have maximum {max} characters', { max: param.max })
+    )
     .required('Required'),
   required: Yup.string().oneOf(['optional', 'required']).required('Required'),
   default: Yup.mixed().required('Required'),
@@ -45,7 +61,7 @@ export const validationConsumerParameters: {
     is: 'select',
     then: Yup.array()
       .of(Yup.object())
-      .min(2, 'At least two options are required')
+      .min(2, msg('At least two options are required'))
       .required('Required'),
     otherwise: Yup.array()
   })

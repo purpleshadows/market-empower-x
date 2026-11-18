@@ -2,6 +2,22 @@ import { LoggerInstance } from '@oceanprotocol/lib'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { dockerHubProxyUrl } from '../../app.config.cjs'
+import { msg, translate } from './i18n'
+
+// English errors returned by /api/docker/checksum (src/pages/api/docker/checksum.ts),
+// shown translated; any other text from the response shows as it comes.
+const CHECKSUM_API_ERRORS = [
+  msg('Enter a valid Docker Hub image and tag.'),
+  msg('Docker Hub username and access token are required.'),
+  msg('Docker Hub authentication failed.'),
+  msg('The Docker image does not include a Linux/amd64 manifest.'),
+  msg(
+    'Docker Hub authentication failed. Check the username and read-only access token.'
+  ),
+  msg('Docker image or tag not found.'),
+  msg('Docker Hub could not resolve this image checksum.')
+]
+
 export interface dockerContainerInfo {
   exists: boolean
   checksum: string
@@ -36,14 +52,16 @@ export function parseDockerImageReference(
   const normalizedReference = reference?.trim()
 
   if (!normalizedReference) {
-    throw new Error('Docker image is required')
+    throw new Error(translate('Docker image is required'))
   }
   if (/\s/.test(normalizedReference)) {
-    throw new Error('Docker image cannot contain whitespace')
+    throw new Error(translate('Docker image cannot contain whitespace'))
   }
   if (normalizedReference.includes('@')) {
     throw new Error(
-      'Docker digest references are not supported. Provide the digest in the checksum field.'
+      translate(
+        'Docker digest references are not supported. Provide the digest in the checksum field.'
+      )
     )
   }
 
@@ -56,10 +74,10 @@ export function parseDockerImageReference(
   const tag = hasTag ? normalizedReference.slice(lastColonIndex + 1) : ''
 
   if (!image) {
-    throw new Error('Docker image is required')
+    throw new Error(translate('Docker image is required'))
   }
   if (hasTag && !dockerTagPattern.test(tag)) {
-    throw new Error('Docker image tag is invalid')
+    throw new Error(translate('Docker image tag is invalid'))
   }
 
   return { image, tag }
@@ -73,10 +91,10 @@ export function normalizeDockerImageReference(
   const tag = parsedReference.tag || fallbackTag.trim()
 
   if (!tag) {
-    throw new Error('Docker image tag is required')
+    throw new Error(translate('Docker image tag is required'))
   }
   if (!dockerTagPattern.test(tag)) {
-    throw new Error('Docker image tag is invalid')
+    throw new Error(translate('Docker image tag is invalid'))
   }
 
   return { image: parsedReference.image, tag }
@@ -133,7 +151,9 @@ export async function getContainerChecksum(
     if (credentials) {
       const checksum = response?.data?.result?.checksum
       if (!response?.data?.success || !checksum) {
-        toast.error('Could not resolve the private Docker image checksum.')
+        toast.error(
+          translate('Could not resolve the private Docker image checksum.')
+        )
         return containerInfo
       }
 
@@ -148,7 +168,9 @@ export async function getContainerChecksum(
       response.data.status !== 'success'
     ) {
       toast.error(
-        'Could not fetch docker hub image informations. If you have it hosted in a 3rd party repository please fill in the container checksum manually.'
+        translate(
+          'Could not fetch docker hub image informations. If you have it hosted in a 3rd party repository please fill in the container checksum manually.'
+        )
       )
       return containerInfo
     }
@@ -163,10 +185,14 @@ export async function getContainerChecksum(
       : undefined
     toast.error(
       typeof responseMessage === 'string'
-        ? responseMessage
+        ? CHECKSUM_API_ERRORS.includes(responseMessage)
+          ? translate(responseMessage)
+          : responseMessage
         : credentials
-        ? 'Could not resolve the private Docker image checksum.'
-        : 'Could not fetch docker hub image informations. If you have it hosted in a 3rd party repository please fill in the container checksum manually.'
+        ? translate('Could not resolve the private Docker image checksum.')
+        : translate(
+            'Could not fetch docker hub image informations. If you have it hosted in a 3rd party repository please fill in the container checksum manually.'
+          )
     )
     return containerInfo
   }
@@ -179,7 +205,11 @@ export async function getConcreteDockerImageTag(
   if (tag !== 'latest') {
     const containerInfo = await getContainerChecksum(image, tag)
     if (!containerInfo.checksum) {
-      throw new Error(`Could not resolve the checksum for ${image}:${tag}.`)
+      throw new Error(
+        translate('Could not resolve the checksum for {image}.', {
+          image: `${image}:${tag}`
+        })
+      )
     }
     return { tag, checksum: containerInfo.checksum }
   }
@@ -196,7 +226,9 @@ export async function getConcreteDockerImageTag(
       const result = response?.data?.result as ConcreteDockerImageTag
       if (!response?.data?.success || !result?.tag || !result?.checksum) {
         throw new Error(
-          `Could not resolve a concrete version tag for ${image}:${tag}.`
+          translate('Could not resolve a concrete version tag for {image}.', {
+            image: `${image}:${tag}`
+          })
         )
       }
       return result

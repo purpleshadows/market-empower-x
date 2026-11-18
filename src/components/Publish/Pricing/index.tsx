@@ -1,15 +1,18 @@
-import { ReactElement, useCallback, useEffect, useState } from 'react'
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react'
 import { useFormikContext } from 'formik'
 import Tabs from '@shared/atoms/Tabs'
 import { FormPublishData } from '../_types'
 import Fixed from './Fixed'
 import Free from './Free'
-import content from '../../../../content/price.json'
+import priceContent from '../../../../content/price.json'
 import styles from './index.module.css'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { useChainId } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export default function PricingFields(): ReactElement {
+  const { tc } = useI18n()
+  const content = useMemo(() => tc(priceContent), [tc])
   const { appConfig } = useMarketMetadata()
   const chainId = useChainId()
   const { approvedBaseTokens } = useMarketMetadata()
@@ -39,9 +42,10 @@ export default function PricingFields(): ReactElement {
     values.pricing.baseToken
   ])
 
-  // Switch type value upon tab change
+  // Switch type value upon tab change (tab titles are translated, so map
+  // the title back to its pricing type)
   function handleTabChange(tabName: string) {
-    const type = tabName.toLowerCase()
+    const type = tabName === content.create.free.title ? 'free' : 'fixed'
     setFieldValue('pricing.type', type)
     setFieldValue('pricing.price', 0)
     setFieldValue('pricing.freeAgreement', false)
@@ -73,7 +77,8 @@ export default function PricingFields(): ReactElement {
   }, [
     appConfig.allowFixedPricing,
     appConfig.allowFreePricing,
-    approvedBaseTokens
+    approvedBaseTokens,
+    content
   ])
 
   const [tabs, setTabs] = useState(updateTabs())

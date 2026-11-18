@@ -5,6 +5,7 @@ import SectionContainer from '@components/@shared/SectionContainer/SectionContai
 import Input from '@shared/FormInput'
 import appConfig from 'app.config.cjs'
 import { CredentialForm } from '@components/@shared/PolicyEditor/types'
+import { useI18n } from '@context/I18n'
 
 interface SSIPoliciesSectionProps {
   defaultPolicies: string[]
@@ -17,6 +18,7 @@ export default function SSIPoliciesSection({
   isAsset = true,
   hideDefaultPolicies = false
 }: SSIPoliciesSectionProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<{
     credentials: CredentialForm
   }>()
@@ -89,8 +91,9 @@ export default function SSIPoliciesSection({
     <>
       <Input
         name="enableSSI"
-        label="Enable SSI Policies"
+        label={t('Enable SSI Policies')}
         type="checkbox"
+        // the checkbox translates its option label itself
         options={['Enable SSI Policies']}
         checked={enabled}
         onChange={handleToggleSSI}
@@ -98,12 +101,16 @@ export default function SSIPoliciesSection({
       />
       {enabled && (
         <SectionContainer
-          title="SSI Policies"
-          help={`Self-sovereign identity (SSI) policies define verification requirements for ${
-            isAsset ? 'asset' : 'service'
-          } consumers. Configure which credentials and verification policies are required to access this ${
-            isAsset ? 'asset' : 'service'
-          }.`}
+          title={t('SSI Policies')}
+          help={
+            isAsset
+              ? t(
+                  'Self-sovereign identity (SSI) policies define verification requirements for asset consumers. Configure which credentials and verification policies are required to access this asset.'
+                )
+              : t(
+                  'Self-sovereign identity (SSI) policies define verification requirements for service consumers. Configure which credentials and verification policies are required to access this service.'
+                )
+          }
         >
           <PolicyEditor
             credentials={values.credentials}

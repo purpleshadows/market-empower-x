@@ -9,8 +9,10 @@ import { Asset } from 'src/@types/Asset'
 import { useCancelToken } from '@hooks/useCancelToken'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { Signer } from 'ethers'
+import { useI18n } from '@context/I18n'
 
 export default function Debug(): ReactElement {
+  const { t } = useI18n()
   const { values } = useFormikContext<FormPublishData>()
   const [valuePreview, setValuePreview] = useState({})
   const [ddo, setDdo] = useState<Asset>()
@@ -35,8 +37,12 @@ export default function Debug(): ReactElement {
 
   return (
     <div className={styles.debug}>
-      <DebugOutput title="Collected Form Values" output={valuePreview} large />
-      <DebugOutput title="Transformed DDO Values" output={ddo} large />
+      <DebugOutput
+        title={t('Collected Form Values')}
+        output={valuePreview}
+        large
+      />
+      <DebugOutput title={t('Transformed DDO Values')} output={ddo} large />
     </div>
   )
 }

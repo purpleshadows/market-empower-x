@@ -28,6 +28,7 @@ import { AdditionalVerifiableCredentials } from 'src/@types/ddo/AdditionalVerifi
 import { State } from 'src/@types/ddo/State'
 import { recordToKeyValuePairs } from '@utils/links'
 import { normalizeDockerImageReference } from '@utils/docker'
+import { msg, translate } from '@utils/i18n'
 
 export const defaultServiceComputeOptions: Compute = {
   allowRawAlgorithm: false,
@@ -404,8 +405,8 @@ function getComputeSettingsInitialValues({
       )
 
   const publisherTrustedAlgorithmPublishersValue = hasWildcardPublishers
-    ? 'Allow all trusted algorithm publishers'
-    : 'Allow specific trusted algorithm publishers'
+    ? msg('Allow all trusted algorithm publishers')
+    : msg('Allow specific trusted algorithm publishers')
 
   return {
     allowAllPublishedAlgorithms,
@@ -426,8 +427,9 @@ export const getNewServiceInitialValues = (
     defaultServiceComputeOptions
   )
   return {
-    name: 'New Service',
-    description: 'New description',
+    // Prefilled, editable texts: shown in the user's language
+    name: translate('New Service'),
+    description: translate('New description'),
     language: '',
     direction: '',
     access: 'access',

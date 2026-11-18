@@ -16,6 +16,8 @@ import { customProviderUrl } from 'app.config.cjs'
 import { Signer } from 'ethers'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { getComputeEnvironments } from '@utils/provider'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 type ComputeJobWithEnvironment = ComputeJobMetaData & {
   environment?: string
@@ -31,14 +33,14 @@ interface ResultDownloadItemProps {
 function getDownloadButtonValue(type: ComputeResultType, name: string): string {
   switch (type) {
     case 'algorithmLog':
-      return 'ALGORITHM LOGS'
+      return translate('ALGORITHM LOGS')
     case 'configrationLog':
-      return 'CONFIGURATION LOGS'
+      return translate('CONFIGURATION LOGS')
     case 'publishLog':
-      return 'PUBLISH LOGS'
+      return translate('PUBLISH LOGS')
     case 'output':
     default:
-      return `RESULTS (${name})`
+      return translate('RESULTS ({name})', { name })
   }
 }
 
@@ -59,6 +61,7 @@ function ResultDownloadItem({
   isDisabled,
   onDownload
 }: ResultDownloadItemProps): ReactElement {
+  const { t } = useI18n()
   const label = `${getDownloadButtonValue(
     result.type,
     result.filename
@@ -71,7 +74,7 @@ function ResultDownloadItem({
         className={styles.tooltipWrap}
         placement="top"
         trigger="mouseenter focusin"
-        content={`Download ${result.filename}`}
+        content={t('Download {filename}', { filename: result.filename })}
       >
         <button
           type="button"
@@ -79,7 +82,7 @@ function ResultDownloadItem({
           onClick={onDownload}
           disabled={isDisabled}
           aria-busy={isPending}
-          aria-label={`Download ${result.filename}`}
+          aria-label={t('Download {filename}', { filename: result.filename })}
         >
           <IconDownload aria-hidden="true" />
         </button>
@@ -96,6 +99,8 @@ export default function Results({
   const providerInstance = useMemo(() => new Provider(), [])
   const { address: accountId } = useAccount()
   const walletClient = useEthersSigner()
+  const { t, tc } = useI18n()
+  const pageContent = tc(content)
 
   const [datasetProvider, setDatasetProvider] = useState<string>()
   const [retentionDays, setRetentionDays] = useState<number>()
@@ -173,7 +178,7 @@ export default function Results({
       const jobResultMeta = job.results?.[resultIndex]
       const filename = jobResultMeta?.filename || `result_${resultIndex}`
       const response = await fetch(jobResultUrl)
-      if (!response.ok) throw new Error('Failed to fetch file.')
+      if (!response.ok) throw new Error(t('Failed to fetch file.'))
 
       const blob = await response.blob()
       const blobUrl = window.URL.createObjectURL(blob)
@@ -195,7 +200,7 @@ export default function Results({
 
   return (
     <div className={styles.results}>
-      <div className={styles.title}>Results</div>
+      <div className={styles.title}>{t('Results')}</div>
       {isFinished ? (
         <ul>
           {results.length > 0 ? (
@@ -210,25 +215,27 @@ export default function Results({
                   />
                 </ListItem>
               ) : (
-                <ListItem key={i}>No results found.</ListItem>
+                <ListItem key={i}>{t('No results found.')}</ListItem>
               )
             )
           ) : (
-            <ListItem>No results found.</ListItem>
+            <ListItem>{t('No results found.')}</ListItem>
           )}
         </ul>
       ) : (
-        <p> Waiting for results...</p>
+        <p> {t('Waiting for results...')}</p>
       )}
       <div className={styles.alert}>
         <div className={styles.rightAlert}></div>
         <div>
           <FormHelp className={styles.help}>
             {retentionDays === undefined
-              ? content.compute.storageUnknown
-              : content.compute.storage.replace(
+              ? pageContent.compute.storageUnknown
+              : pageContent.compute.storage.replace(
                   '{duration}',
-                  `${retentionDays} ${retentionDays === 1 ? 'day' : 'days'}`
+                  retentionDays === 1
+                    ? t('1 day')
+                    : t('{count} days', { count: retentionDays })
                 )}
           </FormHelp>
         </div>

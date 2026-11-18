@@ -26,6 +26,8 @@ import {
   getDefaultComputeResourceValue
 } from '../computeEnvironmentDefaults'
 import OutputStorageSection from './OutputStorageSection'
+import { useI18n } from '@context/I18n'
+import { formatDurationLabel } from '@utils/ddo'
 
 interface ResourceValues {
   cpu: number
@@ -112,6 +114,7 @@ function QueueWaitSection({
   onChange: (value: string) => void
   onUnitChange: (value: QueueWaitTimeUnit) => void
 }): ReactElement {
+  const { t } = useI18n()
   return (
     <div className={styles.queueSection}>
       <div className={styles.queueToggleRow}>
@@ -126,14 +129,15 @@ function QueueWaitSection({
             onChange={(e) => onToggle(e.target.checked)}
             className={styles.queueCheckbox}
           />
-          <span>Allow job to be queued</span>
+          <span>{t('Allow job to be queued')}</span>
         </label>
         <Tooltip
           placement="top"
           content={
             <div className={styles.queueTooltipContent}>
-              If not enough compute resources are currently available, the job
-              will wait in queue until resources become available.
+              {t(
+                'If not enough compute resources are currently available, the job will wait in queue until resources become available.'
+              )}
             </div>
           }
         />
@@ -145,7 +149,7 @@ function QueueWaitSection({
             htmlFor="queue-max-wait-time"
             className={styles.queueInputLabel}
           >
-            Maximum waiting time in queue
+            {t('Maximum waiting time in queue')}
           </label>
           <div className={styles.queueInputRow}>
             <input
@@ -169,15 +173,19 @@ function QueueWaitSection({
                 onUnitChange(e.target.value as QueueWaitTimeUnit)
               }
               className={`${styles.input} ${styles.inputSmall} ${styles.queueUnitSelect}`}
-              aria-label="Maximum waiting time unit"
+              aria-label={t('Maximum waiting time unit')}
             >
-              <option value="seconds">Seconds</option>
-              <option value="minutes">Minutes</option>
-              <option value="hours">Hours</option>
+              <option value="seconds">{t('Seconds')}</option>
+              <option value="minutes">{t('Minutes')}</option>
+              <option value="hours">{t('Hours')}</option>
             </select>
           </div>
           <p id="queue-max-wait-time-help" className={styles.queueInputHint}>
-            Enter at least 1 {queueMaxWaitTimeUnit.slice(0, -1)}.
+            {queueMaxWaitTimeUnit === 'seconds'
+              ? t('Enter at least 1 second.')
+              : queueMaxWaitTimeUnit === 'hours'
+              ? t('Enter at least 1 hour.')
+              : t('Enter at least 1 minute.')}
           </p>
           {error && (
             <p id="queue-max-wait-time-error" className={styles.queueError}>
@@ -237,6 +245,7 @@ function ResourceRow({
   fee,
   tooltip
 }: ResourceRowProps): ReactElement {
+  const { t } = useI18n()
   const { minValue, maxValue, step = 1 } = getLimits(resourceId, isFree)
   const currentValue = isFree
     ? freeValues[resourceId as keyof ResourceValues]
@@ -254,7 +263,10 @@ function ResourceRow({
   const handleBlur = () => {
     if (inputValue === '') {
       setError(
-        `Value cannot be empty. Please enter a number between ${minValue} and ${maxValue}.`
+        t(
+          'Value cannot be empty. Please enter a number between {min} and {max}.',
+          { min: minValue, max: maxValue }
+        )
       )
       setInputValue(currentValue)
       return
@@ -263,14 +275,22 @@ function ResourceRow({
     const numValue = Number(inputValue)
     if (isNaN(numValue)) {
       setError(
-        `Please enter a valid number between ${minValue} and ${maxValue}.`
+        t('Please enter a valid number between {min} and {max}.', {
+          min: minValue,
+          max: maxValue
+        })
       )
       setInputValue(currentValue)
       return
     }
 
     if (numValue < minValue || numValue > maxValue) {
-      setError(`Please enter a value between ${minValue} and ${maxValue}.`)
+      setError(
+        t('Please enter a value between {min} and {max}.', {
+          min: minValue,
+          max: maxValue
+        })
+      )
       setInputValue(currentValue)
       return
     }
@@ -311,7 +331,7 @@ function ResourceRow({
         )}
       </div>
       <div className={styles.sliderSection}>
-        <span className={styles.minLabel}>min</span>
+        <span className={styles.minLabel}>{t('min')}</span>
         <div className={styles.sliderContainer}>
           <input
             type="range"
@@ -331,7 +351,7 @@ function ResourceRow({
           />
           <div className={styles.sliderLine}></div>
         </div>
-        <span className={styles.maxLabel}>max</span>
+        <span className={styles.maxLabel}>{t('max')}</span>
       </div>
       <div className={styles.inputSection}>
         <input
@@ -353,7 +373,7 @@ function ResourceRow({
           className={`${styles.input} ${styles.inputSmall} ${
             error ? styles.inputError : ''
           }`}
-          placeholder="value..."
+          placeholder={t('value...')}
           disabled={!isActive}
         />
         <span className={styles.unit}>{unit}</span>
@@ -370,11 +390,11 @@ function ResourceRow({
       )}
       {!isFree && resourceId !== 'jobDuration' && (
         <div className={styles.resourcePriceSection}>
-          <span className={styles.priceLabel}>price per time unit</span>
+          <span className={styles.priceLabel}>{t('price per time unit')}</span>
           <input
             type="text"
             className={`${styles.input} ${styles.inputSmall}`}
-            placeholder="value..."
+            placeholder={t('value...')}
             readOnly
             disabled={!isActive}
             value={fee?.prices?.find((p) => p.id === resourceId)?.price ?? 0}
@@ -400,6 +420,7 @@ export default function ConfigureEnvironment({
   showEnvironmentSummary?: boolean
   stepMode?: 'resources' | 'storage'
 }): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<FormComputeData>()
   const chainId = useChainId()
   const { escrowFundsByToken } = useProfile()
@@ -455,9 +476,9 @@ export default function ConfigureEnvironment({
   const baseTokenOptions = useMemo(
     () =>
       isTokenListLoading
-        ? ['Loading tokens...']
+        ? [t('Loading tokens...')]
         : supportedTokensFromEnv.map((addr) => symbolMap[addr] || addr),
-    [supportedTokensFromEnv, symbolMap, isTokenListLoading]
+    [supportedTokensFromEnv, symbolMap, isTokenListLoading, t]
   )
 
   const displaySymbol = symbolMap[values.baseToken] ?? 'OCEAN'
@@ -868,7 +889,7 @@ export default function ConfigureEnvironment({
 
     return (
       <div className={`${styles.container} ${styles.storageContainer}`}>
-        <StepTitle title="Job Results Storage" />
+        <StepTitle title={t('Job Results Storage')} />
         <div className={styles.resourceSection}>
           <SectionRadioOption
             id="store-on-node"
@@ -877,7 +898,7 @@ export default function ConfigureEnvironment({
               resetCurrentStorageStepCompletion()
               setFieldValue('outputStorageEnabled', false)
             }}
-            label="Store the job results on the node"
+            label={t('Store the job results on the node')}
           />
 
           <SectionRadioOption
@@ -887,7 +908,7 @@ export default function ConfigureEnvironment({
               resetCurrentStorageStepCompletion()
               setFieldValue('outputStorageEnabled', true)
             }}
-            label="Store the job results on node and on a remote storage"
+            label={t('Store the job results on node and on a remote storage')}
           />
         </div>
 
@@ -897,13 +918,21 @@ export default function ConfigureEnvironment({
           <div className={styles.outputStorageCard}>
             <p className={styles.outputStorageHint}>
               {retentionDays === undefined
-                ? 'The selected environment does not specify a node storage retention period.'
-                : `The compute job results will remain on the node storage for ${retentionDays} ${
-                    retentionDays === 1 ? 'day' : 'days'
-                  }.`}
+                ? t(
+                    'The selected environment does not specify a node storage retention period.'
+                  )
+                : retentionDays === 1
+                ? t(
+                    'The compute job results will remain on the node storage for 1 day.'
+                  )
+                : t(
+                    'The compute job results will remain on the node storage for {count} days.',
+                    { count: retentionDays }
+                  )}
               <br />
-              Select the remote storage option if you want to export encrypted
-              results also to your own destination.
+              {t(
+                'Select the remote storage option if you want to export encrypted results also to your own destination.'
+              )}
             </p>
           </div>
         )}
@@ -914,8 +943,8 @@ export default function ConfigureEnvironment({
   if (!values.computeEnv) {
     return (
       <div className={styles.container}>
-        <StepTitle title="C2D Environment Configuration" />
-        <p>Please select an environment first</p>
+        <StepTitle title={t('C2D Environment Configuration')} />
+        <p>{t('Please select an environment first')}</p>
       </div>
     )
   }
@@ -989,17 +1018,19 @@ export default function ConfigureEnvironment({
   const environmentTechnicalRows = [
     {
       label: 'CPU',
-      freeValue: freeAvailable ? formatLimitRange('cpu', 'units', true) : null,
-      paidValue: formatLimitRange('cpu', 'units', false)
+      freeValue: freeAvailable
+        ? formatLimitRange('cpu', t('units'), true)
+        : null,
+      paidValue: formatLimitRange('cpu', t('units'), false)
     },
     ...(gpuAvailable
       ? [
           {
             label: 'GPU',
             freeValue: freeAvailable
-              ? formatLimitRange('gpu', 'units', true)
+              ? formatLimitRange('gpu', t('units'), true)
               : null,
-            paidValue: formatLimitRange('gpu', 'units', false)
+            paidValue: formatLimitRange('gpu', t('units'), false)
           }
         ]
       : []),
@@ -1009,12 +1040,12 @@ export default function ConfigureEnvironment({
       paidValue: formatLimitRange('ram', 'GB', false)
     },
     {
-      label: 'DISK',
+      label: t('DISK'),
       freeValue: freeAvailable ? formatLimitRange('disk', 'GB', true) : null,
       paidValue: formatLimitRange('disk', 'GB', false)
     },
     {
-      label: 'JOB DURATION',
+      label: t('JOB DURATION'),
       freeValue: freeAvailable
         ? formatLimitRange('jobDuration', 'min', true)
         : null,
@@ -1025,28 +1056,29 @@ export default function ConfigureEnvironment({
   const queueWaitTimeError = !queueWaitingEnabled
     ? undefined
     : queueMaxWaitTime === null || queueMaxWaitTime === undefined
-    ? 'Enter a maximum waiting time.'
+    ? t('Enter a maximum waiting time.')
     : !Number.isFinite(Number(queueMaxWaitTime))
-    ? 'Enter a valid waiting time.'
+    ? t('Enter a valid waiting time.')
     : Number(queueMaxWaitTime) < 1
-    ? 'Maximum waiting time must be at least 1.'
+    ? t('Maximum waiting time must be at least 1.')
     : undefined
 
+  // '5 minutes' -> translated duration label ('5 minuts')
   const queueWaitTimeLabel =
     queueWaitingEnabled && !queueWaitTimeError && queueMaxWaitTime
-      ? `${queueMaxWaitTime} ${queueMaxWaitTimeUnit}`
-      : 'the configured queue max wait time'
+      ? formatDurationLabel(`${queueMaxWaitTime} ${queueMaxWaitTimeUnit}`, t)
+      : t('the configured queue max wait time')
 
   return (
     <div className={styles.container}>
-      <StepTitle title="C2D Environment Configuration" />
+      <StepTitle title={t('C2D Environment Configuration')} />
 
       {showEnvironmentSummary && (
         <details className={styles.environmentSummaryCard}>
           <summary className={styles.environmentSummaryToggle}>
             <div className={styles.environmentSummaryHeading}>
               <span className={styles.environmentSummaryEyebrow}>
-                Selected environment
+                {t('Selected environment')}
               </span>
               <div className={styles.environmentSummaryContent}>
                 <h3 className={styles.environmentSummaryTitle} title={env.id}>
@@ -1063,7 +1095,7 @@ export default function ConfigureEnvironment({
               </div>
             </div>
             <span className={styles.environmentSummaryAction}>
-              More details
+              {t('More details')}
             </span>
           </summary>
 
@@ -1071,15 +1103,15 @@ export default function ConfigureEnvironment({
             <div className={styles.environmentDetailsTable}>
               <div className={styles.environmentDetailsTableHeader}>
                 <span className={styles.environmentDetailsTableLabel}>
-                  Resource
+                  {t('Resource')}
                 </span>
                 {freeAvailable && (
                   <span className={styles.environmentDetailsTableLabel}>
-                    Free
+                    {t('Free')}
                   </span>
                 )}
                 <span className={styles.environmentDetailsTableLabel}>
-                  Paid
+                  {t('Paid')}
                 </span>
               </div>
 
@@ -1107,14 +1139,14 @@ export default function ConfigureEnvironment({
       )}
 
       <Field
-        label="Price Token"
+        label={t('Price Token')}
         component={Input}
         name="baseToken"
         type="select"
         options={baseTokenOptions}
         value={
           isTokenListLoading
-            ? 'Loading tokens...'
+            ? t('Loading tokens...')
             : symbolMap[values.baseToken] || values.baseToken || ''
         }
         onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -1160,14 +1192,14 @@ export default function ConfigureEnvironment({
             id="free-resources"
             checked={mode === 'free'}
             onChange={() => setMode('free')}
-            label="Free compute resources"
+            label={t('Free compute resources')}
           />
 
           <div className={styles.resourceContent}>
             <ResourceRow
               resourceId="cpu"
               label="CPU"
-              unit="Units"
+              unit={t('Units')}
               isFree={true}
               isActive={mode === 'free'}
               freeValues={freeValues}
@@ -1181,7 +1213,7 @@ export default function ConfigureEnvironment({
               <ResourceRow
                 resourceId="gpu"
                 label="GPU"
-                unit="Units"
+                unit={t('Units')}
                 isFree={true}
                 isActive={mode === 'free'}
                 freeValues={freeValues}
@@ -1206,7 +1238,7 @@ export default function ConfigureEnvironment({
             />
             <ResourceRow
               resourceId="disk"
-              label="DISK"
+              label={t('DISK')}
               unit="GB"
               isFree={true}
               isActive={mode === 'free'}
@@ -1218,8 +1250,8 @@ export default function ConfigureEnvironment({
             />
             <ResourceRow
               resourceId="jobDuration"
-              label="JOB DURATION"
-              unit="Minutes"
+              label={t('JOB DURATION')}
+              unit={t('Minutes')}
               isFree={true}
               isActive={mode === 'free'}
               freeValues={freeValues}
@@ -1237,14 +1269,14 @@ export default function ConfigureEnvironment({
           id="paid-resources"
           checked={mode === 'paid'}
           onChange={() => setMode('paid')}
-          label="Paid compute resources"
+          label={t('Paid compute resources')}
         />
 
         <div className={styles.resourceContent}>
           <ResourceRow
             resourceId="cpu"
             label="CPU"
-            unit="Units"
+            unit={t('Units')}
             isFree={false}
             isActive={mode === 'paid'}
             freeValues={freeValues}
@@ -1258,7 +1290,7 @@ export default function ConfigureEnvironment({
             <ResourceRow
               resourceId="gpu"
               label="GPU"
-              unit="Units"
+              unit={t('Units')}
               isFree={false}
               isActive={mode === 'paid'}
               freeValues={freeValues}
@@ -1283,7 +1315,7 @@ export default function ConfigureEnvironment({
           />
           <ResourceRow
             resourceId="disk"
-            label="DISK"
+            label={t('DISK')}
             unit="GB"
             isFree={false}
             isActive={mode === 'paid'}
@@ -1295,8 +1327,8 @@ export default function ConfigureEnvironment({
           />
           <ResourceRow
             resourceId="jobDuration"
-            label="JOB DURATION"
-            unit="Minutes"
+            label={t('JOB DURATION')}
+            unit={t('Minutes')}
             isFree={false}
             isActive={mode === 'paid'}
             freeValues={freeValues}
@@ -1309,7 +1341,7 @@ export default function ConfigureEnvironment({
       </div>
 
       <div className={styles.priceSection}>
-        <h3 className={styles.priceTitle}>C2D Environment Price</h3>
+        <h3 className={styles.priceTitle}>{t('C2D Environment Price')}</h3>
         <div className={styles.priceDisplay}>
           <input
             type="text"
@@ -1321,8 +1353,9 @@ export default function ConfigureEnvironment({
           {mode === 'paid' && (
             <div className={styles.priceInfo}>
               <span>
-                Calculated based on the unit price for each resource and the Job
-                duration selected
+                {t(
+                  'Calculated based on the unit price for each resource and the Job duration selected'
+                )}
               </span>
             </div>
           )}
@@ -1333,11 +1366,10 @@ export default function ConfigureEnvironment({
         <div className={styles.messagesContainer}>
           {queueWaitingEnabled && (
             <div className={styles.queueNotice}>
-              The C2D job is placed in a waiting queue until adequate processing
-              resources are allocated, with a maximum wait duration of{' '}
-              {queueWaitTimeLabel}. Ensure that, upon expiration of this
-              interval, your access entitlements for all job-related assets
-              remain valid.
+              {t(
+                'The C2D job is placed in a waiting queue until adequate processing resources are allocated, with a maximum wait duration of {duration}. Ensure that, upon expiration of this interval, your access entitlements for all job-related assets remain valid.',
+                { duration: queueWaitTimeLabel }
+              )}
             </div>
           )}
 
@@ -1345,9 +1377,10 @@ export default function ConfigureEnvironment({
             <div className={styles.gpuWarning}>
               <div className={styles.gpuWarningIcon}>⚠️</div>
               <div className={styles.gpuWarningContent}>
-                <strong>Please Attention!</strong> You selected an environment
-                with allocated GPU units. Ensure the GPU type is compatible with
-                the GPU libraries used in the algorithm`s Docker image.
+                <strong>{t('Please Attention!')}</strong>{' '}
+                {t(
+                  'You selected an environment with allocated GPU units. Ensure the GPU type is compatible with the GPU libraries used in the algorithm`s Docker image.'
+                )}
               </div>
             </div>
           )}
@@ -1364,22 +1397,31 @@ export default function ConfigureEnvironment({
                     : deltaAmount
                         .toDecimalPlaces(3, Decimal.ROUND_UP)
                         .toFixed(3)
+                  // the amount is shown in bold: split the sentence around it
+                  const [beforeAmount, afterAmount = ''] = t(
+                    'Insufficient escrow balance. An additional {amount} will be added to your escrow account to cover this job.'
+                  ).split('{amount}')
                   return (
                     <div
                       className={`${styles.queueNotice} ${styles.insufficientEscrow}`}
                     >
                       <p>
-                        Insufficient escrow balance. An additional{' '}
+                        {beforeAmount}
                         <strong>
                           {deltaDisplay} {displaySymbol}
-                        </strong>{' '}
-                        will be added to your escrow account to cover this job.
+                        </strong>
+                        {afterAmount}
                       </p>
                       <p className={styles.escrowBreakdown}>
-                        Job cost: {jobPrice.toFixed(3)} {displaySymbol} |
-                        Available escrow: {escrowAvailableFundsDisplay}{' '}
-                        {displaySymbol} | Additional needed: {deltaDisplay}{' '}
-                        {displaySymbol}
+                        {t(
+                          'Job cost: {cost} {symbol} | Available escrow: {available} {symbol} | Additional needed: {needed} {symbol}',
+                          {
+                            cost: jobPrice.toFixed(3),
+                            available: escrowAvailableFundsDisplay,
+                            needed: deltaDisplay,
+                            symbol: displaySymbol
+                          }
+                        )}
                       </p>
                     </div>
                   )
@@ -1387,11 +1429,18 @@ export default function ConfigureEnvironment({
 
                 return (
                   <div className={styles.sufficientEscrow}>
-                    <p>Sufficient escrow balance available for this job.</p>
+                    <p>
+                      {t('Sufficient escrow balance available for this job.')}
+                    </p>
                     <p className={styles.escrowBreakdown}>
-                      Job cost: {jobPrice.toFixed(3)} {displaySymbol} |
-                      Available escrow: {escrowAvailableFundsDisplay}{' '}
-                      {displaySymbol}
+                      {t(
+                        'Job cost: {cost} {symbol} | Available escrow: {available} {symbol}',
+                        {
+                          cost: jobPrice.toFixed(3),
+                          available: escrowAvailableFundsDisplay,
+                          symbol: displaySymbol
+                        }
+                      )}
                     </p>
                   </div>
                 )

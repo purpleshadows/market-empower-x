@@ -3,6 +3,8 @@ import styles from './index.module.css'
 import { ComputeFlow } from '../_types'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { Service } from 'src/@types/ddo/Service'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 interface TitleProps {
   flow: ComputeFlow
@@ -11,8 +13,8 @@ interface TitleProps {
 }
 
 const titleCopy: Record<ComputeFlow, string> = {
-  dataset: 'Buy Compute Job',
-  algorithm: 'Buy Compute Job'
+  dataset: msg('Buy Compute Job'),
+  algorithm: msg('Buy Compute Job')
 }
 
 export default function Title({
@@ -20,11 +22,12 @@ export default function Title({
   asset,
   service
 }: TitleProps): ReactElement {
+  const { t } = useI18n()
   const assetTitle = `${asset.credentialSubject.metadata.name} - ${service.name}`
 
   return (
     <div className={styles.titleContainer}>
-      <span className={styles.titleText}>{titleCopy[flow]}</span>
+      <span className={styles.titleText}>{t(titleCopy[flow])}</span>
       <span
         className={`${styles.assetInfo} ${styles.right}`}
         title={assetTitle}

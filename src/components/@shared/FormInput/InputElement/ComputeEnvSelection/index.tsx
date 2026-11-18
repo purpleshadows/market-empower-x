@@ -3,6 +3,7 @@ import { Datatoken } from '@oceanprotocol/lib'
 import { useEffect, useState } from 'react'
 import { ResourceType } from 'src/@types/ResourceType'
 import { useChainId } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export default function ComputeEnvSelection({
   computeEnvs,
@@ -13,6 +14,7 @@ export default function ComputeEnvSelection({
     React.SetStateAction<{ [envId: string]: ResourceType }>
   >
 }): JSX.Element {
+  const { t } = useI18n()
   const [selectedEnvId, setSelectedEnvId] = useState<string>()
   const chainId = useChainId()
   const walletClient = useEthersSigner()
@@ -166,7 +168,7 @@ export default function ComputeEnvSelection({
                     checked={mode === 'free'}
                     onChange={() => setMode('free')}
                   />{' '}
-                  Free
+                  {t('Free')}
                 </label>
                 <label style={{ marginLeft: '1em' }}>
                   <input
@@ -174,7 +176,7 @@ export default function ComputeEnvSelection({
                     checked={mode === 'paid'}
                     onChange={() => setMode('paid')}
                   />{' '}
-                  Paid
+                  {t('Paid')}
                 </label>
               </div>
             )}
@@ -189,7 +191,7 @@ export default function ComputeEnvSelection({
                 value={currentRes.cpu}
                 onChange={(e) => updateRes('cpu', Number(e.target.value))}
               />
-              <span>{currentRes.cpu} cores</span>
+              <span>{t('{count} cores', { count: currentRes.cpu })}</span>
             </div>
 
             <div>
@@ -206,7 +208,7 @@ export default function ComputeEnvSelection({
             </div>
 
             <div>
-              <label>DISK: </label>
+              <label>{t('DISK:')} </label>
               <input
                 type="range"
                 min={getLimits('disk').min}
@@ -219,7 +221,7 @@ export default function ComputeEnvSelection({
             </div>
 
             <div>
-              <label>Job Duration: </label>
+              <label>{t('Job Duration:')} </label>
               <input
                 type="range"
                 min={60}
@@ -230,18 +232,23 @@ export default function ComputeEnvSelection({
                   updateRes('jobDuration', Number(e.target.value))
                 }
               />
-              <span>{formatMinutes(currentRes.jobDuration)} minutes</span>
+              <span>
+                {t('{count} minutes', {
+                  count: formatMinutes(currentRes.jobDuration)
+                })}
+              </span>
             </div>
 
             {mode === 'paid' && fee && (
               <>
                 {fee.prices?.map((p) => (
                   <div key={p.id}>
-                    <strong>Price:</strong> {p.price} {tokenSymbol} / {p.id}
+                    <strong>{t('Price:')}</strong> {p.price} {tokenSymbol} /{' '}
+                    {p.id}
                   </div>
                 ))}
                 <div>
-                  <strong>Total Cost:</strong>{' '}
+                  <strong>{t('Total Cost:')}</strong>{' '}
                   {Number(currentRes.price).toFixed(2)} {tokenSymbol}
                 </div>
               </>

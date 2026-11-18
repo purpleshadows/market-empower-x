@@ -115,7 +115,20 @@ const CONTENT_SKIP_KEYS = new Set([
   'language',
   'date',
   'dateFormat',
-  'ctaTo'
+  'ctaTo',
+  // links of a checkbox's options; the 404 page translates its action titles
+  'actions',
+  // form field size and step status: values the code reads
+  'size',
+  'status',
+  // site and cookie settings, a select's style and a header-name example
+  'siteUrl',
+  'siteImage',
+  'cookieName',
+  'selectStyle',
+  'placeholder_value',
+  // field values that show a field's disclaimer (compared with the form value)
+  'disclaimerValues'
 ])
 
 /**

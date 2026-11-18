@@ -12,6 +12,7 @@ import { ResourceType } from 'src/@types/ResourceType'
 import { createDefaultComputeResourceValues } from '../computeEnvironmentDefaults'
 import styles from './index.module.css'
 import appConfig from 'app.config.cjs'
+import { useI18n } from '@context/I18n'
 
 interface SelectEnvironmentProps {
   computeEnvs: ComputeEnvironment[]
@@ -48,6 +49,7 @@ export default function SelectEnvironment({
   providerUrl,
   setAllResourceValues
 }: SelectEnvironmentProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<FormComputeData>()
   const [selectedEnvId, setSelectedEnvId] = useState<string>()
   const providerUrlForNodeInfo = providerUrl || customProviderUrl
@@ -124,7 +126,7 @@ export default function SelectEnvironment({
 
   return (
     <>
-      <StepTitle title="Select C2D Environment" />
+      <StepTitle title={t('Select C2D Environment')} />
 
       <div className={styles.environmentSelection}>
         <EnvironmentSelection

@@ -4,6 +4,7 @@ import Button from '@shared/atoms/Button'
 import { getContainerChecksum } from '@utils/docker'
 import { toast } from 'react-toastify'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface DockerRegistryChecksumProps {
   image: string
@@ -16,6 +17,7 @@ export default function DockerRegistryChecksum({
   tag,
   onChecksumResolved
 }: DockerRegistryChecksumProps): ReactElement {
+  const { t } = useI18n()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [isResolving, setIsResolving] = useState(false)
@@ -29,7 +31,7 @@ export default function DockerRegistryChecksum({
   async function handleResolve() {
     const normalizedUsername = username.trim()
     if (!normalizedUsername || !password) {
-      toast.error('Docker Hub username and access token are required.')
+      toast.error(t('Docker Hub username and access token are required.'))
       return
     }
 
@@ -44,21 +46,21 @@ export default function DockerRegistryChecksum({
 
     setPassword('')
     await onChecksumResolved(containerInfo.checksum)
-    toast.success('Docker image checksum resolved.')
+    toast.success(t('Docker image checksum resolved.'))
   }
 
   return (
     <section className={styles.container} aria-live="polite">
-      <h4>Private Docker Hub image</h4>
+      <h4>{t('Private Docker Hub image')}</h4>
       <p>
-        Enter a Docker Hub username and a read-only access token to calculate
-        the Linux/amd64 checksum. The credentials are not added to the asset
-        metadata.
+        {t(
+          'Enter a Docker Hub username and a read-only access token to calculate the Linux/amd64 checksum. The credentials are not added to the asset metadata.'
+        )}
       </p>
       <div className={styles.fields}>
         <Input
           name="dockerChecksumUsername"
-          label="Docker Hub username"
+          label={t('Docker Hub username')}
           type="text"
           value={username}
           autoComplete="username"
@@ -69,7 +71,7 @@ export default function DockerRegistryChecksum({
         />
         <Input
           name="dockerChecksumToken"
-          label="Docker Hub access token"
+          label={t('Docker Hub access token')}
           type="password"
           value={password}
           autoComplete="new-password"
@@ -91,7 +93,7 @@ export default function DockerRegistryChecksum({
         }
         onClick={handleResolve}
       >
-        {isResolving ? 'Calculating...' : 'Calculate checksum'}
+        {isResolving ? t('Calculating...') : t('Calculate checksum')}
       </Button>
     </section>
   )

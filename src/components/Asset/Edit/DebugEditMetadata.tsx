@@ -1,5 +1,6 @@
 import { ReactElement, useEffect, useState } from 'react'
 import DebugOutput from '@shared/DebugOutput'
+import { useI18n } from '@context/I18n'
 import { MetadataEditForm } from './_types'
 import { previewDebugPatch } from '@utils/ddo'
 import {
@@ -20,6 +21,7 @@ export default function DebugEditMetadata({
   values: MetadataEditForm
   asset: Asset
 }): ReactElement {
+  const { t } = useI18n()
   const [valuePreview, setValuePreview] = useState({})
   const [updatedAsset, setUpdatedAsset] = useState<Asset>()
 
@@ -88,9 +90,13 @@ export default function DebugEditMetadata({
 
   return (
     <>
-      <DebugOutput title="Collected Form Values" output={valuePreview} large />
       <DebugOutput
-        title="Transformed Asset Values"
+        title={t('Collected Form Values')}
+        output={valuePreview}
+        large
+      />
+      <DebugOutput
+        title={t('Transformed Asset Values')}
         output={updatedAsset}
         large
       />

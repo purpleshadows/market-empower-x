@@ -4,12 +4,14 @@ import cleanupContentType from '@utils/cleanupContentType'
 import styles from './Info.module.css'
 import { FileInfo as FileInfoData } from '@oceanprotocol/lib'
 import CircleCheckIcon from '@images/circle_check.svg'
+import { useI18n } from '@context/I18n'
 
 export default function FileInfo({
   file
 }: {
   file: FileInfoData
 }): ReactElement {
+  const { t } = useI18n()
   const contentTypeCleaned = file.contentType
     ? cleanupContentType(file.contentType)
     : null
@@ -31,13 +33,13 @@ export default function FileInfo({
         {shouldShowConfirmed && (
           <div className={styles.defaultContainer}>
             <CircleCheckIcon />
-            <div className={styles.confirmed}>File confirmed</div>
+            <div className={styles.confirmed}>{t('File confirmed')}</div>
           </div>
         )}
         {isEncrypted && (
           <div className={styles.defaultContainer}>
             <div className={styles.confirmed}>
-              Encrypted file (URL not editable)
+              {t('Encrypted file (URL not editable)')}
             </div>
           </div>
         )}

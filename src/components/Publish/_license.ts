@@ -4,25 +4,30 @@ import {
   FormPublishData,
   FormUrlFileInfo
 } from './_types'
+import { msg, translate } from '@utils/i18n'
 
 export const additionalLicenseSourceOptions: AdditionalLicenseSourceType[] = [
   'URL',
   'Upload file'
 ]
 
+// English texts: show them through t() (AdditionalLicenseSection does).
 export const LICENSE_UI = {
-  additionalFilesHeader: 'Additional Files',
-  additionalFilePrefix: 'Additional File',
-  addAdditionalFileButton: 'Add Additional File',
-  sourceLabel: 'Source',
-  fileNameLabel: 'File Name',
-  fileLabel: 'File'
+  additionalFilesHeader: msg('Additional Files'),
+  additionalFilePrefix: msg('Additional File'),
+  addAdditionalFileButton: msg('Add Additional File'),
+  sourceLabel: msg('Source'),
+  fileNameLabel: msg('File Name'),
+  fileLabel: msg('File')
 } as const
 
 const ADDITIONAL_LICENSE_TEXTS = {
-  url: 'Optional extra license documents (in addition to the primary license). Add additional license URLs and validate them.',
-  upload:
+  url: msg(
+    'Optional extra license documents (in addition to the primary license). Add additional license URLs and validate them.'
+  ),
+  upload: msg(
     'Optional extra license documents (in addition to the primary license). Upload additional license files and set their name, if needed.'
+  )
 } as const
 
 export function createAdditionalLicenseFileId(): string {
@@ -92,17 +97,19 @@ export function hasInvalidAdditionalLicenseFiles(
   )
 }
 
+/** Translated: call it when rendering (AdditionalLicenseSection shows it as is). */
 export function getAdditionalLicenseSubtext(
   additionalFiles: FormAdditionalLicenseFile[] = []
 ): string {
-  if (additionalFiles.length === 0) return ADDITIONAL_LICENSE_TEXTS.url
+  if (additionalFiles.length === 0)
+    return translate(ADDITIONAL_LICENSE_TEXTS.url)
 
   const hasUploadSource = additionalFiles.some(
     (additionalFile) => additionalFile?.sourceType === 'Upload file'
   )
 
-  if (hasUploadSource) return ADDITIONAL_LICENSE_TEXTS.upload
-  return ADDITIONAL_LICENSE_TEXTS.url
+  if (hasUploadSource) return translate(ADDITIONAL_LICENSE_TEXTS.upload)
+  return translate(ADDITIONAL_LICENSE_TEXTS.url)
 }
 
 export function getAdditionalLicenseTooltipText(
@@ -116,7 +123,7 @@ export function getAdditionalLicenseTooltipText(
 }
 
 export function getAdditionalFileLabel(index: number): string {
-  return `${LICENSE_UI.additionalFilePrefix} ${index + 1}`
+  return translate('Additional File {number}', { number: index + 1 })
 }
 
 export function reindexBooleanMapAfterDeletion(

@@ -1,4 +1,5 @@
 import { getRuntimeConfig } from './runtimeConfig'
+import { translate } from './i18n'
 
 export interface CredentialStatus {
   isValid: boolean
@@ -50,16 +51,19 @@ export function checkCredentialExpiration(expiresAt: number): CredentialStatus {
 
 export function getTimeRemainingText(timeRemaining: number): string {
   if (timeRemaining <= 0) {
-    return 'Credentials expired'
+    return translate('Credentials expired')
   }
 
   const minutes = Math.floor(timeRemaining / (1000 * 60))
   const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000)
 
   if (minutes > 0) {
-    return `Credentials valid for ${minutes}m ${seconds}s`
+    return translate('Credentials valid for {minutes}m {seconds}s', {
+      minutes,
+      seconds
+    })
   } else {
-    return `Credentials valid for ${seconds}s`
+    return translate('Credentials valid for {seconds}s', { seconds })
   }
 }
 

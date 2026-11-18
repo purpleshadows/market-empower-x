@@ -1,4 +1,4 @@
-import { ReactElement, useState } from 'react'
+import { ReactElement, useMemo, useState } from 'react'
 import { Formik } from 'formik'
 import {
   LoggerInstance,
@@ -60,6 +60,8 @@ import { useSsiWallet } from '@context/SsiWallet'
 import { getTokenInfo } from '@utils/wallet'
 import { useEthersSigner } from '@hooks/useEthersSigner'
 import { getOpaServerUrl } from '@utils/wallet/policyServer'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 export default function AddService({
   asset
@@ -67,6 +69,7 @@ export default function AddService({
   asset: AssetExtended
 }): ReactElement {
   const { debug } = useUserPreferences()
+  const { t, tc } = useI18n()
   const { fetchAsset, isAssetNetwork } = useAsset()
   const { address: accountId } = useAccount()
   const chainId = useChainId()
@@ -87,6 +90,13 @@ export default function AddService({
   const [error, setError] = useState<string>()
   const hasFeedback = error || success
   const serviceEndpoint = asset.credentialSubject?.services[0]?.serviceEndpoint
+  const firstService = asset.credentialSubject?.services[0]
+  // Not recomputed on a language switch: the prefilled name and description
+  // are translated, and new values would reset the form (enableReinitialize).
+  const initialValues = useMemo(
+    () => getNewServiceInitialValues(accountId, firstService),
+    [accountId, firstService]
+  )
 
   // add new service
   async function handleSubmit(values: ServiceEditForm, resetForm: () => void) {
@@ -127,12 +137,12 @@ export default function AddService({
       }
 
       if (!isAssetNetwork) {
-        setError('Please switch to the correct network.')
+        setError(msg('Please switch to the correct network.'))
         return
       }
 
       if (!signer) {
-        setError('Wallet not connected or signer unavailable.')
+        setError(msg('Wallet not connected or signer unavailable.'))
         return
       }
 
@@ -182,7 +192,7 @@ export default function AddService({
 
       if (!deployerReady) {
         console.error('[AddService] Deployer not ready after waiting.')
-        throw new Error('Deployer permission not confirmed on chain.')
+        throw new Error(msg('Deployer permission not confirmed on chain.'))
       }
 
       // --------------------------------------------------
@@ -345,7 +355,7 @@ export default function AddService({
       }
 
       // Edit succeeded
-      setSuccess(content.form.success)
+      setSuccess(tc(content).form.success)
       resetForm()
     } catch (error) {
       LoggerInstance.error(error.message)
@@ -357,10 +367,7 @@ export default function AddService({
   return (
     <Formik
       enableReinitialize
-      initialValues={getNewServiceInitialValues(
-        accountId,
-        asset.credentialSubject?.services[0]
-      )}
+      initialValues={initialValues}
       validationSchema={newServiceValidationSchema}
       onSubmit={async (values, { resetForm }) => {
         // move user's focus to top of screen
@@ -372,12 +379,12 @@ export default function AddService({
       {({ isSubmitting, values }) =>
         isSubmitting || hasFeedback ? (
           <EditFeedback
-            loading="Adding a new service..."
+            loading={t('Adding a new service...')}
             error={error}
             success={success}
             setError={setError}
             successAction={{
-              name: 'Back to Asset',
+              name: t('Back to Asset'),
               onClick: async () => {
                 await fetchAsset()
               },
@@ -387,7 +394,7 @@ export default function AddService({
         ) : (
           <>
             <FormAddService
-              data={content.form.data}
+              data={tc(content.form.data)}
               chainId={asset.credentialSubject?.chainId}
               assetType={asset.credentialSubject?.metadata?.type}
               serviceEndpoint={serviceEndpoint}

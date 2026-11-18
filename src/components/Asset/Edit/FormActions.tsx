@@ -5,6 +5,7 @@ import Button from '@shared/atoms/Button'
 import styles from './FormActions.module.css'
 import Link from 'next/link'
 import { MetadataEditForm, ServiceEditForm } from './_types'
+import { useI18n } from '@context/I18n'
 
 export default function FormActions({
   handleClick
@@ -12,6 +13,7 @@ export default function FormActions({
   handleClick?: () => void
 }): ReactElement {
   const { isAssetNetwork, asset } = useAsset()
+  const { t } = useI18n()
   const {
     errors,
     isValid,
@@ -34,10 +36,10 @@ export default function FormActions({
   return (
     <footer className={styles.actions}>
       <Link href={`/asset/${asset?.id}`} key={asset?.id}>
-        Cancel
+        {t('Cancel')}
       </Link>
       <Button style="accent" disabled={isSubmitDisabled} onClick={handleClick}>
-        Submit
+        {t('Submit')}
       </Button>
     </footer>
   )

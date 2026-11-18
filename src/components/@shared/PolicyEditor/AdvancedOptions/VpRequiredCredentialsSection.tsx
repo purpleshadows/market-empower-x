@@ -4,6 +4,8 @@ import Markdown from '@shared/Markdown'
 import Button from '@shared/atoms/Button'
 import DeleteButton from '@shared/DeleteButton/DeleteButton'
 import Input from '@components/@shared/FormInput'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 export type VpCredentialEntry =
   | { id: string; credential_type: string }
@@ -25,6 +27,7 @@ const VpRequiredCredentialsSection = ({
   onChange,
   credentialOptions
 }: Props) => {
+  const { t } = useI18n()
   const anyOfEnabled = required.some((e) => 'any_of' in e)
 
   // Compute all used credentials
@@ -170,8 +173,8 @@ const VpRequiredCredentialsSection = ({
     const idx = required.findIndex((e) => 'any_of' in e)
     if (idx !== -1) {
       const entry = required[idx] as { id: string; any_of: string[] }
-      const updatedAnyOf = entry.any_of.map((t, j) =>
-        j === typeIdx ? value : t
+      const updatedAnyOf = entry.any_of.map((item, j) =>
+        j === typeIdx ? value : item
       )
       const updated = required.map((e, i) =>
         i === idx
@@ -219,7 +222,7 @@ const VpRequiredCredentialsSection = ({
 
   return (
     <div className={styles.requiredCredentialsSection}>
-      <div className={styles.sectionLabel}>VP Required Credentials</div>
+      <div className={styles.sectionLabel}>{t('VP Required Credentials')}</div>
       {required
         .filter(
           (e): e is { id: string; credential_type: string } =>
@@ -279,13 +282,13 @@ const VpRequiredCredentialsSection = ({
         onClick={handleAddCredential}
         disabled={availableForRequired.length === 0}
       >
-        Add new credential
+        {t('Add new credential')}
       </Button>
       <div className={styles.checkboxWithTooltip}>
         <Input
           name="vpRequiredCredentialsAnyOf"
           type="checkbox"
-          options={['Add optional group (Any of)']}
+          options={[msg('Add optional group (Any of)')]}
           checked={anyOfEnabled}
           onChange={(e) =>
             handleToggleAnyOf((e.target as HTMLInputElement).checked)
@@ -294,13 +297,17 @@ const VpRequiredCredentialsSection = ({
         />
         <Tooltip
           content={
-            <Markdown text="When enabled, the presented credentials must match any of the types below." />
+            <Markdown
+              text={t(
+                'When enabled, the presented credentials must match any of the types below.'
+              )}
+            />
           }
         />
       </div>
       {anyOfEnabled && (
         <div className={styles.anyOfSection}>
-          <span className={styles.anyOfLabel}>Any of:</span>
+          <span className={styles.anyOfLabel}>{t('Any of:')}</span>
           {required
             .filter((e): e is { id: string; any_of: string[] } => 'any_of' in e)
             .map((entry) =>
@@ -351,7 +358,7 @@ const VpRequiredCredentialsSection = ({
             onClick={handleAddAnyOfCredential}
             disabled={availableForAnyOf.length === 0}
           >
-            Add new
+            {t('Add new')}
           </Button>
         </div>
       )}

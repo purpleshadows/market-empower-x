@@ -1,9 +1,9 @@
 import { ReactElement } from 'react'
 import { Field } from 'formik'
 import Input from '../../FormInput'
-import { getFieldContent } from '@utils/form'
 import styles from './Card.module.css'
-import fields from '../editor.json'
+import { getPolicyFieldContent } from '../fieldContent'
+import { useI18n } from '@context/I18n'
 import DeleteButton from '../../DeleteButton/DeleteButton'
 
 interface CredentialCardProps {
@@ -19,21 +19,24 @@ export default function CredentialCard({
   onDelete,
   children
 }: CredentialCardProps): ReactElement {
+  const { t } = useI18n()
   return (
     <div className={styles.card}>
       <div className={styles.header}>
-        <h3 className={styles.title}>Credential request #{index + 1}</h3>
+        <h3 className={styles.title}>
+          {t('Credential request #{number}', { number: index + 1 })}
+        </h3>
       </div>
 
       <div className={styles.typeFormatRow}>
         <Field
-          {...getFieldContent('type', fields)}
+          {...getPolicyFieldContent('type', t)}
           component={Input}
           name={`${name}.requestCredentials[${index}].type`}
           className={styles.typeFormatInput}
         />
         <Field
-          {...getFieldContent('format', fields)}
+          {...getPolicyFieldContent('format', t)}
           component={Input}
           name={`${name}.requestCredentials[${index}].format`}
           className={styles.typeFormatInput}

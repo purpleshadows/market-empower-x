@@ -8,7 +8,8 @@ import { useI18n } from '@context/I18n'
 
 export default function Page404(): ReactElement {
   const router = useRouter()
-  const { tc } = useI18n()
+  const { t, tc } = useI18n()
+  // tc() skips 'actions' (links): their titles are translated below.
   const { title, description, actions } = tc(content)
 
   return (
@@ -28,7 +29,7 @@ export default function Page404(): ReactElement {
       >
         {actions.map((action: { title: string; url: string }) => (
           <Button style="primary" key={action.title} to={action.url}>
-            {action.title}
+            {t(action.title)}
           </Button>
         ))}
       </Page>

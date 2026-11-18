@@ -2,6 +2,7 @@ import { downloadRemoteSourceFromIpfs, IpfsRemoteDocument } from '@utils/ipfs'
 import appConfig from 'app.config.cjs'
 import { RemoteSource } from '../../../@types/ddo/RemoteSource'
 import { ReactElement, useEffect, useState } from 'react'
+import { useI18n } from '@context/I18n'
 
 interface IpfsRemoteSourceProps {
   noDocumentLabel?: string
@@ -16,6 +17,7 @@ export function IpfsRemoteSource({
   className = '',
   name
 }: IpfsRemoteSourceProps): ReactElement {
+  const { t } = useI18n()
   const [document, setDocument] = useState<IpfsRemoteDocument>()
 
   useEffect(() => {
@@ -48,6 +50,6 @@ export function IpfsRemoteSource({
   ) : noDocumentLabel ? (
     <span className={className}>{noDocumentLabel}</span>
   ) : (
-    <span className={className}>No document</span>
+    <span className={className}>{t('No document')}</span>
   )
 }

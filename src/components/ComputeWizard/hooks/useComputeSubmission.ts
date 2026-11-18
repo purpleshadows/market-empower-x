@@ -12,6 +12,7 @@ import type { dockerRegistryAuth as DockerRegistryAuth } from '@oceanprotocol/li
 import { isOrderable } from '@utils/compute'
 import { handleComputeOrder } from '@utils/order'
 import { getComputeFeedback } from '@utils/feedback'
+import { translate } from '@utils/i18n'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { Service } from 'src/@types/ddo/Service'
 import { ResourceType } from 'src/@types/ResourceType'
@@ -89,7 +90,7 @@ async function setAlgoPrice(
       algoProviderFees
     )
     if (!algorithmOrderPriceAndFees)
-      throw new Error('Error setting algorithm price and fees!')
+      throw new Error(translate('Error setting algorithm price and fees!'))
 
     return algorithmOrderPriceAndFees
   }
@@ -250,7 +251,9 @@ export function useComputeSubmission() {
             algorithmAsset
           )
           if (!allowed)
-            throw new Error(`Dataset ${ds.asset.id} is not orderable.`)
+            throw new Error(
+              translate('Dataset {did} is not orderable.', { did: ds.asset.id })
+            )
         }
 
         setComputeStatusText(
@@ -312,7 +315,9 @@ export function useComputeSubmission() {
           )
 
           if (!datasetOrderTx)
-            throw new Error(`Failed to order dataset ${ds.asset.id}.`)
+            throw new Error(
+              translate('Failed to order dataset {did}.', { did: ds.asset.id })
+            )
           setComputeProgressStep(datasetProgressPhase, 'completed')
 
           const paramsPayload = Array.isArray(
@@ -356,7 +361,8 @@ export function useComputeSubmission() {
           algorithmSession,
           selectedComputeEnv.consumerAddress
         )
-        if (!algorithmOrderTx) throw new Error('Failed to order algorithm.')
+        if (!algorithmOrderTx)
+          throw new Error(translate('Failed to order algorithm.'))
         setComputeProgressStep('algorithm', 'completed')
 
         setComputeStatusText(getComputeFeedback()[4])
@@ -444,7 +450,9 @@ export function useComputeSubmission() {
 
         if (!response)
           throw new Error(
-            'Failed to start compute job, check console for more details.'
+            translate(
+              'Failed to start compute job, check console for more details.'
+            )
           )
         setComputeProgressStep('create', 'completed')
 
@@ -472,7 +480,7 @@ export function useComputeSubmission() {
         }
 
         const message =
-          (error as Error)?.message || 'Failed to start compute job.'
+          (error as Error)?.message || translate('Failed to start compute job.')
         setSubmitError(message)
         setRetry(true)
         throw error

@@ -10,6 +10,7 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import { ComputeFlow, FormComputeData } from '../_types'
 import styles from './index.module.css'
 import LoaderOverlay from '../LoaderOverlay'
+import { useI18n } from '@context/I18n'
 
 type DatasetService = {
   serviceId: string
@@ -172,6 +173,7 @@ export default function SelectPrimaryAsset({
   datasets,
   asset
 }: SelectPrimaryAssetProps): ReactElement {
+  const { t } = useI18n()
   const isDatasetFlow = flow === 'dataset'
   const { values, setFieldValue } = useFormikContext<FormComputeData>()
   const [datasetsForCompute, setDatasetsForCompute] = useState<DatasetItem[]>()
@@ -405,13 +407,13 @@ export default function SelectPrimaryAsset({
   return (
     <>
       <StepTitle
-        title={isDatasetFlow ? 'Select Algorithm' : 'Select Datasets'}
+        title={isDatasetFlow ? t('Select Algorithm') : t('Select Datasets')}
       />
       <div className={styles.environmentSelection}>
         {!isDatasetFlow && (
           <div className={noDatasetClasses}>
             <label className={styles.noDatasetLabel}>
-              <span>Proceed without Dataset Selection</span>
+              <span>{t('Proceed without Dataset Selection')}</span>
               <input
                 type="checkbox"
                 className={styles.noDatasetCheckbox}
@@ -440,7 +442,7 @@ export default function SelectPrimaryAsset({
           {!isDatasetFlow && (
             <LoaderOverlay
               visible={isLoadingDatasets}
-              message="Loading datasets..."
+              message={t('Loading datasets...')}
             />
           )}
         </div>

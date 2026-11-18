@@ -24,6 +24,7 @@ import Option from './Radio/Option'
 import { ConsumerParametersBuilder } from './ConsumerParameters/ConsumerParametersBuilder'
 import InputKeyValue from './KeyValueInput'
 import type { KeyValuePair } from 'src/@types/KeyValuePair'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -125,6 +126,7 @@ const InputElement = forwardRef(
     }: InputProps,
     ref: RefObject<HTMLInputElement>
   ): ReactElement => {
+    const { t } = useI18n()
     const styleClasses = cx({
       select:
         selectStyle !== 'accent' &&
@@ -163,7 +165,8 @@ const InputElement = forwardRef(
                 (option: string, index: number) => (
                   <option key={index} value={option}>
                     <Option
-                      option={optionTitles?.[index] ?? option}
+                      // option values stay English; their labels are shown translated
+                      option={optionTitles?.[index] ?? t(option)}
                       prefix={prefixes?.[index]}
                       postfix={postfixes?.[index]}
                     />

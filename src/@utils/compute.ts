@@ -19,6 +19,7 @@ import { AssetSelectionAsset } from '@shared/FormInput/InputElement/AssetSelecti
 import { transformAssetToAssetSelectionForComputeWizard } from './assetConverter'
 import { getFileDidInfo } from './provider'
 import { toast } from 'react-toastify'
+import { translate } from './i18n'
 import type { Signer } from 'ethers'
 import { Asset } from 'src/@types/Asset'
 import {
@@ -264,7 +265,7 @@ export async function getAlgorithmAssetSelectionListForComputeWizard(
         ...selection,
         selectionDisabled,
         selectionDisabledReason: selectionDisabled
-          ? CONTAINER_UPDATE_REQUIRED_MESSAGE
+          ? translate(CONTAINER_UPDATE_REQUIRED_MESSAGE)
           : undefined
       }
     })
@@ -289,7 +290,7 @@ async function getJobs(
         ? error.message
         : typeof error === 'string'
         ? error
-        : 'Failed to fetch compute jobs.'
+        : translate('Failed to fetch compute jobs.')
 
     try {
       return getErrorMessage(rawMessage)
@@ -412,7 +413,7 @@ async function getJobs(
             ...job,
             assetName:
               asset?.credentialSubject?.metadata?.name ||
-              (did ? 'name' : 'Algorithm Only Job'),
+              (did ? 'name' : translate('Algorithm Only Job')),
             assetDtSymbol: asset?.indexedMetadata?.stats[0].symbol || 'symbol',
             networkId
           }
@@ -501,7 +502,9 @@ function parseSelectedAlgorithms(selectedAlgorithms: string[]) {
         serviceId: string
       }
     } catch {
-      throw new Error('A selected algorithm has an invalid identifier.')
+      throw new Error(
+        translate('A selected algorithm has an invalid identifier.')
+      )
     }
   })
 }
@@ -521,17 +524,24 @@ async function loadSelectedAlgorithmServices(
     cancelToken
   )
   if (!selectedAssets || selectedAssets.length === 0) {
-    throw new Error('Could not load the selected algorithms.')
+    throw new Error(translate('Could not load the selected algorithms.'))
   }
 
   return parsed.map(({ algoDid, serviceId }) => {
     const asset = selectedAssets.find((a) => a.id === algoDid)
     if (!asset) {
-      throw new Error(`Could not load selected algorithm ${algoDid}.`)
+      throw new Error(
+        translate('Could not load selected algorithm {did}.', { did: algoDid })
+      )
     }
     const svc = asset.credentialSubject.services.find((s) => s.id === serviceId)
     if (!svc) {
-      throw new Error(`Could not find service ${serviceId} on ${algoDid}.`)
+      throw new Error(
+        translate('Could not find service {serviceId} on {did}.', {
+          serviceId,
+          did: algoDid
+        })
+      )
     }
     return { asset, service: svc }
   })
@@ -540,7 +550,11 @@ async function loadSelectedAlgorithmServices(
 function getContainerSectionChecksum(asset: Asset): string {
   const container = asset.credentialSubject?.metadata.algorithm.container
   if (!container?.entrypoint || !container?.checksum) {
-    throw new Error(`Algorithm ${asset.id} has incomplete container metadata.`)
+    throw new Error(
+      translate('Algorithm {did} has incomplete container metadata.', {
+        did: asset.id
+      })
+    )
   }
   return getHash(container.entrypoint + container.checksum)
 }
@@ -566,7 +580,9 @@ export async function createTrustedAlgorithmList(
       )
       if (!filesChecksum?.[0]?.checksum) {
         throw new Error(
-          `Could not calculate the file checksum for ${asset.id}.`
+          translate('Could not calculate the file checksum for {did}.', {
+            did: asset.id
+          })
         )
       }
 
@@ -612,7 +628,9 @@ export async function refreshTrustedAlgorithmContainerChecksums(
       }
       if (!filesChecksum) {
         throw new Error(
-          `Could not calculate the file checksum for ${asset.id}.`
+          translate('Could not calculate the file checksum for {did}.', {
+            did: asset.id
+          })
         )
       }
 

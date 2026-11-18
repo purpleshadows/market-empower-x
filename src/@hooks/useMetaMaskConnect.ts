@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
 import { useConfig, useConnect } from 'wagmi'
 import { injected } from 'wagmi/connectors'
+import { translate } from '@utils/i18n'
 
 function isConnectorAlreadyConnectedError(error: unknown) {
   return (
@@ -12,7 +13,7 @@ function isConnectorAlreadyConnectedError(error: unknown) {
 
 function getMetaMaskErrorMessage(error: unknown) {
   if (error instanceof Error && error.message) return error.message
-  return 'MetaMask connection failed.'
+  return translate('MetaMask connection failed.')
 }
 
 export function useMetaMaskConnect() {

@@ -9,6 +9,8 @@ import VpRequiredCredentialsSection, {
   VpCredentialEntry
 } from './VpRequiredCredentialsSection'
 import fields from '../editor.json'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 interface AdvancedOptionsProps {
   name: string
@@ -56,6 +58,7 @@ export default function AdvancedOptions({
   vpRequiredCredentials,
   onVpRequiredCredentialsChange
 }: AdvancedOptionsProps): ReactElement {
+  const { t } = useI18n()
   const typeField = fields.find((f) => f.name === 'type')
   const credentialTypeOptions =
     typeField && Array.isArray(typeField.options)
@@ -68,10 +71,12 @@ export default function AdvancedOptions({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h3 className={styles.title}>Advanced SSI Policy Features</h3>
+        <h3 className={styles.title}>{t('Advanced SSI Policy Features')}</h3>
         <Tooltip
           content={
-            <Markdown text="Enable advanced features to customize your policy." />
+            <Markdown
+              text={t('Enable advanced features to customize your policy.')}
+            />
           }
         />
       </div>
@@ -81,14 +86,20 @@ export default function AdvancedOptions({
           <Input
             name={`${name}.holderBinding`}
             type="checkbox"
-            options={['Credential(s) presenter same as credential(s) owner']}
+            options={[
+              msg('Credential(s) presenter same as credential(s) owner')
+            ]}
             checked={holderBinding}
             onChange={onHolderBindingChange}
             hideLabel={true}
           />
           <Tooltip
             content={
-              <Markdown text="Ensures that the entity presenting the credential is the same as the entity to whom the credential was issued." />
+              <Markdown
+                text={t(
+                  'Ensures that the entity presenting the credential is the same as the entity to whom the credential was issued.'
+                )}
+              />
             }
           />
         </div>
@@ -98,7 +109,9 @@ export default function AdvancedOptions({
             name={`${name}.requireAllTypes`}
             type="checkbox"
             options={[
-              'All requested credential types are necessary for verification'
+              msg(
+                'All requested credential types are necessary for verification'
+              )
             ]}
             checked={requireAllTypes}
             onChange={onRequireAllTypesChange}
@@ -106,7 +119,11 @@ export default function AdvancedOptions({
           />
           <Tooltip
             content={
-              <Markdown text="When enabled, all specified credential types must be presented for successful verification." />
+              <Markdown
+                text={t(
+                  'When enabled, all specified credential types must be presented for successful verification.'
+                )}
+              />
             }
           />
         </div>
@@ -116,14 +133,18 @@ export default function AdvancedOptions({
             <Input
               name={`${name}.limitMinCredentials`}
               type="checkbox"
-              options={['Minimum number of credentials required']}
+              options={[msg('Minimum number of credentials required')]}
               checked={limitMinCredentials}
               onChange={onLimitMinCredentialsChange}
               hideLabel={true}
             />
             <Tooltip
               content={
-                <Markdown text="Set the minimum number of credentials that must be presented for successful verification." />
+                <Markdown
+                  text={t(
+                    'Set the minimum number of credentials that must be presented for successful verification.'
+                  )}
+                />
               }
             />
           </div>
@@ -155,14 +176,18 @@ export default function AdvancedOptions({
             <Input
               name={`${name}.limitMaxCredentials`}
               type="checkbox"
-              options={['Maximum number of credentials required']}
+              options={[msg('Maximum number of credentials required')]}
               checked={limitMaxCredentials}
               onChange={onLimitMaxCredentialsChange}
               hideLabel={true}
             />
             <Tooltip
               content={
-                <Markdown text="Set the maximum number of credentials that can be presented. Useful for limiting the scope of verification." />
+                <Markdown
+                  text={t(
+                    'Set the maximum number of credentials that can be presented. Useful for limiting the scope of verification.'
+                  )}
+                />
               }
             />
           </div>
@@ -191,14 +216,18 @@ export default function AdvancedOptions({
             <Input
               name={`${name}.externalEvpForward`}
               type="checkbox"
-              options={['External EVP forward']}
+              options={[msg('External EVP forward')]}
               checked={externalEvpForward}
               onChange={onExternalEvpForwardChange}
               hideLabel={true}
             />
             <Tooltip
               content={
-                <Markdown text="Submits the Enveloped Verifiable Presentation to an external service for verification. Provide the service URL when enabled." />
+                <Markdown
+                  text={t(
+                    'Submits the Enveloped Verifiable Presentation to an external service for verification. Provide the service URL when enabled.'
+                  )}
+                />
               }
             />
           </div>
@@ -229,7 +258,7 @@ export default function AdvancedOptions({
               <Input
                 name={`${name}.vpRequiredCredentialsEnabled`}
                 type="checkbox"
-                options={['VP required credentials']}
+                options={[msg('VP required credentials')]}
                 checked={vpRequiredCredentialsEnabled}
                 onChange={() =>
                   onVpRequiredCredentialsEnabledChange(
@@ -240,7 +269,11 @@ export default function AdvancedOptions({
               />
               <Tooltip
                 content={
-                  <Markdown text="Specify which verifiable credentials are mandatory and which are optional" />
+                  <Markdown
+                    text={t(
+                      'Specify which verifiable credentials are mandatory and which are optional'
+                    )}
+                  />
                 }
               />
             </div>

@@ -1,4 +1,5 @@
 import { getRuntimeConfig } from '@utils/runtimeConfig'
+import { translate } from '@utils/i18n'
 
 const DEFAULT_MAX_LICENSE_FILE_SIZE_KB = 700
 
@@ -69,5 +70,8 @@ export const getFormattedMaxFileSize = (): string => {
 
 export const getFileSizeErrorMessage = (): string => {
   const maxSize = getFormattedMaxFileSize()
-  return `File size exceeds ${maxSize} limit. Please upload a smaller file.`
+  return translate(
+    'File size exceeds {size} limit. Please upload a smaller file.',
+    { size: maxSize }
+  )
 }

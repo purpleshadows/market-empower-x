@@ -5,6 +5,7 @@ import { Service } from 'src/@types/ddo/Service'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { CancelToken } from 'axios'
 import type { Signer } from 'ethers'
+import { translate } from '@utils/i18n'
 
 interface UseComputeJobsParams {
   asset: AssetExtended
@@ -51,7 +52,7 @@ export function useComputeJobs({
         setIsLoadingJobs(!result.isLoaded)
       } catch (error) {
         const message =
-          (error as Error)?.message || 'Failed to fetch compute jobs'
+          (error as Error)?.message || translate('Failed to fetch compute jobs')
         setComputeJobsError(message)
         if (type === 'init') {
           setIsLoadingJobs(false)

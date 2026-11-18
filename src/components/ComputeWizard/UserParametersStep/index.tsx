@@ -7,6 +7,7 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import { Service } from 'src/@types/ddo/Service'
 import styles from './index.module.css'
 import { ComputeFlow, UserParameter, DatasetItemUserParams } from '../_types'
+import { useI18n } from '@context/I18n'
 
 interface UserParametersStepProps {
   flow: ComputeFlow
@@ -121,6 +122,7 @@ export default function UserParametersStep({
   asset,
   service
 }: UserParametersStepProps): ReactElement {
+  const { t } = useI18n()
   const isDatasetFlow = flow === 'dataset'
   const { values, setFieldValue } = useFormikContext<
     DatasetFlowFormValues & AlgorithmFlowFormValues
@@ -350,8 +352,8 @@ export default function UserParametersStep({
             value={param.value === true ? 'true' : 'false'}
             onChange={(e) => onChange(e.target.value)}
           >
-            <option value="true">true</option>
-            <option value="false">false</option>
+            <option value="true">{t('true')}</option>
+            <option value="false">{t('false')}</option>
           </select>
         )
       case 'select':
@@ -398,8 +400,10 @@ export default function UserParametersStep({
   ) {
     return (
       <div className={styles.container}>
-        <h1 className={styles.title}>User Parameters</h1>
-        <p className={styles.noParamsText}>Please select an algorithm first</p>
+        <h1 className={styles.title}>{t('User Parameters')}</h1>
+        <p className={styles.noParamsText}>
+          {t('Please select an algorithm first')}
+        </p>
       </div>
     )
   }
@@ -407,9 +411,9 @@ export default function UserParametersStep({
   if (!isDatasetFlow && entriesToRender.length === 0) {
     return (
       <div className={styles.container}>
-        <h1 className={styles.title}>User Parameters</h1>
+        <h1 className={styles.title}>{t('User Parameters')}</h1>
         <p className={styles.noParamsText}>
-          No user parameters found for selected datasets.
+          {t('No user parameters found for selected datasets.')}
         </p>
       </div>
     )
@@ -417,7 +421,7 @@ export default function UserParametersStep({
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>User Parameters</h1>
+      <h1 className={styles.title}>{t('User Parameters')}</h1>
       {isDatasetFlow ? (
         entriesToRender.map((entry) => {
           const isMainDataset = entry.did === asset?.id
@@ -449,16 +453,16 @@ export default function UserParametersStep({
             >
               {entry.did ? (
                 <ParameterCardHeader
-                  primaryLabel="Dataset"
+                  primaryLabel={t('Dataset')}
                   primaryValue={datasetName}
-                  secondaryLabel="Service"
-                  secondaryValue={serviceName ?? 'Service'}
+                  secondaryLabel={t('Service')}
+                  secondaryValue={serviceName ?? t('Service')}
                 />
               ) : (
                 <ParameterCardHeader
-                  primaryLabel="Algorithm"
-                  primaryValue={values.algorithms?.name || 'Algorithm'}
-                  secondaryLabel="Service"
+                  primaryLabel={t('Algorithm')}
+                  primaryValue={values.algorithms?.name || t('Algorithm')}
+                  secondaryLabel={t('Service')}
                   secondaryValue={values.algorithms?.services?.[0]?.name}
                 />
               )}
@@ -494,9 +498,9 @@ export default function UserParametersStep({
               .map((entry) => (
                 <div key={entry.did + entry.serviceId} className={styles.card}>
                   <ParameterCardHeader
-                    primaryLabel="Algorithm"
+                    primaryLabel={t('Algorithm')}
                     primaryValue={asset?.credentialSubject?.metadata?.name}
-                    secondaryLabel="Service"
+                    secondaryLabel={t('Service')}
                     secondaryValue={service?.name}
                   />
                   {entry.userParameters.map(
@@ -532,13 +536,13 @@ export default function UserParametersStep({
               return (
                 <div key={dataset.did || dataset.id} className={styles.card}>
                   <ParameterCardHeader
-                    primaryLabel="Dataset"
+                    primaryLabel={t('Dataset')}
                     primaryValue={dataset.name}
-                    secondaryLabel="Service"
+                    secondaryLabel={t('Service')}
                     secondaryValue={
                       selectedServices[0].serviceName ??
                       selectedServices[0].name ??
-                      'Service'
+                      t('Service')
                     }
                   />
 

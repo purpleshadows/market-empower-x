@@ -5,12 +5,14 @@ import ProfileProvider from '@context/Profile'
 import { useRouter } from 'next/router'
 import { useAccount } from 'wagmi'
 import { isAddress } from 'ethers'
+import { useI18n } from '@context/I18n'
 
 export default function PageProfile(): ReactElement {
   const router = useRouter()
   const { address: accountId, isConnecting, isReconnecting } = useAccount()
   const [finalAccountId, setFinalAccountId] = useState<string>()
   const [ownAccount, setOwnAccount] = useState(false)
+  const { t } = useI18n()
 
   useEffect(() => {
     if (!router.isReady) return
@@ -53,7 +55,7 @@ export default function PageProfile(): ReactElement {
   return (
     <Page
       uri={router.route}
-      title={ownAccount ? 'My Profile' : 'Profile'}
+      title={ownAccount ? t('My Profile') : t('Profile')}
       noPageHeader
     >
       <ProfileProvider accountId={finalAccountId} ownAccount={ownAccount}>

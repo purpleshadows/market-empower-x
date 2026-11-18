@@ -4,6 +4,7 @@ import { FileItem } from '@utils/fileItem'
 import cleanupContentType from '@utils/cleanupContentType'
 import { prettySize } from '@shared/FormInput/InputElement/FilesInput/utils'
 import { FILE_UPLOAD_CONFIG, getFileSizeErrorMessage } from './helper'
+import { translate } from '@utils/i18n'
 
 interface UseFileUploadParams {
   fileName?: string
@@ -126,7 +127,7 @@ export default function useFileUpload({
           resolve(newFileItem)
         }
         reader.onerror = () => {
-          reject(new Error('Failed to read file'))
+          reject(new Error(translate('Failed to read file')))
         }
         reader.readAsDataURL(file)
       })
@@ -141,7 +142,9 @@ export default function useFileUpload({
           const timeoutId = setTimeout(() => {
             reject(
               new Error(
-                'Upload timeout - please check your connection and try again'
+                translate(
+                  'Upload timeout - please check your connection and try again'
+                )
               )
             )
           }, FILE_UPLOAD_CONFIG.UPLOAD_TIMEOUT_MS)
@@ -149,7 +152,7 @@ export default function useFileUpload({
           Promise.resolve(
             setFileItem(newFileItem, () => {
               clearTimeout(timeoutId)
-              reject(new Error('Upload failed - server error'))
+              reject(new Error(translate('Upload failed - server error')))
             })
           )
             .then(() => {
@@ -175,7 +178,9 @@ export default function useFileUpload({
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : 'Upload failed. Please check your connection and try again.'
+            : translate(
+                'Upload failed. Please check your connection and try again.'
+              )
         )
         setUploadFileName('')
         setUploadMeta({})

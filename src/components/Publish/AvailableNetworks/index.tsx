@@ -6,8 +6,10 @@ import useNetworkMetadata, {
 } from '@hooks/useNetworkMetadata'
 import content from '../../../../content/publish/index.json'
 import { useMarketMetadata } from '@context/MarketMetadata'
+import { useI18n } from '@context/I18n'
 
 export default function AvailableNetworks(): ReactElement {
+  const { t, tc } = useI18n()
   const { networksList } = useNetworkMetadata()
   const { validatedSupportedChains } = useMarketMetadata()
   const supportedChainIds = validatedSupportedChains
@@ -24,8 +26,8 @@ export default function AvailableNetworks(): ReactElement {
     networksList
   )
   const networkCategories = [
-    { title: 'Main', data: networksMain },
-    { title: 'Test', data: networksTest }
+    { title: t('Main'), data: networksMain },
+    { title: t('Test'), data: networksTest }
   ]
   const networkList = (networks: number[]) =>
     networks.map((chainId) => (
@@ -36,7 +38,7 @@ export default function AvailableNetworks(): ReactElement {
 
   return (
     <div className={styles.content}>
-      {content.tooltipAvailableNetworks}
+      {tc(content).tooltipAvailableNetworks}
       {networkCategories.map(
         (networkCategory) =>
           networkCategory.data.length > 0 && (

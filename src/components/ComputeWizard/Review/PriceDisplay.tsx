@@ -1,4 +1,6 @@
 import { ReactElement } from 'react'
+import { useI18n } from '@context/I18n'
+import { formatDurationLabel } from '@utils/ddo'
 import styles from './index.module.css'
 
 interface PriceDisplayProps {
@@ -18,6 +20,7 @@ export default function PriceDisplay({
   displayValue,
   valueParts
 }: PriceDisplayProps): ReactElement {
+  const { t } = useI18n()
   const numericValue = Number(value)
   const formattedValue = displayValue ?? Number(value).toFixed(3)
   const hasValueParts = Boolean(valueParts && valueParts.length > 0)
@@ -76,7 +79,11 @@ export default function PriceDisplay({
       </span>
       {duration && (
         <span className={styles.duration}>
-          for {duration === '0s' ? 'forever' : duration}
+          {duration === '0s'
+            ? t('for forever')
+            : t('for {duration}', {
+                duration: formatDurationLabel(duration, t)
+              })}
         </span>
       )}
     </div>

@@ -1,4 +1,3 @@
-import { getFieldContent } from '@utils/form'
 import cs from 'classnames'
 import { ReactElement, useEffect, useState } from 'react'
 import styles from './index.module.css'
@@ -14,7 +13,6 @@ import {
   RequestCredentialForm,
   StaticPolicy
 } from './types'
-import fields from './editor.json'
 import Tooltip from '@shared/atoms/Tooltip'
 import Markdown from '@shared/Markdown'
 import CredentialCard from './CredentialCard/Card'
@@ -26,6 +24,8 @@ import CustomPolicyBlock from './PolicyBlocks/Custom'
 
 import AddIcon from '@images/add_param.svg'
 import { VpCredentialEntry } from './AdvancedOptions/VpRequiredCredentialsSection'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 function stripAdvancedVpPolicies(
   vpPolicies: PolicyEditorProps['credentials']['vpPolicies']
@@ -130,6 +130,7 @@ export function PolicyEditor(props): ReactElement {
     isAsset = false,
     hideDefaultPolicies = false
   }: PolicyEditorProps = props
+  const { t } = useI18n()
   const [vpRequiredCredentials, setVpRequiredCredentials] = useState<
     VpCredentialEntry[]
   >(
@@ -302,18 +303,23 @@ export function PolicyEditor(props): ReactElement {
 
   function getPolicyDescription(policy: string): string {
     const descriptions = {
-      signature:
-        'Verifies the cryptographic signature of the credential to ensure authenticity.',
-      'not-before':
-        "Checks that the current time is after the credential's valid-from date.",
-      expired:
-        'Verifies that the credential has not expired based on its expiration date.',
-      'revoked-status-list':
-        'Checks against revocation lists to ensure the credential has not been revoked.',
-      'signature_sd-jwt-vc':
+      signature: t(
+        'Verifies the cryptographic signature of the credential to ensure authenticity.'
+      ),
+      'not-before': t(
+        "Checks that the current time is after the credential's valid-from date."
+      ),
+      expired: t(
+        'Verifies that the credential has not expired based on its expiration date.'
+      ),
+      'revoked-status-list': t(
+        'Checks against revocation lists to ensure the credential has not been revoked.'
+      ),
+      'signature_sd-jwt-vc': t(
         'Verifies selective disclosure JWT verifiable credential signatures.'
+      )
     }
-    return descriptions[policy] || 'Policy verification rule.'
+    return descriptions[policy] || t('Policy verification rule.')
   }
 
   useEffect(() => {
@@ -699,7 +705,7 @@ export function PolicyEditor(props): ReactElement {
       {enabled && !hideDefaultPolicies && (
         <div className={styles.defaultPoliciesSection}>
           <h3 className={styles.defaultPoliciesTitle}>
-            Policies applied to all credentials
+            {t('Policies applied to all credentials')}
           </h3>
           <div className={styles.defaultPoliciesList}>
             {allPolicies.map((policy) => (
@@ -737,7 +743,7 @@ export function PolicyEditor(props): ReactElement {
                 onDelete={() => handleDeleteRequestCredential(index)}
               >
                 <div className={styles.policiesRow}>
-                  <span className={styles.label}>Policies:</span>
+                  <span className={styles.label}>{t('Policies:')}</span>
                   <div className={styles.addPolicyContainer}>
                     <div className={styles.dropdownButtonWrapper}>
                       <select
@@ -758,16 +764,20 @@ export function PolicyEditor(props): ReactElement {
                         defaultValue=""
                       >
                         <option value="" disabled hidden>
-                          Add policy
+                          {t('Add policy')}
                         </option>
-                        <option value="staticPolicy">Static Policy</option>
+                        <option value="staticPolicy">
+                          {t('Static Policy')}
+                        </option>
                         <option value="parameterizedPolicy">
-                          Allowed Issuer
+                          {t('Allowed Issuer')}
                         </option>
                         <option value="customUrlPolicy">
-                          Custom URL Policy
+                          {t('Custom URL Policy')}
                         </option>
-                        <option value="customPolicy">Custom Policy</option>
+                        <option value="customPolicy">
+                          {t('Custom Policy')}
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -776,7 +786,7 @@ export function PolicyEditor(props): ReactElement {
                 <div>
                   {credential?.policies?.length === 0 ? (
                     <div className={styles.noPolicies}>
-                      No static policies defined.
+                      {t('No static policies defined.')}
                     </div>
                   ) : (
                     credential?.policies?.map((policy, innerIndex) => (
@@ -808,8 +818,7 @@ export function PolicyEditor(props): ReactElement {
           className={cs(styles.marginCenter)}
           onClick={handleNewRequestCredential}
         >
-          <AddIcon /> New{' '}
-          {{ ...getFieldContent('requestCredential', fields) }.label}
+          <AddIcon /> {t('New Credential Request')}
         </Button>
       </div>
       {isAsset && (
@@ -817,9 +826,9 @@ export function PolicyEditor(props): ReactElement {
           <div className={styles.checkboxWithTooltip}>
             <Input
               name="editAdvancedFeatures"
-              label="Edit Advanced SSI Policy Features"
+              label={t('Edit Advanced SSI Policy Features')}
               type="checkbox"
-              options={['Edit Advanced SSI Policy Features']}
+              options={[msg('Edit Advanced SSI Policy Features')]}
               checked={editAdvancedFeatures}
               onChange={() => {
                 const nextEnabled = !editAdvancedFeatures
@@ -853,7 +862,11 @@ export function PolicyEditor(props): ReactElement {
             />
             <Tooltip
               content={
-                <Markdown text="Enable advanced SSI policy features including holder binding, credential limits, and presentation requirements." />
+                <Markdown
+                  text={t(
+                    'Enable advanced SSI policy features including holder binding, credential limits, and presentation requirements.'
+                  )}
+                />
               }
             />
           </div>

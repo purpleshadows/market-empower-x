@@ -5,6 +5,7 @@ import Button from '@shared/atoms/Button'
 import CircleCheckIcon from '@images/circle_check.svg'
 import DeleteButton from '@shared/DeleteButton/DeleteButton'
 import useFileUpload from './useFileUpload'
+import { useI18n } from '@context/I18n'
 
 export interface FileUploadProps {
   fileName?: string
@@ -31,6 +32,7 @@ export function FileUpload({
   showProgressBar = false,
   maxFileSizeKB
 }: FileUploadProps): ReactElement {
+  const { t } = useI18n()
   const {
     fileInputRef,
     currentFileName,
@@ -81,7 +83,9 @@ export function FileUpload({
             {hasUploadedFile && (
               <div className={styles.confirmedStatus}>
                 <CircleCheckIcon className={styles.successIcon} />
-                <span className={styles.confirmedText}>File confirmed</span>
+                <span className={styles.confirmedText}>
+                  {t('File confirmed')}
+                </span>
                 {confirmedSize && (
                   <span className={styles.confirmedMeta}>{confirmedSize}</span>
                 )}
@@ -101,7 +105,7 @@ export function FileUpload({
             onClick={handleResetClick}
             disabled={isResetting}
             loading={isResetting}
-            loadingText="Deleting..."
+            loadingText={t('Deleting...')}
           />
         )}
       </div>
@@ -110,7 +114,9 @@ export function FileUpload({
         <div className={styles.progressBarWrapper}>
           <div className={styles.progressBarHeader}>
             <span className={styles.progressBarTitle}>
-              {uploadProgress < 100 ? 'Uploading to IPFS...' : 'Finalizing...'}
+              {uploadProgress < 100
+                ? t('Uploading to IPFS...')
+                : t('Finalizing...')}
             </span>
             <span className={styles.progressPercentage}>{uploadProgress}%</span>
           </div>
@@ -125,7 +131,7 @@ export function FileUpload({
           <div className={styles.progressBarDetails}>
             <span className={styles.progressFileName}>{currentFileName}</span>
             <span className={styles.progressFileSize}>
-              {confirmedSize || 'Calculating size...'}
+              {confirmedSize || t('Calculating size...')}
             </span>
           </div>
         </div>

@@ -7,6 +7,7 @@ import {
   FtpFileObject
 } from '@oceanprotocol/lib'
 import { FormComputeData } from './_types'
+import { translate } from '@utils/i18n'
 
 const COMPUTE_OUTPUT_ENCRYPTION_STORAGE_PREFIX = 'computeOutputEncryption:'
 const COMPUTE_OUTPUT_ENCRYPTION_KEY_REGEX = /^[0-9a-f]{64}$/i
@@ -34,7 +35,7 @@ export function getOutputStorageValidationMessage(
   storage?: FormComputeData['outputStorage']
 ): string | null {
   if (!enabled) return null
-  if (!storage?.type) return 'Select an output storage type.'
+  if (!storage?.type) return translate('Select an output storage type.')
 
   let validationMessage: string | null = null
 
@@ -42,12 +43,12 @@ export function getOutputStorageValidationMessage(
     case 'url':
       validationMessage = storage.url?.trim()
         ? null
-        : 'Enter the output storage URL.'
+        : translate('Enter the output storage URL.')
       break
     case 'ftp':
       validationMessage = storage.url?.trim()
         ? null
-        : 'Enter the FTP/FTPS destination URL.'
+        : translate('Enter the FTP/FTPS destination URL.')
       break
     case 's3':
       validationMessage =
@@ -57,10 +58,10 @@ export function getOutputStorageValidationMessage(
         storage.s3Access?.accessKeyId?.trim() &&
         storage.s3Access?.secretAccessKey?.trim()
           ? null
-          : 'Complete the S3 destination fields.'
+          : translate('Complete the S3 destination fields.')
       break
     default:
-      validationMessage = 'Unsupported output storage type.'
+      validationMessage = translate('Unsupported output storage type.')
   }
 
   if (validationMessage) {
@@ -71,7 +72,7 @@ export function getOutputStorageValidationMessage(
     storage.useEncryption &&
     !isValidComputeOutputEncryptionKey(storage.encryptionKey)
   ) {
-    return 'Enter a 64-character hex encryption key.'
+    return translate('Enter a 64-character hex encryption key.')
   }
 
   return null
@@ -125,7 +126,7 @@ export function buildRemoteStorageObject(
 export function generateComputeOutputEncryptionKey(byteLength = 32): string {
   if (!globalThis.crypto?.getRandomValues) {
     throw new Error(
-      'Secure random generation is not available in this browser.'
+      translate('Secure random generation is not available in this browser.')
     )
   }
 
@@ -150,7 +151,9 @@ export function createComputeOutput(
 
   const remoteStorage = buildRemoteStorageObject(storage)
   if (!remoteStorage) {
-    throw new Error('Failed to build the output storage configuration.')
+    throw new Error(
+      translate('Failed to build the output storage configuration.')
+    )
   }
 
   if (!storage?.useEncryption) {
@@ -164,7 +167,7 @@ export function createComputeOutput(
   const encryptionKey = storage.encryptionKey?.trim().toLowerCase()
 
   if (!isValidComputeOutputEncryptionKey(encryptionKey)) {
-    throw new Error('Enter a 64-character hex encryption key.')
+    throw new Error(translate('Enter a 64-character hex encryption key.'))
   }
 
   return {

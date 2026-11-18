@@ -56,6 +56,8 @@ import Accordion from '@components/@shared/Accordion'
 import RowItem from './RowItem'
 import CurrencySplitRow from './CurrencySplitRow'
 import DockerRegistryAuthFields from '../DockerRegistryAuthFields'
+import { useI18n } from '@context/I18n'
+import { msg, TranslateVars } from '@utils/i18n'
 
 type VerificationStatus =
   | 'verified'
@@ -74,6 +76,8 @@ interface VerificationItem {
   price: string
   duration: string
   name: string
+  // set when `name` is an English fallback (not the service name): shown with t()
+  fallbackName?: { text: string; vars?: TranslateVars }
   symbol?: string
 }
 
@@ -131,10 +135,11 @@ function getProgressStepClassName(step: ComputeStartProgressStep) {
 }
 
 function getProgressStatusLabel(status: ComputeStartProgressStep['status']) {
-  if (status === 'completed') return 'Done'
-  if (status === 'active') return 'In progress'
-  if (status === 'error') return 'Needs retry'
-  return 'Pending'
+  // English; shown with t()
+  if (status === 'completed') return msg('Done')
+  if (status === 'active') return msg('In progress')
+  if (status === 'error') return msg('Needs retry')
+  return msg('Pending')
 }
 
 function getProgressPercent(steps: ComputeStartProgressStep[]) {
@@ -262,6 +267,7 @@ export default function Review({
   stepText,
   computeProgressSteps = []
 }: ReviewProps): ReactElement {
+  const { t } = useI18n()
   const isDatasetFlow = flow === 'dataset'
   const { address: accountId } = useAccount()
   const { balance } = useBalance()
@@ -956,6 +962,11 @@ export default function Review({
           name:
             selectedAlgorithmAsset.credentialSubject?.services?.[serviceIndex]
               ?.name || 'Algorithm',
+          fallbackName: selectedAlgorithmAsset.credentialSubject?.services?.[
+            serviceIndex
+          ]?.name
+            ? undefined
+            : { text: msg('Algorithm') },
           symbol: resolveSymbol(
             selectedAlgorithmAsset?.accessDetails?.[serviceIndex]?.baseToken
               ?.symbol ||
@@ -1001,6 +1012,13 @@ export default function Review({
             name:
               ds.credentialSubject?.services?.[ds.serviceIndex || 0]?.name ||
               `Dataset ${queue.length + 1}`,
+            fallbackName: ds.credentialSubject?.services?.[ds.serviceIndex || 0]
+              ?.name
+              ? undefined
+              : {
+                  text: msg('Dataset {number}'),
+                  vars: { number: queue.length + 1 }
+                },
             symbol: resolveSymbol(
               details?.baseToken?.symbol ||
                 getBaseTokenSymbol(ds, ds.serviceIndex || 0) ||
@@ -1610,7 +1628,7 @@ export default function Review({
 
   const computeItems = [
     {
-      name: 'C2D RESOURCES',
+      name: msg('C2D RESOURCES'),
       value: values.jobPrice || '0',
       duration: formatDuration(
         currentMode === 'paid'
@@ -1622,7 +1640,7 @@ export default function Review({
 
   const escrowFunds = [
     {
-      name: 'AMOUNT AVAILABLE IN THE ESCROW ACCOUNT',
+      name: msg('AMOUNT AVAILABLE IN THE ESCROW ACCOUNT'),
       value: new Decimal(values.escrowFunds || 0)
         .toDecimalPlaces(MAX_DECIMALS, Decimal.ROUND_DOWN)
         .toFixed(3)
@@ -1638,7 +1656,7 @@ export default function Review({
 
   const amountDeposit = [
     {
-      name: 'AMOUNT TO DEPOSIT IN THE ESCROW ACCOUNT',
+      name: msg('AMOUNT TO DEPOSIT IN THE ESCROW ACCOUNT'),
       value: (() => {
         const actualPaymentAmount =
           values.actualPaymentAmount !== undefined &&
@@ -1782,14 +1800,14 @@ export default function Review({
   const datasetProviderFeesList =
     datasetProviderFeeEntries.length > 0
       ? datasetProviderFeeEntries.map((fee) => ({
-          name: 'PROVIDER FEE DATASET',
+          name: msg('PROVIDER FEE DATASET'),
           value: fee.value,
           symbol: fee.symbol
         }))
       : datasetProviderFee
       ? [
           {
-            name: 'PROVIDER FEE DATASET',
+            name: msg('PROVIDER FEE DATASET'),
             value: formatUnits(datasetProviderFee, tokenInfoState?.decimals),
             symbol: fallbackProviderSymbol
           }
@@ -1798,14 +1816,14 @@ export default function Review({
   const algorithmProviderFeesList =
     algorithmProviderFeeEntries.length > 0
       ? algorithmProviderFeeEntries.map((fee) => ({
-          name: 'PROVIDER FEE ALGORITHM',
+          name: msg('PROVIDER FEE ALGORITHM'),
           value: fee.value,
           symbol: fee.symbol
         }))
       : algorithmProviderFee
       ? [
           {
-            name: 'PROVIDER FEE ALGORITHM',
+            name: msg('PROVIDER FEE ALGORITHM'),
             value: formatUnits(algorithmProviderFee, tokenInfoState?.decimals),
             symbol: fallbackProviderSymbol
           }
@@ -1844,7 +1862,7 @@ export default function Review({
       return datasetToken
         ? [
             {
-              name: 'MARKETPLACE ORDER FEE DATASET',
+              name: msg('MARKETPLACE ORDER FEE DATASET'),
               value: feeValue.toDecimalPlaces(MAX_DECIMALS).toString(),
               symbol: datasetToken
             }
@@ -1879,7 +1897,7 @@ export default function Review({
     })
 
     return Object.entries(totals).map(([symbolKey, value]) => ({
-      name: 'MARKETPLACE ORDER FEE DATASET',
+      name: msg('MARKETPLACE ORDER FEE DATASET'),
       value: value.toDecimalPlaces(MAX_DECIMALS).toString(),
       symbol: symbolKey
     }))
@@ -1892,7 +1910,7 @@ export default function Review({
 
   const datasetOecFeeEntries = Object.entries(datasetOecFeesBySymbol).map(
     ([symbolKey, value]) => ({
-      name: 'OEC FEE DATASET',
+      name: msg('OEC FEE DATASET'),
       value,
       symbol: symbolKey,
       isValueLoading: isOecFeesLoading || isLoadingAssets
@@ -1906,7 +1924,7 @@ export default function Review({
         accessDetails?.baseToken?.symbol || datasetSymbol || ''
       return [
         {
-          name: 'OEC FEE DATASET',
+          name: msg('OEC FEE DATASET'),
           value: '0',
           symbol: datasetToken,
           isValueLoading: true
@@ -1920,7 +1938,7 @@ export default function Review({
     ? [
         ...datasetMarketFeeEntries,
         {
-          name: `MARKETPLACE ORDER FEE ALGORITHM`,
+          name: msg('MARKETPLACE ORDER FEE ALGORITHM'),
           value: (() => {
             const algoAccessDetails =
               selectedAlgorithmAsset?.accessDetails?.[serviceIndex]
@@ -1957,7 +1975,7 @@ export default function Review({
         },
         ...datasetOecFeeEntriesWithLoading,
         {
-          name: `OEC FEE ALGORITHM`,
+          name: msg('OEC FEE ALGORITHM'),
           value: selectedAlgorithmAsset?.accessDetails?.[serviceIndex]?.isOwned
             ? '0'
             : algoOecFee.toString(),
@@ -1975,7 +1993,7 @@ export default function Review({
     : [
         ...datasetMarketFeeEntries,
         {
-          name: `MARKETPLACE ORDER FEE ALGORITHM`,
+          name: msg('MARKETPLACE ORDER FEE ALGORITHM'),
           value: (() => {
             const algoOwned =
               accessDetails?.isOwned ||
@@ -2007,7 +2025,7 @@ export default function Review({
         },
         ...datasetOecFeeEntriesWithLoading,
         {
-          name: `OEC FEE ALGORITHM`,
+          name: msg('OEC FEE ALGORITHM'),
           value: algoOecFee.toString(),
           isValueLoading: isOecFeesLoading || isLoadingAssets,
           symbol: resolveSymbol(
@@ -2058,17 +2076,19 @@ export default function Review({
   const renderC2dSummary = () => {
     const total = Number(values.jobPrice || 0)
     if (!Number.isFinite(total) || total <= 0) {
-      return <span className={styles.sectionSummaryEmpty}>Free</span>
+      return <span className={styles.sectionSummaryEmpty}>{t('Free')}</span>
     }
 
     const netDue = Number(c2dPrice || 0)
     if (!Number.isFinite(netDue) || netDue <= 0) {
-      return <span className={styles.sectionSummary}>Covered by escrow</span>
+      return (
+        <span className={styles.sectionSummary}>{t('Covered by escrow')}</span>
+      )
     }
 
     return (
       <span className={styles.sectionSummary}>
-        <span>To deposit:</span>
+        <span>{t('To deposit:')}</span>
         <span className={styles.sectionSummaryValue}>
           {formatFeeValue(netDue)}
         </span>
@@ -2170,17 +2190,24 @@ export default function Review({
     if (insufficientBalances.length > 0) {
       insufficientBalances.forEach(({ symbol, required, available }) => {
         errorMessages.push(
-          `You don't have enough ${symbol} to make this purchase (required ${required}, available ${available}).`
+          t(
+            "You don't have enough {symbol} to make this purchase (required {required}, available {available}).",
+            { symbol, required, available }
+          )
         )
       })
     } else {
       errorMessages.push(
-        `You don't have enough ${displaySymbol} to make this purchase.`
+        t("You don't have enough {symbol} to make this purchase.", {
+          symbol: displaySymbol
+        })
       )
     }
   }
   if (!isAssetNetwork) {
-    errorMessages.push('This asset is not available on the selected network.')
+    errorMessages.push(
+      t('This asset is not available on the selected network.')
+    )
   }
   if (
     !isDatasetFlow &&
@@ -2192,18 +2219,18 @@ export default function Review({
         !d.accessDetails[d.serviceIndex || 0].isPurchasable
     )
   ) {
-    errorMessages.push('One or more selected datasets are not purchasable.')
+    errorMessages.push(t('One or more selected datasets are not purchasable.'))
   }
   if (
     selectedAlgorithmAsset?.accessDetails &&
     selectedAlgorithmAsset.accessDetails[serviceIndex] &&
     !selectedAlgorithmAsset.accessDetails[serviceIndex].isPurchasable
   ) {
-    errorMessages.push('The selected algorithm asset is not purchasable.')
+    errorMessages.push(t('The selected algorithm asset is not purchasable.'))
   }
   if (!isAccountIdWhitelisted) {
     errorMessages.push(
-      'Your account is not whitelisted to purchase this asset.'
+      t('Your account is not whitelisted to purchase this asset.')
     )
   }
 
@@ -2266,7 +2293,7 @@ export default function Review({
     }
 
     if (!algoId) {
-      setAlgoLoadError('Algorithm selection missing for review.')
+      setAlgoLoadError(msg('Algorithm selection missing for review.'))
       return
     }
 
@@ -2275,7 +2302,7 @@ export default function Review({
       selectedServiceId
     )
     if (!algorithmAsset) {
-      setAlgoLoadError('Algorithm asset not found for review.')
+      setAlgoLoadError(msg('Algorithm asset not found for review.'))
       return
     }
 
@@ -2335,21 +2362,21 @@ export default function Review({
   return (
     <div className={styles.container}>
       <div className={styles.titleContainer}>
-        <StepTitle title="Review and Purchase" />
+        <StepTitle title={t('Review and Purchase')} />
       </div>
 
       <div className={styles.contentContainer}>
         <div className={styles.pricingBreakdown}>
           <div className={styles.assetSection}>
-            <h3 className={styles.assetHeading}>Assets</h3>
+            <h3 className={styles.assetHeading}>{t('Assets')}</h3>
             <div className={styles.assetListBox}>
               {algoLoadError ? (
                 <div className={styles.loaderWrap}>
-                  <div className={styles.errorMessage}>{algoLoadError}</div>
+                  <div className={styles.errorMessage}>{t(algoLoadError)}</div>
                 </div>
               ) : isLoadingAssets ? (
                 <div className={styles.loaderWrap}>
-                  <Loader message="Loading assets..." noMargin />
+                  <Loader message={t('Loading assets...')} noMargin />
                 </div>
               ) : (
                 assetRows.map((item, i) => {
@@ -2360,20 +2387,24 @@ export default function Review({
                     <PricingRow
                       key={`${item.type}-${item.id}-${i}`}
                       label={item.asset?.credentialSubject?.metadata?.name}
-                      itemName={item.name}
+                      itemName={
+                        item.fallbackName
+                          ? t(item.fallbackName.text, item.fallbackName.vars)
+                          : item.name
+                      }
                       value={item.price}
                       duration={item.duration}
                       className={styles.listRow}
                       actionLabel={
                         item.status === 'unverified'
-                          ? 'Check Credentials'
+                          ? t('Check Credentials')
                           : item.status === 'checking'
-                          ? 'Verifying...'
+                          ? t('Verifying...')
                           : item.status === 'failed'
-                          ? 'Retry'
+                          ? t('Retry')
                           : item.status === 'expired'
-                          ? 'Check Credentials'
-                          : 'Verified'
+                          ? t('Check Credentials')
+                          : t('Verified')
                       }
                       onAction={() => startVerification(i)}
                       actionDisabled={
@@ -2382,7 +2413,7 @@ export default function Review({
                       isService={item.type === 'algorithm'}
                       infoMessage={
                         !hasSsiPolicy
-                          ? 'No credentials required (never expires)'
+                          ? t('No credentials required (never expires)')
                           : undefined
                       }
                       credentialStatus={item.status}
@@ -2401,7 +2432,7 @@ export default function Review({
 
           <div className={styles.c2dSection}>
             <Accordion
-              title="C2D Resources"
+              title={t('C2D Resources')}
               defaultExpanded={true}
               titleClassName={styles.sectionHeading}
               rightContent={renderC2dSummary()}
@@ -2433,10 +2464,13 @@ export default function Review({
 
           <div className={styles.marketFeesSection}>
             <Accordion
-              title="Fees"
+              title={t('Fees')}
               defaultExpanded={true}
               titleClassName={styles.sectionHeading}
-              rightContent={renderSectionSummary(feesSummaryParts, 'No fees')}
+              rightContent={renderSectionSummary(
+                feesSummaryParts,
+                t('No fees')
+              )}
             >
               <div className={styles.marketFeesBox}>
                 {feeGroups.map((group) => (
@@ -2446,7 +2480,7 @@ export default function Review({
                         <span className={styles.currencyGroupDot} />
                         <span>
                           {group.group === 'MULTI'
-                            ? 'MULTI TOKEN'
+                            ? t('MULTI TOKEN')
                             : group.group}
                         </span>
                       </div>
@@ -2469,10 +2503,10 @@ export default function Review({
         </div>
 
         <div className={styles.totalSection}>
-          <span className={styles.totalLabel}>YOU WILL PAY</span>
+          <span className={styles.totalLabel}>{t('YOU WILL PAY')}</span>
           <div className={styles.totalRows}>
             {isRequestingPrice ? (
-              <CurrencySplitRow value="Calculating..." symbol="" />
+              <CurrencySplitRow value={t('Calculating...')} symbol="" />
             ) : totalPricesToDisplay.length > 0 ? (
               totalPricesToDisplay.map((price) => (
                 <CurrencySplitRow
@@ -2498,8 +2532,8 @@ export default function Review({
               component={Input}
               name="termsAndConditions"
               type="checkbox"
-              options={['Terms and Conditions']}
-              prefixes={['I agree to the']}
+              options={[t('Terms and Conditions')]}
+              prefixes={[t('I agree to the')]}
               actions={[`${privacyPolicySlug}#terms-and-conditions`]}
               onChange={handleTermsChange}
               disabled={false}
@@ -2510,9 +2544,11 @@ export default function Review({
               name="acceptPublishingLicense"
               type="checkbox"
               options={[
-                'license terms under which each of the selected assets was made available'
+                t(
+                  'license terms under which each of the selected assets was made available'
+                )
               ]}
-              prefixes={['I agree to the']}
+              prefixes={[t('I agree to the')]}
               onChange={handleLicenseChange}
               disabled={false}
               hideLabel={true}
@@ -2523,14 +2559,16 @@ export default function Review({
         {showComputeProgress && (
           <section
             className={styles.computeProgress}
-            aria-label="Compute job start progress"
+            aria-label={t('Compute job start progress')}
           >
             <div className={styles.computeProgressHeader}>
               <span className={styles.computeProgressTitle}>
-                Starting C2D job
+                {t('Starting C2D job')}
               </span>
               <span className={styles.computeProgressStatus}>
-                {activeProgressStep?.label || stepText || 'Preparing request'}
+                {activeProgressStep?.label ||
+                  stepText ||
+                  t('Preparing request')}
               </span>
             </div>
             <div className={styles.computeProgressTrack}>
@@ -2561,8 +2599,8 @@ export default function Review({
                 <li
                   key={step.id}
                   className={getProgressStepClassName(step)}
-                  aria-label={`${step.label}: ${getProgressStatusLabel(
-                    step.status
+                  aria-label={`${step.label}: ${t(
+                    getProgressStatusLabel(step.status)
                   )}`}
                 >
                   <span className={styles.progressCheckpointMarker}>
@@ -2579,7 +2617,7 @@ export default function Review({
                       />
                     </div>
                     <span className={styles.progressCheckpointStatus}>
-                      {getProgressStatusLabel(step.status)}
+                      {t(getProgressStatusLabel(step.status))}
                     </span>
                   </div>
                 </li>
@@ -2590,8 +2628,8 @@ export default function Review({
         {errorMessages.length > 0 && (
           <div className={styles.errorMessage}>
             <ul>
-              {errorMessages.map((msg, idx) => (
-                <li key={idx}>{msg}</li>
+              {errorMessages.map((message, idx) => (
+                <li key={idx}>{message}</li>
               ))}
             </ul>
           </div>
@@ -2603,11 +2641,9 @@ export default function Review({
           <div className={styles.credentialsContainer}>
             <div className={styles.credentialsHeader}>
               <h3>
-                Verify{' '}
                 {currentVerificationItem.type === 'dataset'
-                  ? 'Dataset'
-                  : 'Algorithm'}{' '}
-                Credentials
+                  ? t('Verify Dataset Credentials')
+                  : t('Verify Algorithm Credentials')}
               </h3>
               <button
                 className={styles.closeButton}
@@ -2623,7 +2659,7 @@ export default function Review({
                   )
                 }}
               >
-                ✕ Close
+                ✕ {t('Close')}
               </button>
             </div>
             <CredentialDialogProvider autoStart={true}>
