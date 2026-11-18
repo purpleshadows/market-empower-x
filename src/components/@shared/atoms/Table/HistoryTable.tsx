@@ -14,6 +14,7 @@ import styles from './index.module.css'
 import NumberUnit from '@components/Profile/Header/NumberUnit'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { resolveServiceTokenSymbol } from '@utils/priceToken'
+import { useI18n } from '@context/I18n'
 
 // Hack in support for returning components for each row, as this works,
 // but is not supported by the typings.
@@ -65,6 +66,7 @@ export default function HistoryTable({
   ...props
 }: TableOceanProps<any>): ReactElement {
   const { networksList } = useNetworkMetadata()
+  const { t } = useI18n()
   const revenueEntries = Object.entries(revenueByToken || {})
     .filter(
       ([symbol, amount]) =>
@@ -313,15 +315,15 @@ export default function HistoryTable({
             onChangePage={handlePageChange}
           />
           <div className={styles.totalSummaryRow}>
-            <NumberUnit label="Total sales" value={sales} />
-            <NumberUnit label="Total published" value={items} />
+            <NumberUnit label={t('Total sales')} value={sales} />
+            <NumberUnit label={t('Total published')} value={items} />
           </div>
         </>
       )}
       {exportEnabled && !isLoading && (
         <div className={styles.buttonContainer}>
           <Button onClick={handleExport} style="primary">
-            Export data
+            {t('Export data')}
           </Button>
         </div>
       )}

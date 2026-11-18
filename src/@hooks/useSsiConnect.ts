@@ -11,6 +11,7 @@ import {
   setSsiWalletApiOverride
 } from '@utils/wallet/ssiWallet'
 import { SsiWalletDesc, SsiWalletSession } from 'src/@types/SsiWallet'
+import { translate } from '@utils/i18n'
 
 interface ConnectSsiOptions {
   apiOverride?: string
@@ -66,7 +67,9 @@ export default function useSsiConnect() {
 
       try {
         if (!walletClient) {
-          toast.error('Connect your wallet before starting SSI setup.')
+          toast.error(
+            translate('Connect your wallet before starting SSI setup.')
+          )
           return false
         }
 
@@ -86,7 +89,9 @@ export default function useSsiConnect() {
         setSessionToken(session)
         const wallet = await fetchWallets(session)
         if (!wallet) {
-          toast.error('Connected to SSI wallet API but no wallet was found.')
+          toast.error(
+            translate('Connected to SSI wallet API but no wallet was found.')
+          )
           setShowSsiWalletModule(false)
           return false
         }
@@ -96,7 +101,9 @@ export default function useSsiConnect() {
       } catch (error) {
         LoggerInstance.error(error)
         const message =
-          error instanceof Error ? error.message : 'SSI connection failed'
+          error instanceof Error
+            ? translate(error.message)
+            : translate('SSI connection failed')
         toast.error(message)
         return false
       } finally {

@@ -1,6 +1,7 @@
 import { markdownToHtml } from '@utils/markdown'
 import { ReactElement } from 'react'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 const Markdown = ({
   text,
@@ -13,12 +14,15 @@ const Markdown = ({
   className?: string
   openLinksInNewTab?: boolean
 }): ReactElement => {
+  const { t } = useI18n()
   const html = markdownToHtml(text, { openLinksInNewTab })
   const content = !blockImages
     ? html
     : html.replaceAll(
         /<img[\w\W]+?\/?>/g,
-        `<img src="/images/image_blocked_placeholder.png" alt="Blocked image placeholder" class="${styles.blockedContentImage}" />`
+        `<img src="/images/image_blocked_placeholder.png" alt="${t(
+          'Blocked image placeholder'
+        )}" class="${styles.blockedContentImage}" />`
       )
 
   return (

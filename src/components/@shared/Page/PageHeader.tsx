@@ -3,6 +3,7 @@ import classNames from 'classnames/bind'
 import styles from './PageHeader.module.css'
 import Markdown from '@shared/Markdown'
 import SearchBar from '@components/Header/SearchBar'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -21,6 +22,7 @@ export default function PageHeader({
   showSearch?: boolean
   isExtended?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const styleClasses = cx({
     header: true,
     center
@@ -43,7 +45,7 @@ export default function PageHeader({
       )}
       {showSearch && (
         <div className={styles.search}>
-          <SearchBar placeholder="Search for service offerings" />
+          <SearchBar placeholder={t('Search for service offerings')} />
         </div>
       )}
     </header>

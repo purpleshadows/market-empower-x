@@ -35,12 +35,14 @@ import { useRouter } from 'next/router'
 import { toast } from 'react-toastify'
 import { isAssetOrderableState } from '@utils/assetState'
 import { State } from 'src/@types/ddo/State'
+import { useI18n } from '@context/I18n'
 
 export default function AssetContent({
   asset
 }: {
   asset: AssetExtended
 }): ReactElement {
+  const { t, tc } = useI18n()
   const router = useRouter()
   const { isInPurgatory, purgatoryData, isOwner, isAssetNetwork } = useAsset()
   const { address: accountId, isConnected } = useAccount()
@@ -126,13 +128,13 @@ export default function AssetContent({
     processedRerunJobRef.current = rerunJobQuery
 
     if (!isAssetOrderableState(asset?.indexedMetadata?.nft?.state)) {
-      toast.error('Algorithm is not available.')
+      toast.error(t('Algorithm is not available.'))
       clearRerunQueryFromUrl()
       return
     }
 
     if (!computeServiceIsOrderable) {
-      toast.error('Algorithm is not available.')
+      toast.error(t('Algorithm is not available.'))
       clearRerunQueryFromUrl()
       return
     }
@@ -144,7 +146,8 @@ export default function AssetContent({
     computeServiceIndex,
     computeServiceIsOrderable,
     asset?.indexedMetadata?.nft?.state,
-    clearRerunQueryFromUrl
+    clearRerunQueryFromUrl,
+    t
   ])
 
   // async function handleGeneratePdf(id: string, tx: string) {
@@ -236,9 +239,11 @@ export default function AssetContent({
             </span>
             {isInPurgatory === true ? (
               <Alert
-                title={content.asset.title}
-                badge={`Reason: ${purgatoryData?.reason}`}
-                text={content.asset.description}
+                title={tc(content.asset).title}
+                badge={t('Reason: {reason}', {
+                  reason: purgatoryData?.reason ?? ''
+                })}
+                text={tc(content.asset).description}
                 state="error"
               />
             ) : isDescriptionIsString ? (
@@ -265,7 +270,7 @@ export default function AssetContent({
                       className={styles.toggle}
                       onClick={() => setExpanded(!expanded)}
                     >
-                      {expanded ? 'Show less' : 'Show more'}
+                      {expanded ? t('Show less') : t('Show more')}
                     </span>
                   )}
                 </div>
@@ -298,7 +303,7 @@ export default function AssetContent({
                       className={styles.toggle}
                       onClick={() => setExpanded(!expanded)}
                     >
-                      {expanded ? 'Show less' : 'Show more'}
+                      {expanded ? t('Show less') : t('Show more')}
                     </span>
                   )}
                 </div>
@@ -354,7 +359,7 @@ export default function AssetContent({
           />
           <Web3Feedback accountId={accountId} isAssetNetwork={isAssetNetwork} />
           {!asset.accessDetails ? (
-            <p>Loading access details...</p>
+            <p>{t('Loading access details...')}</p>
           ) : (
             <>
               {isAssetOrderableState(asset?.indexedMetadata?.nft?.state) ? (
@@ -362,7 +367,7 @@ export default function AssetContent({
                   <>
                     {availableServices.length > 0 ? (
                       <div className={styles.serviceDisplay}>
-                        <h4>Choose service to see Price:</h4>
+                        <h4>{t('Choose service to see Price:')}</h4>
                         <div className={styles.servicesGrid}>
                           {availableServices.map(({ service, index }) => {
                             const isClickable =
@@ -387,7 +392,7 @@ export default function AssetContent({
                         </div>
                       </div>
                     ) : (
-                      <h4>No services are currently available.</h4>
+                      <h4>{t('No services are currently available.')}</h4>
                     )}
                   </>
                 ) : (
@@ -405,8 +410,8 @@ export default function AssetContent({
               ) : (
                 <h4>
                   {asset?.indexedMetadata?.nft?.owner === accountId
-                    ? 'You are the asset owner.'
-                    : 'Services cannot be ordered.'}
+                    ? t('You are the asset owner.')
+                    : t('Services cannot be ordered.')}
                 </h4>
               )}
             </>
@@ -418,7 +423,7 @@ export default function AssetContent({
                 className={styles.editButton}
               >
                 <EditIcon className={styles.editIcon} />
-                Edit Asset
+                {t('Edit Asset')}
               </Link>
 
               {/* <div

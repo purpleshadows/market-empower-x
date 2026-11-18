@@ -12,8 +12,10 @@ import { LoggerInstance } from '@oceanprotocol/lib'
 import { sortAssets } from '@utils/index'
 import axios, { AxiosResponse } from 'axios'
 import { AssetExtended } from 'src/@types/AssetExtended'
+import { useI18n } from '@context/I18n'
 
 export default function MostViews(): ReactElement {
+  const { t } = useI18n()
   const [loading, setLoading] = useState<boolean>()
   const [mostViewed, setMostViewed] = useState<AssetExtended[]>([])
   const newCancelToken = useCancelToken()
@@ -61,8 +63,12 @@ export default function MostViews(): ReactElement {
   return (
     <section className={styles.section}>
       <h3>
-        Most Views <span>last 30 days</span>
-        <Tooltip content="Assets from all supported chains. Not affected by your selected networks." />
+        {t('Most Views')} <span>{t('last 30 days')}</span>
+        <Tooltip
+          content={t(
+            'Assets from all supported chains. Not affected by your selected networks.'
+          )}
+        />
       </h3>
 
       <AssetList

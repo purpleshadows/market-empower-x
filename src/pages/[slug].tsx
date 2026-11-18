@@ -6,9 +6,11 @@ import Container from '@shared/atoms/Container'
 import Time from '@shared/atoms/Time'
 import { useRouter } from 'next/router'
 import { markdownToHtmlWithToc } from '@utils/markdown'
+import { useI18n } from '@context/I18n'
 
 export default function PageMarkdown(page: PageData): ReactElement {
   const router = useRouter()
+  const { t, locale } = useI18n()
   if (!page || page.content === '') return null
 
   const { title, description, showLastUpdated, lastUpdated } = page.frontmatter
@@ -28,10 +30,10 @@ export default function PageMarkdown(page: PageData): ReactElement {
           {showLastUpdated && (
             <p className={styles.lastUpdated}>
               <em>
-                Last updated on{' '}
+                {t('Last updated on')}{' '}
                 <Time
                   date={resolvedLastUpdated}
-                  displayFormat="MMMM dd, yyyy."
+                  displayFormat={locale === 'en' ? 'MMMM dd, yyyy.' : 'PPP.'}
                 />
               </em>
             </p>

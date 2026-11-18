@@ -39,12 +39,12 @@ const CONTENT_SKIP_KEYS = new Set([
   'policy',
   'language',
   'date',
-  'dateFormat'
+  'dateFormat',
+  'ctaTo'
 ])
 // Content that is data, not interface text.
 const CONTENT_EXCLUDE = new Set([
   'networks-metadata.json',
-  'purgatory.json',
   'repo-metadata.json'
 ])
 
@@ -118,6 +118,34 @@ const walkJson = (value, file, key) => {
 }
 for (const file of contentFiles)
   walkJson(JSON.parse(fs.readFileSync(file, 'utf8')), rel(file))
+
+// 'name' keys are skipped above, but the menu and footer link names of
+// site.json are shown through t(item.name): count them as used, except the
+// proper names the glossary keeps as they are.
+const KEPT_NAMES = new Set([
+  'GitHub',
+  'EMPOWER-X',
+  'Empower-X',
+  'ZERTIFIER',
+  'Zertifier',
+  'Ocean Protocol',
+  'Ocean Enterprise',
+  'Pontus-X',
+  'MetaMask'
+])
+const sitePath = path.join(ROOT, 'content', 'site.json')
+if (fs.existsSync(sitePath)) {
+  const site = JSON.parse(fs.readFileSync(sitePath, 'utf8'))
+  const names = [
+    ...(site.menu || []).map((item) => item?.name),
+    ...(site.footer?.content || []).flatMap((section) =>
+      (section?.links || []).map((link) => link?.name)
+    )
+  ]
+  for (const name of names)
+    if (typeof name === 'string' && !KEPT_NAMES.has(name))
+      add(name, 'content/site.json')
+}
 
 // ---- dictionaries ----
 const placeholders = (s) =>

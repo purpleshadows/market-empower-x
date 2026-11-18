@@ -16,6 +16,7 @@ import BurgerIcon from '@images/burgerIcon.svg' // You'll need to add a burger i
 import CloseIcon from '@images/closeIcon.svg' // You'll need to add a close icon
 import { useAuth } from '@hooks/useAuth'
 import AuthEntry from './AuthEntry'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -30,6 +31,7 @@ declare type MenuItem = {
 }
 
 export function MenuLink({ name, link, className }: MenuItem) {
+  const { t } = useI18n()
   const router = useRouter()
 
   const basePath = router?.pathname.split(/[/?]/)[1]
@@ -46,12 +48,14 @@ export function MenuLink({ name, link, className }: MenuItem) {
       className={classes}
       {...(link.startsWith('/') ? { to: link } : { href: link })}
     >
-      {name}
+      {/* site.json menu names: tc() skips 'name' keys, translate here */}
+      {t(name)}
     </Button>
   )
 }
 
 export default function Menu(): ReactElement {
+  const { t } = useI18n()
   const { validatedSupportedChains } = useMarketMetadata()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { isAuthenticated, authEnabled } = useAuth()
@@ -107,7 +111,7 @@ export default function Menu(): ReactElement {
         {siteContent?.menu.map((item: MenuItem) => (
           <li key={item.name}>
             {item?.subItems ? (
-              <MenuDropdown label={item.name} items={item.subItems} />
+              <MenuDropdown label={t(item.name)} items={item.subItems} />
             ) : (
               <MenuLink {...item} />
             )}
@@ -133,14 +137,14 @@ export default function Menu(): ReactElement {
                 <Link className={styles.ctaButton} href={publishLink}>
                   <div className={styles.buttonContent}>
                     <Upload className={styles.uploadIcon} />
-                    <span className={styles.buttonText}>Publish</span>
+                    <span className={styles.buttonText}>{t('Publish')}</span>
                   </div>
                 </Link>
               )}
               {showCatalogButton && (
                 <Link className={styles.ctaButton} href={catalogLink}>
                   <div className={styles.buttonContent}>
-                    <span className={styles.buttonText}>Catalogue</span>
+                    <span className={styles.buttonText}>{t('Catalogue')}</span>
                   </div>
                 </Link>
               )}
@@ -191,7 +195,7 @@ export default function Menu(): ReactElement {
               >
                 <div className={styles.buttonContent}>
                   <Upload className={styles.uploadIcon} />
-                  <span className={styles.buttonText}>Publish</span>
+                  <span className={styles.buttonText}>{t('Publish')}</span>
                 </div>
               </button>
             )}
@@ -201,7 +205,7 @@ export default function Menu(): ReactElement {
                 onClick={handleCatalogClick}
               >
                 <div className={styles.buttonContent}>
-                  <span className={styles.buttonText}>Catalogue</span>
+                  <span className={styles.buttonText}>{t('Catalogue')}</span>
                 </div>
               </button>
             )}

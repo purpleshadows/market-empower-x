@@ -2,6 +2,7 @@ import { MouseEventHandler, ReactElement, ReactNode } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@hooks/useAuth'
 import { useRouter } from 'next/router'
+import { useI18n } from '@context/I18n'
 
 interface AuthEntryProps {
   authenticatedContent: ReactNode
@@ -17,9 +18,10 @@ export default function AuthEntry({
   loginClassName,
   buttonContentClassName,
   buttonTextClassName,
-  loginLabel = 'Login',
+  loginLabel,
   onLoginClick
 }: AuthEntryProps): ReactElement {
+  const { t } = useI18n()
   const { isAuthenticated, authEnabled } = useAuth()
   const router = useRouter()
 
@@ -40,7 +42,7 @@ export default function AuthEntry({
 
   const content = (
     <span className={buttonContentClassName}>
-      <span className={buttonTextClassName}>{loginLabel}</span>
+      <span className={buttonTextClassName}>{loginLabel || t('Login')}</span>
     </span>
   )
 

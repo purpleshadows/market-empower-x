@@ -24,6 +24,8 @@ import {
 } from '@hooks/useNetworkMetadata'
 import { useConnectorSupportedChains } from '@hooks/useDfnsWalletsByChain'
 import { formatProviderLabel } from '@utils/assetSource'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 const cx = classNames.bind(styles)
 
@@ -39,7 +41,10 @@ interface FilterStructure {
 }
 
 export const filterSets = customFilters?.filterSets || {}
-const purgatoryFilterItem = { display: 'show purgatory', value: 'purgatory' }
+const purgatoryFilterItem = {
+  display: msg('show purgatory'),
+  value: 'purgatory'
+}
 
 export function getInitialFilters(
   parsedUrlParams: queryString.ParsedQuery<string>,
@@ -81,6 +86,7 @@ export default function Filter({
   const { filters, setFilters, ignorePurgatory, setIgnorePurgatory } =
     useFilter()
   const connectorSupportedChains = useConnectorSupportedChains()
+  const { t } = useI18n()
 
   const router = useRouter()
 
@@ -149,58 +155,60 @@ export default function Filter({
   const filterList: FilterStructure[] = [
     {
       id: 'serviceType',
-      label: 'Service Type',
+      label: msg('Service Type'),
       type: 'filterList',
       options: [
-        { label: 'datasets', value: FilterByTypeOptions.Data },
-        { label: 'algorithms', value: FilterByTypeOptions.Algorithm }
+        { label: msg('datasets'), value: FilterByTypeOptions.Data },
+        { label: msg('algorithms'), value: FilterByTypeOptions.Algorithm }
       ]
     },
     {
       id: 'accessType',
-      label: 'Access Type',
+      label: msg('Access Type'),
       type: 'filterList',
       options: [
-        { label: 'download', value: FilterByAccessOptions.Download },
-        { label: 'compute', value: FilterByAccessOptions.Compute }
+        { label: msg('download'), value: FilterByAccessOptions.Download },
+        { label: msg('compute'), value: FilterByAccessOptions.Compute }
       ]
     },
     ...(showPrice
       ? [
           {
             id: 'priceType',
-            label: 'Price',
+            label: msg('Price'),
             type: 'filterList',
             options: [
-              { label: 'free', value: FilterByPriceOptions.Free },
-              { label: 'paid', value: FilterByPriceOptions.Paid }
+              { label: msg('free'), value: FilterByPriceOptions.Free },
+              { label: msg('paid'), value: FilterByPriceOptions.Paid }
             ]
           }
         ]
       : []),
     {
       id: 'assetState',
-      label: 'Asset State',
+      label: msg('Asset State'),
       type: 'filterList',
       options: [
-        { label: 'Active', value: State.Active },
+        { label: msg('Active'), value: State.Active },
         ...(showEndOfLife
-          ? [{ label: 'EndOfLife', value: State.EndOfLife }]
+          ? [{ label: msg('EndOfLife'), value: State.EndOfLife }]
           : []),
         // { label: 'Deprecated', value: State.Deprecated },
         // { label: 'RevokedByPublisher', value: State.RevokedByPublisher },
         {
-          label: 'TemporaryDisabled',
+          label: msg('TemporaryDisabled'),
           value: State.OrderingIsTemporaryDisabled
         },
-        ...(showUnlisted ? [{ label: 'Unlisted', value: State.Unlisted }] : [])
+        ...(showUnlisted
+          ? [{ label: msg('Unlisted'), value: State.Unlisted }]
+          : [])
       ]
     },
     ...(connectorSupportedChains.length > 1
       ? [
           {
             id: 'supportedBlockchain',
-            label: 'Blockchain',
+            label: msg('Blockchain'),
             type: 'filterList',
             options: connectorSupportedChains.map((chainId: number) => {
               const network = getNetworkDataById(networkdata, chainId)
@@ -217,18 +225,18 @@ export default function Filter({
       ? [
           {
             id: 'filterTime',
-            label: 'Time',
+            label: msg('Time'),
             type: 'filterList',
             options: [
               {
-                label: 'last 3 months',
+                label: msg('last 3 months'),
                 value: FilterByTimeOptions.Last3Months
               },
               {
-                label: 'last 6 months',
+                label: msg('last 6 months'),
                 value: FilterByTimeOptions.Last6Months
               },
-              { label: 'last year', value: FilterByTimeOptions.LastYear }
+              { label: msg('last year'), value: FilterByTimeOptions.LastYear }
             ]
           }
         ]
@@ -237,7 +245,7 @@ export default function Filter({
       ? [
           {
             id: 'nodeUriIndex',
-            label: 'Provider URL',
+            label: msg('Provider URL'),
             type: 'filterList',
             options: nodeUriIndex.map((nodeUri: string) => ({
               label: formatProviderLabel(nodeUri),
@@ -269,7 +277,7 @@ export default function Filter({
     <>
       <div className={styles.sidePositioning}>
         <Accordion
-          title="Filters"
+          title={t('Filters')}
           defaultExpanded={expanded}
           badgeNumber={selectedFiltersCount}
           action={
@@ -281,7 +289,7 @@ export default function Filter({
                   clearFilters(addFiltersToUrl)
                 }}
               >
-                Clear filters
+                {t('Clear filters')}
               </Button>
             )
           }
@@ -289,7 +297,7 @@ export default function Filter({
           <div className={styleClasses}>
             {filterList.map((filter) => (
               <div key={filter.id} className={styles.filterType}>
-                <h5 className={styles.filterTypeLabel}>{filter.label}</h5>
+                <h5 className={styles.filterTypeLabel}>{t(filter.label)}</h5>
                 {filter.options.map((option) => {
                   const isSelected = filters[filter.id].includes(option.value)
                   return (
@@ -297,8 +305,8 @@ export default function Filter({
                       key={option.value}
                       name={option.label}
                       type="checkbox"
-                      options={[option.label]}
-                      optionTitles={[option.title || option.label]}
+                      options={[t(option.label)]}
+                      optionTitles={[t(option.title || option.label)]}
                       checked={isSelected}
                       onChange={async () => {
                         handleSelectedFilter(option.value, filter.id)
@@ -310,11 +318,11 @@ export default function Filter({
             ))}
             {showPurgatoryOption && (
               <div className={styles.filterType}>
-                <h5 className={styles.filterTypeLabel}>Purgatory</h5>
+                <h5 className={styles.filterTypeLabel}>{t('Purgatory')}</h5>
                 <Input
                   name={purgatoryFilterItem.value}
                   type="checkbox"
-                  options={[purgatoryFilterItem.display]}
+                  options={[t(purgatoryFilterItem.display)]}
                   checked={ignorePurgatory}
                   onChange={async () => {
                     setIgnorePurgatory(!ignorePurgatory)
@@ -329,7 +337,7 @@ export default function Filter({
         {filterList.map((filter) => (
           <div key={filter.id} className={styles.compactFilterContainer}>
             <Accordion
-              title={filter.label}
+              title={t(filter.label)}
               badgeNumber={filters[filter.id].length}
               compact
             >
@@ -341,8 +349,8 @@ export default function Filter({
                       key={option.value}
                       name={option.label}
                       type="checkbox"
-                      options={[option.label]}
-                      optionTitles={[option.title || option.label]}
+                      options={[t(option.label)]}
+                      optionTitles={[t(option.title || option.label)]}
                       checked={isSelected}
                       onChange={async () => {
                         handleSelectedFilter(option.value, filter.id)
@@ -358,14 +366,14 @@ export default function Filter({
         {showPurgatoryOption && (
           <div className={styles.compactFilterContainer}>
             <Accordion
-              title="Purgatory"
+              title={t('Purgatory')}
               badgeNumber={ignorePurgatory ? 1 : 0}
               compact
             >
               <Input
                 name={purgatoryFilterItem.value}
                 type="checkbox"
-                options={[purgatoryFilterItem.display]}
+                options={[t(purgatoryFilterItem.display)]}
                 checked={ignorePurgatory}
                 onChange={async () => {
                   setIgnorePurgatory(!ignorePurgatory)

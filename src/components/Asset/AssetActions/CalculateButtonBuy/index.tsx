@@ -2,6 +2,7 @@ import { FormEvent, ReactElement } from 'react'
 import Button from '../../../@shared/atoms/Button'
 import styles from './index.module.css'
 import Loader from '../../../@shared/atoms/Loader'
+import { useI18n } from '@context/I18n'
 
 interface CalculateButtonBuyProps {
   disabled?: boolean
@@ -18,6 +19,7 @@ export default function CalculateButtonBuy({
   isLoading,
   type
 }: CalculateButtonBuyProps): ReactElement {
+  const { t } = useI18n()
   return (
     <div className={styles.actions}>
       {isLoading ? (
@@ -29,7 +31,7 @@ export default function CalculateButtonBuy({
           onClick={onClick}
           disabled={disabled}
         >
-          Calculate Total Price
+          {t('Calculate Total Price')}
         </Button>
       )}
     </div>

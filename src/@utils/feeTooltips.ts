@@ -1,7 +1,12 @@
+import { msg } from '@utils/i18n'
+
+// English; the tooltips show them with t(...).
 const feeTooltipText = {
-  marketplace: 'For marketplace operation & maintenance',
-  provider: 'For Ocean Node operator(s)',
-  oec: 'For Ocean Enterprise Collective e.V. maintaining and developing the OE basecode'
+  marketplace: msg('For marketplace operation & maintenance'),
+  provider: msg('For Ocean Node operator(s)'),
+  oec: msg(
+    'For Ocean Enterprise Collective e.V. maintaining and developing the OE basecode'
+  )
 }
 
 export function getFeeTooltip(label?: string): string | undefined {

@@ -11,14 +11,21 @@ import {
   getActiveSignerServerEoaSigner,
   subscribeToActiveSignerServerEoaSigner
 } from '@utils/wallet/signerServerEoaSigner'
+import { msg } from '@utils/i18n'
 
-export const DFNS_WALLET_NOT_CONNECTED_REASON = 'DFNS wallet is not connected.'
-export const DFNS_WALLET_UNAVAILABLE_REASON =
+// English reasons, translated where they are shown: t(reason).
+export const DFNS_WALLET_NOT_CONNECTED_REASON = msg(
+  'DFNS wallet is not connected.'
+)
+export const DFNS_WALLET_UNAVAILABLE_REASON = msg(
   'No DFNS wallet provisioned on this network.'
-export const SIGNER_SERVER_NOT_CONNECTED_REASON =
+)
+export const SIGNER_SERVER_NOT_CONNECTED_REASON = msg(
   'Signer server wallet is not connected.'
-export const SIGNER_SERVER_UNAVAILABLE_REASON =
+)
+export const SIGNER_SERVER_UNAVAILABLE_REASON = msg(
   'Signer server does not support this network.'
+)
 
 /**
  * Returns the `chainId -> walletId` map for the active DFNS connector,
@@ -76,7 +83,7 @@ export function useIsChainSupportedByConnector(
       isSupported: false,
       isDfns,
       isSignerServer,
-      reason: 'Missing chain id.'
+      reason: msg('Missing chain id.')
     }
   }
 

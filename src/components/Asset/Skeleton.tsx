@@ -2,12 +2,14 @@ import { ReactElement } from 'react'
 import Skeleton from '@shared/atoms/Skeleton'
 import AssetListSkeleton from '@shared/AssetList/Skeleton'
 import styles from './Skeleton.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function AssetDetailsSkeleton(): ReactElement {
+  const { t } = useI18n()
   return (
     <>
       <span className={styles.loadingStatus} role="status" aria-live="polite">
-        Loading asset details
+        {t('Loading asset details')}
       </span>
       <article className={styles.grid} aria-hidden="true">
         <div>

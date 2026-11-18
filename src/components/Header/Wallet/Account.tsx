@@ -2,6 +2,7 @@ import { forwardRef, useEffect } from 'react'
 import Caret from '@images/caret.svg'
 import { accountTruncate } from '@utils/wallet'
 import styles from './Account.module.css'
+import { useI18n } from '@context/I18n'
 import Avatar from '@shared/atoms/Avatar'
 import { useAccount } from 'wagmi'
 import { useUserPreferences } from '@context/UserPreferences'
@@ -12,6 +13,7 @@ interface AccountProps {
 
 const Account = forwardRef<HTMLButtonElement, AccountProps>(
   ({ onSsiModalOpenChange }, ref) => {
+    const { t } = useI18n()
     const { address: accountId } = useAccount()
     const { showSsiWalletModule } = useUserPreferences()
 
@@ -24,7 +26,7 @@ const Account = forwardRef<HTMLButtonElement, AccountProps>(
         <button
           type="button"
           className={`${styles.button} ${!accountId ? styles.initial : ''}`}
-          aria-label={accountId ? 'Account' : 'Wallet menu'}
+          aria-label={accountId ? t('Account') : t('Wallet menu')}
           ref={ref}
           onClick={(e) => {
             e.preventDefault()
@@ -38,7 +40,7 @@ const Account = forwardRef<HTMLButtonElement, AccountProps>(
               </span>
             </>
           ) : (
-            <span className={styles.initialLabel}>Account</span>
+            <span className={styles.initialLabel}>{t('Account')}</span>
           )}
           <Caret aria-hidden="true" className={styles.caret} />
         </button>

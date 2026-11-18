@@ -5,10 +5,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState
 } from 'react'
 import { MarketMetadataProviderValue, OpcFee } from './_types'
-import siteContent from '../../../content/site.json'
+import siteContentSource from '../../../content/site.json'
+import { useI18n } from '@context/I18n'
 import appConfig from '../../../app.config.cjs'
 import { useConnect, useChainId } from 'wagmi'
 import useEnterpriseFeeColletor from '@hooks/useEnterpriseFeeCollector'
@@ -28,6 +30,19 @@ function MarketMetadataProvider({
   const isLoading = status === 'pending'
   const chainId = useChainId()
   const signer = useEthersSigner()
+
+  // Site texts (title, tagline, footer…) in the current language; menu and
+  // link names stay English here (tc() skips `name`) and are translated
+  // where they are shown. URLs stay as they are.
+  const { tc } = useI18n()
+  const siteContent = useMemo(
+    () => ({
+      ...tc(siteContentSource),
+      siteUrl: siteContentSource.siteUrl,
+      siteImage: siteContentSource.siteImage
+    }),
+    [tc]
+  )
 
   const { getOpcData, enterpriseFeeCollector } = useEnterpriseFeeColletor()
   const [opcFees, setOpcFees] = useState<OpcFee[]>()

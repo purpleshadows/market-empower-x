@@ -13,6 +13,7 @@ import styles from './SearchBar.module.css'
 import { addExistingParamsToUrl } from '../Search/utils'
 import { useRouter } from 'next/router'
 import { useSearchBarStatus } from '@context/SearchBarStatus'
+import { useI18n } from '@context/I18n'
 // import SearchLogo from '@images/search.svg'
 
 async function emptySearch() {
@@ -32,6 +33,7 @@ export default function SearchBar({
   initialValue?: string
 }): ReactElement {
   const router = useRouter()
+  const { t } = useI18n()
   const [value, setValue] = useState(initialValue || '')
   const parsed = router.query
   const searchBarRef = useRef<HTMLInputElement>(null)
@@ -94,7 +96,7 @@ export default function SearchBar({
           ref={searchBarRef}
           type="search"
           name="search"
-          placeholder={placeholder || 'Search'}
+          placeholder={placeholder || t('Search')}
           value={value}
           onChange={handleChange}
           required

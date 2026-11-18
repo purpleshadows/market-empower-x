@@ -19,6 +19,8 @@ import { useDfnsSsoReturn } from '@hooks/useDfnsConnect'
 import DfnsRegistrationModal from '@shared/DfnsRegistrationModal'
 import NetworkWarningModal from './NetworkWarningModal'
 import SsiWalletManager from '@components/Header/SsiWallet/SsiWalletManager'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 import contentPurgatory from '../../../content/purgatory.json'
 import styles from './index.module.css'
@@ -37,6 +39,7 @@ export default function App({
   const { address, connector, isConnected, chainId } = useAccount()
   const { switchChain, isPending } = useSwitchChain()
   const { isInPurgatory, purgatoryData } = useAccountPurgatory(address)
+  const { t, tc } = useI18n()
 
   useWalletAuthSync()
   const dfnsSsoReturn = useDfnsSsoReturn()
@@ -139,7 +142,9 @@ export default function App({
         setShowNoAllowedMessage(true)
 
         if (!toastShownRef.current) {
-          toast.error('No supported token addresses found for this network.')
+          toast.error(
+            translate('No supported token addresses found for this network.')
+          )
           toastShownRef.current = true
         }
       } else {
@@ -189,14 +194,16 @@ export default function App({
             <button
               className={styles.modalClose}
               onClick={() => setShowNoAllowedMessage(false)}
-              aria-label="Close"
+              aria-label={t('Close')}
             >
               ×
             </button>
 
             <Alert
-              title="No Supported Currencies Used"
-              text="No currencies approved by O.E.C are used in this market instance. For details on accepted currencies, consult https://docs.oceanenterprise.io/developers/networks#supported-currencies."
+              title={t('No Supported Currencies Used')}
+              text={t(
+                'No currencies approved by O.E.C are used in this market instance. For details on accepted currencies, consult https://docs.oceanenterprise.io/developers/networks#supported-currencies.'
+              )}
               state="error"
             />
           </div>
@@ -205,9 +212,9 @@ export default function App({
 
       {isInPurgatory && (
         <Alert
-          title={contentPurgatory.account.title}
-          badge={`Reason: ${purgatoryData?.reason}`}
-          text={contentPurgatory.account.description}
+          title={tc(contentPurgatory.account).title}
+          badge={t('Reason: {reason}', { reason: purgatoryData?.reason ?? '' })}
+          text={tc(contentPurgatory.account).description}
           state="error"
         />
       )}

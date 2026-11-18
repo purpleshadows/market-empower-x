@@ -20,9 +20,11 @@ import { useRouter } from 'next/router'
 import { useSearchBarStatus } from '@context/SearchBarStatus'
 import { useUserPreferences } from '@context/UserPreferences'
 import { useMarketMetadata } from '@context/MarketMetadata'
+import { useI18n } from '@context/I18n'
 import Container from '@components/@shared/atoms/Container'
 import OnboardingSection from '@components/@shared/Onboarding'
 import EmpowerHome from './EmpowerHome'
+import { isEmpowerBrand } from '@utils/brand'
 
 async function emptySearch() {
   const searchParams = new URLSearchParams(window?.location.href)
@@ -41,6 +43,7 @@ function HeroSection({
   initialValue?: string
 }): ReactElement {
   const router = useRouter()
+  const { t } = useI18n()
   const { siteContent } = useMarketMetadata()
   const [value, setValue] = useState(initialValue || '')
   const parsed = router.query
@@ -115,17 +118,18 @@ function HeroSection({
           <h1 className={styles.title}>{siteContent.siteTitle}</h1>
           <div className={styles.subtitle}>
             <p>
-              Publish and discover data products inside your own private
-              Ocean-powered dataspace.
+              {t(
+                'Publish and discover data products inside your own private Ocean-powered dataspace.'
+              )}
             </p>
           </div>
           <div className={styles.ctaContainer}>
             <div className={styles.ctaBlock}>
-              <h3 className={styles.ctaTitle}>Publish an asset</h3>
+              <h3 className={styles.ctaTitle}>{t('Publish an asset')}</h3>
               <button className={styles.ctaButton} onClick={handlePublishClick}>
                 <div className={styles.buttonContent}>
                   <Upload className={styles.uploadIcon} />
-                  <span className={styles.buttonText}>Publish</span>
+                  <span className={styles.buttonText}>{t('Publish')}</span>
                 </div>
               </button>
             </div>
@@ -136,13 +140,13 @@ function HeroSection({
               className={styles.searchBlock}
               autoComplete={!value ? 'off' : 'on'}
             >
-              <h3 className={styles.ctaTitle}>Search for data</h3>
+              <h3 className={styles.ctaTitle}>{t('Search for data')}</h3>
               <div className={styles.searchContainer}>
                 <InputElement
                   ref={searchBarRef}
                   type="search"
                   name="search"
-                  placeholder={placeholder || 'Search'}
+                  placeholder={placeholder || t('Search')}
                   value={value}
                   onChange={handleChange}
                   required
@@ -161,10 +165,10 @@ function HeroSection({
             <div className={styles.divider}></div>
 
             <div className={styles.ctaBlock}>
-              <h3 className={styles.ctaTitle}>Go to Catalogue</h3>
+              <h3 className={styles.ctaTitle}>{t('Go to Catalogue')}</h3>
               <button className={styles.ctaButton} onClick={handleCatalogClick}>
                 <div className={styles.buttonContent}>
-                  <span className={styles.buttonText}>Catalogue</span>
+                  <span className={styles.buttonText}>{t('Catalogue')}</span>
                 </div>
               </button>
             </div>
@@ -176,11 +180,9 @@ function HeroSection({
 }
 
 export default function HomePage(): ReactElement {
-  const { siteContent } = useMarketMetadata()
   const { showOnboardingModule } = useUserPreferences()
-  const isEmpower = siteContent?.siteTitle?.toLowerCase().includes('empower-x')
 
-  if (isEmpower) return <EmpowerHome />
+  if (isEmpowerBrand) return <EmpowerHome />
 
   return (
     <>

@@ -14,6 +14,7 @@ import { useAuth } from '@hooks/useAuth'
 import { useRouter } from 'next/router'
 import { useUserPreferences } from '@context/UserPreferences'
 import { clearFederatedStorage } from '@utils/logoutRouter'
+import { useI18n } from '@context/I18n'
 
 interface DetailsProps {
   onRequestClose?: () => void
@@ -109,6 +110,7 @@ export default function Details({
   onRequestClose,
   onRequestWalletChoice
 }: DetailsProps): ReactElement {
+  const { t } = useI18n()
   const { connector: activeConnector, address: accountId } = useAccount()
   const { disconnect } = useDisconnect()
   const { logout, markLogoutPending, isAuthenticated, user, authEnabled } =
@@ -138,10 +140,10 @@ export default function Details({
 
   const isWalletConnected = Boolean(accountId)
   const hasMarketplaceSession = authEnabled && isAuthenticated && Boolean(user)
-  const walletLabel = activeConnector?.name || 'Web3 wallet disconnected'
+  const walletLabel = activeConnector?.name || t('Web3 wallet disconnected')
   const walletDescription = isWalletConnected
     ? formatWalletAddress(accountId)
-    : 'Connect your web3 wallet to restore marketplace actions'
+    : t('Connect your web3 wallet to restore marketplace actions')
   const showTokenList =
     isWalletConnected && activeConnector?.name === 'MetaMask'
   const showActionDescriptions = showOnboardingModule
@@ -195,13 +197,13 @@ export default function Details({
               <span className={styles.placeholderAvatar} aria-hidden="true" />
             )
           }
-          label="View Profile"
+          label={t('View Profile')}
           onClick={() => handleNavigation('/profile')}
           disabled={!isWalletConnected}
         />
         <MenuRow
           icon={<Bookmark />}
-          label="View Bookmarks"
+          label={t('View Bookmarks')}
           onClick={() => handleNavigation('/bookmarks')}
           disabled={!isWalletConnected}
           className={styles.bookmarksRow}
@@ -229,13 +231,19 @@ export default function Details({
         <ActionButton
           icon={<DisconnectWallet className={styles.actionGlyph} />}
           title={
-            isWalletConnected ? 'Disconnect web3 wallet' : 'Connect web3 wallet'
+            isWalletConnected
+              ? t('Disconnect web3 wallet')
+              : t('Connect web3 wallet')
           }
           description={
             showActionDescriptions
               ? isWalletConnected
-                ? 'Stop the active wallet connection for this browser session.'
-                : 'Reconnect your wallet to restore web3 actions in the marketplace.'
+                ? t(
+                    'Stop the active wallet connection for this browser session.'
+                  )
+                : t(
+                    'Reconnect your wallet to restore web3 actions in the marketplace.'
+                  )
               : undefined
           }
           onClick={
@@ -245,12 +253,14 @@ export default function Details({
         {hasMarketplaceSession && (
           <ActionButton
             icon={<LogoutIcon className={styles.actionGlyph} />}
-            title="Sign out of marketplace"
+            title={t('Sign out of marketplace')}
             description={
               showActionDescriptions
                 ? isWalletConnected
-                  ? 'End your marketplace session and disconnect this linked wallet.'
-                  : 'End your marketplace session on this browser.'
+                  ? t(
+                      'End your marketplace session and disconnect this linked wallet.'
+                    )
+                  : t('End your marketplace session on this browser.')
                 : undefined
             }
             onClick={handleLogout}
@@ -264,7 +274,7 @@ export default function Details({
         <div className={styles.userInfo}>
           <div className={styles.userEmail}>{user.email}</div>
           <div className={styles.userProvider}>
-            Signed in with {user.authProvider}
+            {t('Signed in with {provider}', { provider: user.authProvider })}
           </div>
         </div>
       )}

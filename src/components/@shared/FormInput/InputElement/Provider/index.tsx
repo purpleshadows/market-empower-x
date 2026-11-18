@@ -17,6 +17,7 @@ import { customProviderUrl, nodeUriIndex } from 'app.config.cjs'
 import CircleErrorIcon from '@images/circle_error.svg'
 import CircleCheckIcon from '@images/circle_check.svg'
 import ProviderOwnerInfoModal from '@shared/ProviderOwnerInfoModal'
+import { useI18n } from '@context/I18n'
 
 const CUSTOM_PROVIDER_OPTION = '__custom_provider__'
 
@@ -45,6 +46,7 @@ function invalidateServiceFile(
 }
 
 export default function CustomProvider(props: InputProps): ReactElement {
+  const { t } = useI18n()
   const chainId = useChainId()
   const newCancelToken = useCancelToken()
   const {
@@ -273,7 +275,7 @@ export default function CustomProvider(props: InputProps): ReactElement {
             <div className={styles.confirmed}>File confirmed</div>
           </div>
           <ProviderOwnerInfoModal
-            title="Node Owner Info"
+            title={t('Node Owner Info')}
             isOpen={isInfoModalOpen}
             providerUrl={field?.value?.url}
             onClose={() => setIsInfoModalOpen(false)}

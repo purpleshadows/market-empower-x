@@ -16,6 +16,7 @@ import Faucet from './Steps/Faucet/Faucet'
 import SSI from './Steps/SSI/Ssi'
 import { getSupportedChainIds } from 'chains.config.cjs'
 import { getRuntimeConfig } from '@utils/runtimeConfig'
+import { msg } from '@utils/i18n'
 
 export interface OnboardingStep {
   title: string
@@ -46,12 +47,12 @@ export default function OnboardingSection(): ReactElement {
   const [navigationDirection, setNavigationDirection] =
     useState<NavigationDirections>()
   const isSSIEnabled = getRuntimeConfig().NEXT_PUBLIC_SSI_ENABLED === 'true'
-  const faucetStepLabel = isMainnetChain(chainId) ? 'Funds' : 'Faucet'
+  const faucetStepLabel = isMainnetChain(chainId) ? msg('Funds') : msg('Faucet')
 
   const steps = [
     { shortLabel: 'MetaMask', component: <DownloadMetamask /> },
-    { shortLabel: 'Connect', component: <ConnectAccount /> },
-    { shortLabel: 'Tokens', component: <ImportCustomTokens /> },
+    { shortLabel: msg('Connect'), component: <ConnectAccount /> },
+    { shortLabel: msg('Tokens'), component: <ImportCustomTokens /> },
     { shortLabel: faucetStepLabel, component: <Faucet /> },
 
     ...((isSSIEnabled ? [{ shortLabel: 'SSI', component: <SSI /> }] : []) as {
@@ -59,7 +60,7 @@ export default function OnboardingSection(): ReactElement {
       component: ReactElement
     }[]),
 
-    { shortLabel: 'Ready', component: <Ready /> }
+    { shortLabel: msg('Ready'), component: <Ready /> }
   ]
 
   const stepLabels = steps.map((step) => step.shortLabel)

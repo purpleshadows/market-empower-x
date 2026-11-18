@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useState } from 'react'
+import { Fragment, ReactElement, useEffect, useState } from 'react'
 import Status from '@shared/atoms/Status'
 import styles from './index.module.css'
 import WalletNetworkSwitcher from '../WalletNetworkSwitcher'
@@ -11,6 +11,7 @@ import useNetworkMetadata, {
 } from '@hooks/useNetworkMetadata'
 import { useAsset } from '@context/Asset'
 import { useChainId } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export default function Web3Feedback({
   accountId,
@@ -19,6 +20,7 @@ export default function Web3Feedback({
   accountId?: string
   isAssetNetwork?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const [state, setState] = useState<string>()
   const [title, setTitle] = useState<string>()
   const [message, setMessage] = useState<string>()
@@ -50,18 +52,33 @@ export default function Web3Feedback({
     if (accountId && isAssetNetwork) return
     if (!accountId) {
       setState('error')
-      setTitle('No account connected')
-      setMessage('Please connect your wallet.')
+      setTitle(t('No account connected'))
+      setMessage(t('Please connect your wallet.'))
     } else if (isAssetNetwork === false) {
       setState('error')
-      setTitle('Not connected to asset network')
-      setMessage('Please connect your wallet.')
+      setTitle(t('Not connected to asset network'))
+      setMessage(t('Please connect your wallet.'))
     } else {
       setState('warning')
-      setTitle('Something went wrong.')
-      setMessage('Something went wrong.')
+      setTitle(t('Something went wrong.'))
+      setMessage(t('Something went wrong.'))
     }
-  }, [accountId, isAssetNetwork])
+  }, [accountId, isAssetNetwork, t])
+
+  // The network names stay bold wherever the translation places them.
+  const wrongNetworkHint = t(
+    'This asset is published on {assetNetwork} but your wallet is connected to {walletNetwork}. Connect to {assetNetwork} to interact with this asset.'
+  )
+    .split(/(\{assetNetwork\}|\{walletNetwork\})/)
+    .map((part, index) =>
+      part === '{assetNetwork}' ? (
+        <Fragment key={index}>{ddoNetworkName}</Fragment>
+      ) : part === '{walletNetwork}' ? (
+        <Fragment key={index}>{walletNetworkName}</Fragment>
+      ) : (
+        part
+      )
+    )
 
   return (
     <>
@@ -72,15 +89,7 @@ export default function Web3Feedback({
             <Warning />
           </div>
           {isAssetNetwork === false ? (
-            <Tooltip
-              content={
-                <>
-                  This asset is published on {ddoNetworkName} but your wallet is
-                  connected to {walletNetworkName}. Connect to {ddoNetworkName}
-                  to interact with this asset.
-                </>
-              }
-            >
+            <Tooltip content={<>{wrongNetworkHint}</>}>
               <h3 className={styles.title}>{title}</h3>
             </Tooltip>
           ) : (

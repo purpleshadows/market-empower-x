@@ -11,6 +11,7 @@ import {
 } from 'viem'
 import { createConnector } from 'wagmi'
 import { getNodeUriMap, getRuntimeConfig } from '../runtimeConfig'
+import { msg, translate } from '../i18n'
 import {
   dfnsNetworkToChainId,
   getSupportedChains,
@@ -48,10 +49,14 @@ type DfnsConnectReturn<withCapabilities extends boolean = false> = {
 export const DFNS_CONNECTOR_ID = 'dfns'
 const DFNS_SELECTED_CHAIN_ID_KEY = 'dfns_selected_chain_id'
 const DFNS_REQUIRED_TRANSACTION_PERMISSION = 'Wallets:Transactions:Create'
-export const DFNS_REGISTRATION_CODE_REQUIRED_MESSAGE =
+// Error messages stay English (they are also compared); the toasts show them
+// with translate(error.message).
+export const DFNS_REGISTRATION_CODE_REQUIRED_MESSAGE = msg(
   'Dfns registration code is required.'
-export const DFNS_INSUFFICIENT_PERMISSIONS_MESSAGE =
+)
+export const DFNS_INSUFFICIENT_PERMISSIONS_MESSAGE = msg(
   'User does not have enough permissions from DFNS'
+)
 
 function getDfnsTokenUserId(authToken: string) {
   const payload = decodeJwt(authToken) as Record<string, unknown>
@@ -65,7 +70,7 @@ function getDfnsTokenUserId(authToken: string) {
     payload.user_id
 
   if (typeof userId !== 'string' || !userId.trim()) {
-    throw new Error('Dfns SSO token does not include a user id.')
+    throw new Error(msg('Dfns SSO token does not include a user id.'))
   }
 
   return userId
@@ -91,7 +96,11 @@ function assertDfnsConfig() {
     .map(([key]) => key)
 
   if (missing.length) {
-    throw new Error(`Missing Dfns configuration: ${missing.join(', ')}`)
+    throw new Error(
+      translate('Missing Dfns configuration: {keys}', {
+        keys: missing.join(', ')
+      })
+    )
   }
 
   return config as ReturnType<typeof getDfnsConfig> & {
@@ -104,7 +113,7 @@ function resolveDfnsOrgId(organizationId?: string) {
   if (organizationId?.trim()) return organizationId.trim()
 
   throw new Error(
-    'Missing Dfns organization id. Add orgId to the OIDC session claims.'
+    msg('Missing Dfns organization id. Add orgId to the OIDC session claims.')
   )
 }
 
@@ -198,7 +207,7 @@ function promptForUsername(username?: string) {
   const defaultUsername = getDefaultUsername(username)
   if (defaultUsername) return defaultUsername
 
-  throw new Error('Dfns account email is required.')
+  throw new Error(msg('Dfns account email is required.'))
 }
 
 function isEvmDfnsWallet(
@@ -284,7 +293,7 @@ export function getDefaultDfnsChain(
 function pickDefaultDfnsChain(chains: readonly Chain[]): Chain {
   const defaultChain = getDefaultDfnsChain(chains)
   if (!defaultChain) {
-    throw new Error('No Dfns networks are configured.')
+    throw new Error(msg('No Dfns networks are configured.'))
   }
 
   return defaultChain
@@ -425,11 +434,11 @@ async function getDfnsSsoToken() {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || 'Dfns SSO login is required.')
+    throw new Error(data.error || msg('Dfns SSO login is required.'))
   }
 
   if (!data.token) {
-    throw new Error('Dfns SSO token was not returned.')
+    throw new Error(msg('Dfns SSO token was not returned.'))
   }
 
   return data.token
@@ -537,7 +546,7 @@ export function dfnsConnector() {
 
           const signer = getActiveDfnsEoaSigner()
           if (!connected || !signer || switchEpoch !== connectionEpoch) {
-            throw new Error('Dfns wallet is not connected.')
+            throw new Error(msg('Dfns wallet is not connected.'))
           }
           if (signer.getChainId() === nextChainId) return
 
@@ -566,7 +575,7 @@ export function dfnsConnector() {
       async request({ method, params }) {
         const currentSigner = getActiveDfnsEoaSigner()
         if (!currentSigner) {
-          throw new Error('Dfns wallet is not connected.')
+          throw new Error(msg('Dfns wallet is not connected.'))
         }
 
         if (method === 'eth_chainId') {
@@ -620,7 +629,9 @@ export function dfnsConnector() {
           const nextChainId = getRequestedSwitchChainId(params)
           if (!currentSigner.hasWalletForChain(nextChainId)) {
             throw new Error(
-              `No DFNS wallet provisioned for chain ${nextChainId}.`
+              translate('No DFNS wallet provisioned for chain {chainId}.', {
+                chainId: nextChainId
+              })
             )
           }
           await switchToChain(nextChainId)
@@ -709,7 +720,7 @@ export function dfnsConnector() {
           }
 
           if (isDfnsAuthTokenError(error)) {
-            throw new Error('Dfns SSO login is required.')
+            throw new Error(msg('Dfns SSO login is required.'))
           }
 
           if (
@@ -742,7 +753,7 @@ export function dfnsConnector() {
           )
         } catch (error) {
           if (isDfnsAuthTokenError(error)) {
-            throw new Error('Dfns SSO login is required.')
+            throw new Error(msg('Dfns SSO login is required.'))
           }
 
           if (!isRegistrationRequiredError(error)) throw error
@@ -767,7 +778,9 @@ export function dfnsConnector() {
 
         if (walletsByChain.size === 0) {
           throw new Error(
-            'No DFNS wallets are provisioned on any marketplace-supported network.'
+            msg(
+              'No DFNS wallets are provisioned on any marketplace-supported network.'
+            )
           )
         }
 
@@ -781,7 +794,9 @@ export function dfnsConnector() {
           )
           if (!fallbackChainId) {
             throw new Error(
-              'No DFNS wallets are provisioned on any marketplace-supported network.'
+              msg(
+                'No DFNS wallets are provisioned on any marketplace-supported network.'
+              )
             )
           }
           const fallbackChain = selectableChains.find(
@@ -867,13 +882,15 @@ export function dfnsConnector() {
       async switchChain({ chainId: nextChainId }) {
         const signer = getActiveDfnsEoaSigner()
         if (!signer) {
-          throw new Error('Dfns wallet is not connected.')
+          throw new Error(msg('Dfns wallet is not connected.'))
         }
         const chain = config.chains.find((item) => item.id === nextChainId)
-        if (!chain) throw new Error('Unsupported chain')
+        if (!chain) throw new Error(msg('Unsupported chain'))
         if (!signer.hasWalletForChain(nextChainId)) {
           throw new Error(
-            `No DFNS wallet provisioned for chain ${nextChainId}.`
+            translate('No DFNS wallet provisioned for chain {chainId}.', {
+              chainId: nextChainId
+            })
           )
         }
         await switchToChain(nextChainId)

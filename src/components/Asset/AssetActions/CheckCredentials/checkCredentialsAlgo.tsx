@@ -32,6 +32,8 @@ import {
 } from './errorUtils'
 import { requiresSsi } from '@utils/credentials'
 import { useEthersSigner } from '@hooks/useEthersSigner'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 function newExchangeStateData(): ExchangeStateData {
   return {
@@ -58,6 +60,7 @@ export function AssetActionCheckCredentialsAlgo({
   onVerified?: () => void
   onError?: () => void
 }) {
+  const { t } = useI18n()
   const { address: accountId } = useAccount()
   const signer = useEthersSigner()
   const {
@@ -127,7 +130,8 @@ export function AssetActionCheckCredentialsAlgo({
               break
             }
 
-            if (!signer) throw new Error('Wallet signer is not available.')
+            if (!signer)
+              throw new Error(translate('Wallet signer is not available.'))
             parseCredentialPolicies(asset.credentialSubject?.credentials)
             asset?.credentialSubject?.services?.forEach((service) => {
               parseCredentialPolicies(service.credentials)
@@ -166,7 +170,9 @@ export function AssetActionCheckCredentialsAlgo({
             if (typeof openid4vcMessage.redirectUri !== 'string') {
               toast.error(
                 openid4vcMessage.errorMessage ||
-                  'Invalid presentation request response from policy server'
+                  translate(
+                    'Invalid presentation request response from policy server'
+                  )
               )
               setCheckCredentialState(CheckCredentialState.Stop)
               break
@@ -248,7 +254,9 @@ export function AssetActionCheckCredentialsAlgo({
             }
             if (!selectedCredentials || selectedCredentials.length === 0) {
               toast.error(
-                'You must select at least one credential to present, check if you have any required credential in your wallet'
+                translate(
+                  'You must select at least one credential to present, check if you have any required credential in your wallet'
+                )
               )
               setCheckCredentialState(CheckCredentialState.Stop)
               break
@@ -386,27 +394,49 @@ export function AssetActionCheckCredentialsAlgo({
   }
 
   function getLoaderMessage() {
-    const assetName = asset.credentialSubject?.metadata?.name || 'asset'
-    const serviceName = service.name || 'service'
-    const assetType = type === 'dataset' ? 'Dataset' : 'Algorithm'
+    const assetName = asset.credentialSubject?.metadata?.name || t('asset')
+    const serviceName = service.name || t('service')
+    const isDataset = type === 'dataset'
 
     if (error) {
       return error
     }
 
     if (isRetrying) {
-      return `Retrying ${assetType.toLowerCase()} credential check for ${assetName}...`
+      return isDataset
+        ? t('Retrying dataset credential check for {asset}...', {
+            asset: assetName
+          })
+        : t('Retrying algorithm credential check for {asset}...', {
+            asset: assetName
+          })
     }
 
     switch (checkCredentialState) {
       case CheckCredentialState.StartCredentialExchange:
-        return `Connecting to policy server for ${assetType} ${assetName}...`
+        return isDataset
+          ? t('Connecting to policy server for Dataset {asset}...', {
+              asset: assetName
+            })
+          : t('Connecting to policy server for Algorithm {asset}...', {
+              asset: assetName
+            })
       case CheckCredentialState.ReadDids:
-        return `Selecting credentials for ${serviceName}...`
+        return t('Selecting credentials for {service}...', {
+          service: serviceName
+        })
       case CheckCredentialState.ResolveCredentials:
-        return `Verifying access to ${assetType} ${assetName}...`
+        return isDataset
+          ? t('Verifying access to Dataset {asset}...', { asset: assetName })
+          : t('Verifying access to Algorithm {asset}...', { asset: assetName })
       default:
-        return `Checking ${assetType.toLowerCase()} credentials for ${assetName}...`
+        return isDataset
+          ? t('Checking dataset credentials for {asset}...', {
+              asset: assetName
+            })
+          : t('Checking algorithm credentials for {asset}...', {
+              asset: assetName
+            })
     }
   }
 
@@ -456,7 +486,7 @@ export function AssetActionCheckCredentialsAlgo({
                   style="accent"
                   className={styles.retryButton}
                 >
-                  Retry
+                  {t('Retry')}
                 </Button>
               )}
             </div>
@@ -472,8 +502,10 @@ export function AssetActionCheckCredentialsAlgo({
               disabled={!selectedWallet?.id}
             >
               {type === 'dataset'
-                ? `Check Dataset Credentials for ${service.name}`
-                : 'Check Algorithm Credentials'}
+                ? t('Check Dataset Credentials for {service}', {
+                    service: service.name
+                  })
+                : t('Check Algorithm Credentials')}
             </Button>
           )}
         </div>

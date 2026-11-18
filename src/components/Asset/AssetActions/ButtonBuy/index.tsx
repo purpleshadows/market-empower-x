@@ -3,6 +3,13 @@ import Button from '../../../@shared/atoms/Button'
 import styles from './index.module.css'
 import Loader from '../../../@shared/atoms/Loader'
 import Download2SVG from '@images/download2.svg'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
+import { assetTypeLabel } from '../assetTypeLabel'
+import { formatDurationLabel } from '@utils/ddo'
+
+// Step text set by getOrderFeedback() (@utils/feedback) while ordering.
+const ORDERING_STEP = 'Ordering asset'
 
 export interface ButtonBuyProps {
   action: 'download' | 'compute'
@@ -58,12 +65,21 @@ function getConsumeHelpText(
       : hasPreviousOrder && isAccountConnected && isSupportedOceanNetwork
       ? ''
       : hasDatatoken
-      ? `You own ${dtBalance} ${dtSymbol} allowing you to use this dataset by spending 1 ${dtSymbol}, but without paying ${btSymbol} again.`
+      ? translate(
+          'You own {balance} {symbol} allowing you to use this dataset by spending 1 {symbol}, but without paying {baseSymbol} again.',
+          { balance: dtBalance, symbol: dtSymbol, baseSymbol: btSymbol }
+        )
       : isBalanceSufficient === false
-      ? `You do not have enough ${insufficientSymbol} token in your wallet to purchase this asset.`
+      ? translate(
+          'You do not have enough {symbol} token in your wallet to purchase this asset.',
+          { symbol: insufficientSymbol }
+        )
       : priceType === 'free'
       ? ''
-      : `To use this ${assetType}, you will buy 1 ${dtSymbol} and immediately send it back to the publisher.`
+      : translate(
+          'To use this {assetType}, you will buy 1 {symbol} and immediately send it back to the publisher.',
+          { assetType: assetTypeLabel(assetType), symbol: dtSymbol }
+        )
   return text
 }
 
@@ -80,6 +96,7 @@ function getAlgoHelpText(
   isAccountConnected: boolean,
   algorithmPriceType: string
 ) {
+  const selectedType = assetTypeLabel(selectedComputeAssetType)
   const text =
     (!dtSymbolSelectedComputeAsset && !dtBalanceSelectedComputeAsset) ||
     isConsumable === false ||
@@ -88,16 +105,31 @@ function getAlgoHelpText(
       : hasPreviousOrderSelectedComputeAsset &&
         isAccountConnected &&
         isSupportedOceanNetwork
-      ? `You already bought the selected ${selectedComputeAssetType}, allowing you to use it without paying again.`
+      ? translate(
+          'You already bought the selected {assetType}, allowing you to use it without paying again.',
+          { assetType: selectedType }
+        )
       : hasDatatokenSelectedComputeAsset
-      ? `You own ${dtBalanceSelectedComputeAsset} ${dtSymbolSelectedComputeAsset} allowing you to use the selected ${selectedComputeAssetType} by spending 1 ${dtSymbolSelectedComputeAsset}, but without paying OCEAN again.`
+      ? translate(
+          'You own {balance} {symbol} allowing you to use the selected {assetType} by spending 1 {symbol}, but without paying OCEAN again.',
+          {
+            balance: dtBalanceSelectedComputeAsset,
+            symbol: dtSymbolSelectedComputeAsset,
+            assetType: selectedType
+          }
+        )
       : isAccountConnected && !isSupportedOceanNetwork
-      ? `Connect to the correct network to interact with this asset.`
+      ? translate('Connect to the correct network to interact with this asset.')
       : isBalanceSufficient === false
       ? ''
       : algorithmPriceType === 'free'
-      ? `Additionally, the selected ${selectedComputeAssetType} is free to use.`
-      : `Additionally, you will buy 1 ${dtSymbolSelectedComputeAsset} for the ${selectedComputeAssetType} and send it back to the publisher.`
+      ? translate('Additionally, the selected {assetType} is free to use.', {
+          assetType: selectedType
+        })
+      : translate(
+          'Additionally, you will buy 1 {symbol} for the {assetType} and send it back to the publisher.',
+          { symbol: dtSymbolSelectedComputeAsset, assetType: selectedType }
+        )
   return text
 }
 
@@ -155,8 +187,12 @@ function getComputeAssetHelpText(
   )
 
   const providerFeeHelpText = hasProviderFee
-    ? 'In order to start the job you also need to pay the fees for renting the c2d resources.'
-    : 'The C2D resources required to start the job are available, no payment is required for them.'
+    ? translate(
+        'In order to start the job you also need to pay the fees for renting the c2d resources.'
+      )
+    : translate(
+        'The C2D resources required to start the job are available, no payment is required for them.'
+      )
   let computeHelpText = `${computeAssetHelpText} ${computeAlgoHelpText} ${providerFeeHelpText}`
 
   computeHelpText = computeHelpText.replace(/^\s+/, '')
@@ -195,21 +231,26 @@ export default function ButtonBuy({
   computeWizard,
   insufficientSymbol
 }: ButtonBuyProps): ReactElement {
+  const { t } = useI18n()
   const buttonText = retry
-    ? 'Retry'
+    ? t('Retry')
     : action === 'download'
     ? hasPreviousOrder
-      ? 'Download'
+      ? t('Download')
       : priceType === 'free'
-      ? 'Get'
-      : `Buy ${assetTimeout === 'Forever' ? '' : ` for ${assetTimeout}`}`
+      ? t('Get')
+      : assetTimeout === 'Forever'
+      ? t('Buy')
+      : t('Buy for {timeout}', {
+          timeout: formatDurationLabel(assetTimeout, t)
+        })
     : hasPreviousOrder &&
       hasPreviousOrderSelectedComputeAsset &&
       !hasProviderFee
-    ? 'Start Compute Job'
+    ? t('Start Compute Job')
     : priceType === 'free' && algorithmPriceType === 'free'
-    ? 'Order Compute Job'
-    : `Buy Compute Job`
+    ? t('Order Compute Job')
+    : t('Buy Compute Job')
 
   function message(): string {
     let message = ''
@@ -271,7 +312,7 @@ export default function ButtonBuy({
             className={
               action === 'download' &&
               priceType === 'free' &&
-              stepText === 'Ordering asset'
+              (stepText === ORDERING_STEP || stepText === t(ORDERING_STEP))
                 ? styles.orderingAsset
                 : ''
             }

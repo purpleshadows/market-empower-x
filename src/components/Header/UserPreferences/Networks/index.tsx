@@ -13,8 +13,10 @@ import useNetworkMetadata, {
 import { useUserPreferences } from '@context/UserPreferences'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { useConnectorSupportedChains } from '@hooks/useDfnsWalletsByChain'
+import { useI18n } from '@context/I18n'
 
 export default function Networks(): ReactElement | null {
+  const { t } = useI18n()
   const { isValidatingSupportedChains } = useMarketMetadata()
   const { networksList } = useNetworkMetadata()
   const { chainIds } = useUserPreferences()
@@ -42,11 +44,13 @@ export default function Networks(): ReactElement | null {
           className={`${stylesIndex.preferencesDetails} ${styles.preferencesDetails}`}
         >
           <li>
-            <Label htmlFor="chains">Networks</Label>
-            <FormHelp>Switch the data source for the interface.</FormHelp>
+            <Label htmlFor="chains">{t('Networks')}</Label>
+            <FormHelp>
+              {t('Switch the data source for the interface.')}
+            </FormHelp>
 
-            <NetworksList title="Main" networks={networksMain} />
-            <NetworksList title="Test" networks={networksTest} />
+            <NetworksList title={t('Main')} networks={networksMain} />
+            <NetworksList title={t('Test')} networks={networksTest} />
           </li>
         </ul>
       }
@@ -55,7 +59,7 @@ export default function Networks(): ReactElement | null {
       className={`${stylesIndex.preferences} ${styles.networks}`}
     >
       <>
-        <Network aria-label="Networks" className={stylesIndex.icon} />
+        <Network aria-label={t('Networks')} className={stylesIndex.icon} />
         <Caret aria-hidden="true" className={stylesIndex.caret} />
 
         <div className={styles.chainsSelected}>

@@ -6,6 +6,7 @@ import { UserCustomParameters } from '@oceanprotocol/lib'
 import { Service } from 'src/@types/ddo/Service'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { Option } from 'src/@types/ddo/Option'
+import { useI18n } from '@context/I18n'
 
 export function parseConsumerParameterValues(
   formValues?: UserCustomParameters,
@@ -51,6 +52,7 @@ export default function ConsumerParameters({
   flatServiceIndex?: number
   nameOverride?: string
 }): ReactElement {
+  const { t } = useI18n()
   const [tabs, setTabs] = useState<TabsItem[]>([])
   const [tabIndex, setTabIndex] = useState(0)
 
@@ -75,7 +77,7 @@ export default function ConsumerParameters({
         hasValidParams(service.consumerParameters)
       ) {
         tabs.push({
-          title: `Dataset ${index + 1} Params`,
+          title: t('Dataset {number} Params', { number: index + 1 }),
           content: (
             <FormConsumerParameters
               name={`datasetParams_${index}`}
@@ -93,7 +95,7 @@ export default function ConsumerParameters({
 
     if (algoSvc?.consumerParameters?.length > 0) {
       tabs.push({
-        title: 'Algo Service',
+        title: t('Algo Service'),
         content: (
           <FormConsumerParameters
             name="algoServiceParams"
@@ -111,7 +113,7 @@ export default function ConsumerParameters({
 
     if (algoParams?.length > 0) {
       tabs.push({
-        title: 'Algo Params',
+        title: t('Algo Params'),
         content: (
           <FormConsumerParameters
             name="algoParams"
@@ -123,7 +125,7 @@ export default function ConsumerParameters({
     }
 
     return tabs
-  }, [services, selectedAlgorithmAsset, svcIndex, isLoading, mode])
+  }, [services, selectedAlgorithmAsset, svcIndex, isLoading, mode, t])
 
   useEffect(() => {
     setTabs(updateTabs())

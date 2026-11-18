@@ -6,6 +6,7 @@ import { ReactElement } from 'react'
 import styles from './NftTooltip.module.css'
 import explorerLinkStyles from '@shared/ExplorerLink/index.module.css'
 import { accountTruncate } from '@utils/wallet'
+import { useI18n } from '@context/I18n'
 
 // Supported OpenSea networks:
 // https://support.opensea.io/hc/en-us/articles/4404027708051-Which-blockchains-does-OpenSea-support-
@@ -25,6 +26,7 @@ export default function NftTooltip({
   chainId: number
   isBlockscoutExplorer: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const openSeaSupported = openSeaNetworks
     .concat(openSeaTestNetworks)
     .includes(chainId)
@@ -57,7 +59,7 @@ export default function NftTooltip({
                 isBlockscoutExplorer ? `tokens/${address}` : `token/${address}`
               }
             >
-              View on Explorer
+              {t('View on Explorer')}
             </ExplorerLink>
           )}
 
@@ -68,12 +70,14 @@ export default function NftTooltip({
               rel="noreferrer"
               className={explorerLinkStyles.link}
             >
-              View on OpenSea <External />
+              {t('View on OpenSea')} <External />
             </a>
           )}
         </div>
         {!nft?.image_data && !nft?.image && (
-          <p className={styles.fallback}>This Data NFT has no image set.</p>
+          <p className={styles.fallback}>
+            {t('This Data NFT has no image set.')}
+          </p>
         )}
       </div>
     </div>

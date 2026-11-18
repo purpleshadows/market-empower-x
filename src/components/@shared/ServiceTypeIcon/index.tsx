@@ -2,6 +2,7 @@ import { ReactElement } from 'react'
 import Compute from '@images/compute.svg'
 import Download from '@images/download.svg'
 import { ServiceType } from 'src/@types/ddo/Service'
+import { useI18n } from '@context/I18n'
 
 export default function ServiceTypeIcon({
   type,
@@ -12,12 +13,13 @@ export default function ServiceTypeIcon({
   className?: string
   ariaHidden?: boolean
 }): ReactElement | null {
+  const { t } = useI18n()
   if (type === ServiceType.Access) {
     return (
       <Download
         aria-hidden={ariaHidden}
         role={ariaHidden ? undefined : 'img'}
-        aria-label={ariaHidden ? undefined : 'Download'}
+        aria-label={ariaHidden ? undefined : t('Download')}
         className={className}
       />
     )
@@ -28,7 +30,7 @@ export default function ServiceTypeIcon({
       <Compute
         aria-hidden={ariaHidden}
         role={ariaHidden ? undefined : 'img'}
-        aria-label={ariaHidden ? undefined : 'Compute'}
+        aria-label={ariaHidden ? undefined : t('Compute')}
         className={className}
       />
     )

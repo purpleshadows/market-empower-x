@@ -2,6 +2,7 @@ import { ReactElement } from 'react'
 import Button from '../atoms/Button'
 import DeleteIcon from '@images/delete.svg'
 import Loader from '../atoms/Loader'
+import { useI18n } from '@context/I18n'
 import styles from './DeleteButton.module.css'
 
 interface DeleteButtonProps {
@@ -18,9 +19,10 @@ export default function DeleteButton({
   disabled = false,
   className = '',
   loading = false,
-  loadingText = 'Deleting...',
-  text = 'Delete'
+  loadingText,
+  text
 }: DeleteButtonProps): ReactElement {
+  const { t } = useI18n()
   return (
     <Button
       type="button"
@@ -36,12 +38,12 @@ export default function DeleteButton({
             noMargin
             className={styles.loadingSpinner}
           />
-          {loadingText}
+          {loadingText ?? t('Deleting...')}
         </span>
       ) : (
         <>
           <DeleteIcon />
-          {text}
+          {text ?? t('Delete')}
         </>
       )}
     </Button>

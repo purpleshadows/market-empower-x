@@ -6,6 +6,7 @@ import Download from '@images/download.svg'
 import Lock from '@images/lock.svg'
 import Dataset from '@images/dataset.svg'
 import Algorithm from '@images/algorithm.svg'
+import { useI18n } from '@context/I18n'
 
 export default function AssetType({
   type,
@@ -20,6 +21,7 @@ export default function AssetType({
   showIcon?: boolean
   className?: string
 }): ReactElement {
+  const { t } = useI18n()
   const isDataset = type === 'dataset'
 
   if (variant === 'metadata') {
@@ -27,16 +29,20 @@ export default function AssetType({
       <div className={cs(styles.wrapper, className || null)}>
         {showIcon &&
           (isDataset ? (
-            <Dataset role="img" aria-label="Dataset" className={styles.icon} />
+            <Dataset
+              role="img"
+              aria-label={t('Dataset')}
+              className={styles.icon}
+            />
           ) : (
             <Algorithm
               role="img"
-              aria-label="Algorithm"
+              aria-label={t('Algorithm')}
               className={`${styles.icon} ${styles.algorithmIcon}`}
             />
           ))}
         <div className={`${styles.typeLabel} ${styles.metadataTypeLabel}`}>
-          {isDataset ? 'dataset' : 'algorithm'}
+          {isDataset ? t('dataset') : t('algorithm')}
         </div>
       </div>
     )
@@ -45,17 +51,21 @@ export default function AssetType({
   return (
     <div className={cs(styles.wrapper, className || null)}>
       {accessType === 'access' ? (
-        <Download role="img" aria-label="Download" className={styles.icon} />
+        <Download
+          role="img"
+          aria-label={t('Download')}
+          className={styles.icon}
+        />
       ) : accessType === 'compute' && type === 'algorithm' ? (
-        <Lock role="img" aria-label="Private" className={styles.icon} />
+        <Lock role="img" aria-label={t('Private')} className={styles.icon} />
       ) : (
-        <Compute role="img" aria-label="Compute" className={styles.icon} />
+        <Compute role="img" aria-label={t('Compute')} className={styles.icon} />
       )}
       <div className={styles.accessLabel}>
-        {accessType === 'access' ? 'download' : 'compute'}
+        {accessType === 'access' ? t('download') : t('compute')}
       </div>
       <div className={styles.typeLabel}>
-        {type === 'dataset' ? 'dataset' : 'algorithm'}
+        {type === 'dataset' ? t('dataset') : t('algorithm')}
       </div>
     </div>
   )

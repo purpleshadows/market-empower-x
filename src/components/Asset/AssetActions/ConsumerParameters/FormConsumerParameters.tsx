@@ -6,6 +6,7 @@ import styles from './FormConsumerParameters.module.css'
 import { UserCustomParameters } from '@oceanprotocol/lib'
 import classNames from 'classnames/bind'
 import { Option } from 'src/@types/ddo/Option'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -39,6 +40,7 @@ export default function FormConsumerParameters({
   parameters: Record<string, string | number | boolean | Option[]>[]
   disabled?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const [field] = useField<UserCustomParameters[]>(name)
 
   const getParameterOptions = (
@@ -68,6 +70,12 @@ export default function FormConsumerParameters({
   const getParameterOptionTitles = (
     parameter: Record<string, string | number | boolean | Option[]>
   ): string[] | undefined => {
+    // Boolean values stay 'true' / 'false'; only their labels are translated.
+    if (parameter.type === 'boolean') {
+      const booleanTitles = [t('true'), t('false')]
+      if (!parameter.required) booleanTitles.unshift('')
+      return booleanTitles
+    }
     if (parameter.type !== 'select' || !Array.isArray(parameter.options)) {
       return undefined
     }
@@ -85,7 +93,7 @@ export default function FormConsumerParameters({
   return (
     <div className={styles.container}>
       <Label htmlFor="Input the consumer parameters">
-        Input the consumer parameters
+        {t('Input the consumer parameters')}
       </Label>
       <div
         className={cx({

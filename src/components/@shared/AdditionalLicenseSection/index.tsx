@@ -11,7 +11,6 @@ import content from '../../../../content/publish/form.json'
 import { getFieldContent } from '@utils/form'
 import { FileItem } from '@utils/fileItem'
 import {
-  getAdditionalFileLabel,
   hasInvalidAdditionalLicenseFiles,
   getAdditionalLicenseTooltipText,
   LICENSE_UI
@@ -22,6 +21,7 @@ import {
 } from '@components/Publish/_types'
 import styles from './index.module.css'
 import { FILE_UPLOAD_CONFIG } from '../FileUpload/helper'
+import { useI18n } from '@context/I18n'
 
 interface AdditionalLicenseSectionProps {
   fieldPathPrefix: string
@@ -75,6 +75,7 @@ function AdditionalLicenseItem({
   onUpload,
   onUrlValidate
 }: AdditionalLicenseItemProps): ReactElement {
+  const { t, tc } = useI18n()
   const [isUrlValidating, setIsUrlValidating] = useState(false)
   const isNameDisabled = isUploading || isUrlValidating
   const fieldNamePrefix = `${fieldPathPrefix}[${index}]`
@@ -88,11 +89,11 @@ function AdditionalLicenseItem({
               htmlFor={`${fieldNamePrefix}.name`}
               className={styles.itemTitleLabel}
             >
-              {getAdditionalFileLabel(index)}
+              {t('Additional File {number}', { number: index + 1 })}
             </Label>
             <Tooltip
-              content={getAdditionalLicenseTooltipText(
-                additionalFile.sourceType
+              content={t(
+                getAdditionalLicenseTooltipText(additionalFile.sourceType)
               )}
             >
               <InfoIcon className={styles.infoIcon} />
@@ -101,7 +102,7 @@ function AdditionalLicenseItem({
           <DeleteButton
             onClick={onDelete}
             loading={isDeleting}
-            loadingText="Deleting..."
+            loadingText={t('Deleting...')}
             disabled={isDeleting}
           />
         </div>
@@ -110,7 +111,7 @@ function AdditionalLicenseItem({
           <Field
             component={Input}
             name={`${fieldNamePrefix}.sourceType`}
-            label={LICENSE_UI.sourceLabel}
+            label={t(LICENSE_UI.sourceLabel)}
             type="select"
             options={additionalFileSourceOptions}
             sortOptions={false}
@@ -126,15 +127,15 @@ function AdditionalLicenseItem({
           <Field
             component={Input}
             name={`${fieldNamePrefix}.name`}
-            label={LICENSE_UI.fileNameLabel}
-            placeholder="e.g. terms.pdf"
+            label={t(LICENSE_UI.fileNameLabel)}
+            placeholder={t('e.g. terms.pdf')}
             required
             disabled={isNameDisabled}
           />
 
           {additionalFile.sourceType === 'URL' ? (
             <Field
-              {...getFieldContent('license', content.metadata.fields)}
+              {...getFieldContent('license', tc(content.metadata.fields))}
               component={Input}
               name={`${fieldNamePrefix}.url`}
               isAdditionalLicense
@@ -145,7 +146,7 @@ function AdditionalLicenseItem({
           ) : (
             <div className={styles.fileUploadField}>
               <Label htmlFor={`additional-file-${index}`} noMargin>
-                {LICENSE_UI.fileLabel}{' '}
+                {t(LICENSE_UI.fileLabel)}{' '}
                 <span className={styles.required}>*</span>
               </Label>
               <FileUpload
@@ -155,7 +156,7 @@ function AdditionalLicenseItem({
                     ?.size as number | undefined
                 }
                 fileType={additionalFile.uploadedDocument?.fileType}
-                buttonLabel="Upload File"
+                buttonLabel={t('Upload File')}
                 setFileItem={onUpload}
                 buttonStyle="accent"
                 disabled={!!additionalFile.uploadedDocument || isUploading}
@@ -184,6 +185,7 @@ export default function AdditionalLicenseSection({
   onUpload,
   onUrlValidate
 }: AdditionalLicenseSectionProps): ReactElement | null {
+  const { t } = useI18n()
   if (!primaryLicenseReady) return null
   const lastAdditionalFile = additionalFiles[additionalFiles.length - 1]
   const isLastAdditionalFileIncomplete = hasInvalidAdditionalLicenseFiles(
@@ -194,7 +196,7 @@ export default function AdditionalLicenseSection({
     <div className={styles.root}>
       <div className={styles.additionalLicenseHeader}>
         <Label htmlFor={fieldPathPrefix} className={styles.headerLabel}>
-          {LICENSE_UI.additionalFilesHeader}
+          {t(LICENSE_UI.additionalFilesHeader)}
         </Label>
         <span className={styles.additionalLicenseSubtext}>
           {additionalLicenseSubtext}
@@ -232,7 +234,7 @@ export default function AdditionalLicenseSection({
           className={styles.addLicenseButton}
           disabled={!primaryLicenseReady || isLastAdditionalFileIncomplete}
         >
-          {LICENSE_UI.addAdditionalFileButton}
+          {t(LICENSE_UI.addAdditionalFileButton)}
         </Button>
       </div>
     </div>

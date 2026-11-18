@@ -2,6 +2,7 @@ import { ReactElement } from 'react'
 import Modal from '@shared/atoms/Modal'
 import Button from '@shared/atoms/Button'
 import { authSetupCopy } from '@components/Auth/constants'
+import { useI18n } from '@context/I18n'
 import styles from './index.module.css'
 
 interface WalletChoiceModalProps {
@@ -27,11 +28,12 @@ export default function WalletChoiceModal({
   onSelectDfns,
   onSelectSignerServer
 }: WalletChoiceModalProps): ReactElement {
+  const { t } = useI18n()
   if (!isOpen) return null
 
   return (
     <Modal
-      title="Connect a wallet"
+      title={t('Connect a wallet')}
       isOpen
       onToggleModal={onClose}
       shouldCloseOnOverlayClick
@@ -43,7 +45,7 @@ export default function WalletChoiceModal({
           onClick={onSelectMetaMask}
           className={styles.choice}
         >
-          {authSetupCopy.connectBrowserWallet}
+          {t(authSetupCopy.connectBrowserWallet)}
         </Button>
         {showDfns && (
           <Button
@@ -54,8 +56,8 @@ export default function WalletChoiceModal({
             className={styles.choice}
           >
             {isDfnsConnecting
-              ? authSetupCopy.dfnsConnecting
-              : authSetupCopy.connectDfnsWallet}
+              ? t(authSetupCopy.dfnsConnecting)
+              : t(authSetupCopy.connectDfnsWallet)}
           </Button>
         )}
         {showSignerServer && (
@@ -67,8 +69,8 @@ export default function WalletChoiceModal({
             className={styles.choice}
           >
             {isSignerServerConnecting
-              ? authSetupCopy.signerServerConnecting
-              : authSetupCopy.connectSignerServer}
+              ? t(authSetupCopy.signerServerConnecting)
+              : t(authSetupCopy.connectSignerServer)}
           </Button>
         )}
       </div>

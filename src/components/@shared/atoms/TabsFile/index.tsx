@@ -6,6 +6,7 @@ import { FormPublishData } from 'src/components/Publish/_types'
 import { ServiceEditForm } from 'src/components/Asset/Edit/_types'
 import Tooltip from '../Tooltip'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 import IconUrl from '@images/url.svg'
 import IconIpfs from '@images/ipfs.svg'
@@ -59,6 +60,7 @@ export default function TabsFile({
   existingFilePlaceholder,
   showExistingFileNotice
 }: TabsProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<
     FormPublishData | ServiceEditForm
   >()
@@ -185,7 +187,7 @@ export default function TabsFile({
               <label className={styles.tabLabel}>
                 {item.field.label}
                 {item.field.required && (
-                  <span title="Required" className={styles.required}>
+                  <span title={t('Required')} className={styles.required}>
                     *
                   </span>
                 )}

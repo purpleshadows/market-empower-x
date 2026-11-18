@@ -1,6 +1,7 @@
 import { ReactElement } from 'react'
 import Link from 'next/link'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface TagsProps {
   items: string[]
@@ -32,6 +33,7 @@ export default function Tags({
   className,
   noLinks
 }: TagsProps): ReactElement {
+  const { t } = useI18n()
   // safeguard against faults in the metadata
   if (!(items instanceof Array)) return null
 
@@ -44,7 +46,7 @@ export default function Tags({
 
   return (
     <div className={classes}>
-      <span className={styles.title}>Tags:</span>
+      <span className={styles.title}>{t('Tags:')}</span>
       {tags?.map((tag, i) => (
         <span key={tag + i}>
           <Tag tag={tag} noLinks={noLinks} />
@@ -52,7 +54,11 @@ export default function Tags({
         </span>
       ))}
       {shouldShowMore && (
-        <span className={styles.more}>{`+ ${items.length - max} more`}</span>
+        <span className={styles.more}>
+          {t('+ {count} more', {
+            count: items.length - max
+          })}
+        </span>
       )}
     </div>
   )

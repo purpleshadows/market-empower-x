@@ -6,8 +6,10 @@ import Loader from '@shared/atoms/Loader'
 import useSsiChainGuard from '@hooks/useSsiChainGuard'
 import { useAccount } from 'wagmi'
 import styles from './SsiWalletApiOption.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function SsiWalletApiOption(): ReactElement {
+  const { t } = useI18n()
   const { isConnected } = useAccount()
   const { showSsiWalletModule, setShowSsiWalletModule } = useUserPreferences()
   const { isSsiSessionHydrating } = useSsiWallet()
@@ -30,11 +32,11 @@ export default function SsiWalletApiOption(): ReactElement {
 
   return (
     <Input
-      label="Ssi Wallet API"
-      help="Set a new SSI wallet API."
+      label={t('Ssi Wallet API')}
+      help={t('Set a new SSI wallet API.')}
       name="ssiWalletApi"
       type="checkbox"
-      options={['Update SSI Wallet API']}
+      options={[t('Update SSI Wallet API')]}
       checked={showSsiWalletModule}
       disabled={isSsiSessionHydrating}
       onChange={handleToggleSsiWalletModal}
@@ -42,7 +44,7 @@ export default function SsiWalletApiOption(): ReactElement {
         isSsiSessionHydrating ? (
           <div className={styles.loadingRow}>
             <Loader variant="primary" noMargin />
-            <span>Connecting SSI...</span>
+            <span>{t('Connecting SSI...')}</span>
           </div>
         ) : undefined
       }

@@ -3,6 +3,7 @@ import GridIcon from '@images/grid-view-icon.svg'
 import ListIcon from '@images/list-view-icon.svg'
 import styles from './AssetViewSelector.module.css'
 import { AssetViewOptions } from 'src/@types/AssetView'
+import { useI18n } from '@context/I18n'
 
 export default function AssetViewSelector({
   activeView,
@@ -13,6 +14,7 @@ export default function AssetViewSelector({
   onViewChange: (view: AssetViewOptions) => void
   className?: string
 }): ReactElement {
+  const { t } = useI18n()
   return (
     <div className={`${styles.viewSelectorContainer} ${className || ''}`}>
       <button
@@ -21,8 +23,8 @@ export default function AssetViewSelector({
           activeView === AssetViewOptions.Grid ? styles.selected : ''
         }`}
         onClick={() => onViewChange(AssetViewOptions.Grid)}
-        title="Grid view"
-        aria-label="Grid view"
+        title={t('Grid view')}
+        aria-label={t('Grid view')}
         aria-pressed={activeView === AssetViewOptions.Grid}
       >
         <GridIcon aria-hidden="true" />
@@ -33,8 +35,8 @@ export default function AssetViewSelector({
           activeView === AssetViewOptions.List ? styles.selected : ''
         }`}
         onClick={() => onViewChange(AssetViewOptions.List)}
-        title="List view"
-        aria-label="List view"
+        title={t('List view')}
+        aria-label={t('List view')}
         aria-pressed={activeView === AssetViewOptions.List}
       >
         <ListIcon aria-hidden="true" />

@@ -11,6 +11,7 @@ import { useDebouncedCallback } from 'use-debounce'
 import SearchBar from '@components/Header/SearchBar'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { useUserPreferences } from '@context/UserPreferences'
+import { useI18n } from '@context/I18n'
 
 export default function SearchPage({
   setTotalResults,
@@ -24,6 +25,7 @@ export default function SearchPage({
   const { validatedSupportedChains, isValidatingSupportedChains } =
     useMarketMetadata()
   const { assetView } = useUserPreferences()
+  const { t } = useI18n()
   const [queryResult, setQueryResult] = useState<PagedAssets>()
   const [loading, setLoading] = useState<boolean>(true)
   const newCancelToken = useCancelToken()
@@ -89,7 +91,7 @@ export default function SearchPage({
       </div>
       <div className={styles.results}>
         <div className={styles.searchContainer}>
-          <SearchBar placeholder="Search for service offerings" />
+          <SearchBar placeholder={t('Search for service offerings')} />
         </div>
         <AssetList
           assets={queryResult?.results}

@@ -1,6 +1,7 @@
 import { ReactElement, ReactNode } from 'react'
 import ReactModal from 'react-modal'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 if (process.env.NODE_ENV !== 'test') ReactModal.setAppElement('#__next')
 
@@ -29,6 +30,7 @@ export default function Modal({
   overlayClassName,
   ...props
 }: ModalProps): ReactElement {
+  const { t } = useI18n()
   return (
     <ReactModal
       contentLabel={title}
@@ -40,6 +42,7 @@ export default function Modal({
         className={styles.close}
         onClick={onToggleModal}
         data-testid="closeModal"
+        aria-label={t('Close')}
       >
         &times;
       </button>

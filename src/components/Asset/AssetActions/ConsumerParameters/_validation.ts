@@ -1,6 +1,7 @@
 import * as Yup from 'yup'
 import { SchemaLike } from 'yup/lib/types'
 import { Option } from 'src/@types/ddo/Option'
+import { translate } from '@utils/i18n'
 
 export function getUserCustomParameterValidationSchema(
   consumerParameters: Record<string, string | number | boolean | Option[]>[]
@@ -24,7 +25,7 @@ export function getUserCustomParameterValidationSchema(
     if ('name' in parameter && typeof parameter.name === 'string') {
       Object.assign(shape, {
         [parameter.name]: parameter.required
-          ? schemaBase.required('required')
+          ? schemaBase.required(translate('required'))
           : schemaBase.nullable().transform((value) => value || null)
       })
     }

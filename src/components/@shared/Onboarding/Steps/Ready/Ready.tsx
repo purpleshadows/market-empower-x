@@ -4,6 +4,7 @@ import styles from './index.module.css'
 import content from '../../../../../../content/onboarding/steps/ready.json'
 import SuccessConfetti from '@components/@shared/SuccessConfetti'
 import Button from '@shared/atoms/Button'
+import { useI18n } from '@context/I18n'
 
 interface ReadyStep {
   title: string
@@ -12,7 +13,8 @@ interface ReadyStep {
 }
 
 export default function Ready(): ReactElement {
-  const { title, body, image }: ReadyStep = content
+  const { t, tc } = useI18n()
+  const { title, body, image }: ReadyStep = tc(content)
   const router = useRouter()
 
   const handlePublish = () => {
@@ -26,17 +28,17 @@ export default function Ready(): ReactElement {
   return (
     <div className={styles.container}>
       <SuccessConfetti success={body} className={styles.body} />
-      <img src={image} alt="Ready" className={styles.image} />
+      <img src={image} alt={t('Ready')} className={styles.image} />
       <div className={styles.footer}>
         <h3 className={styles.title}>{title}</h3>
 
         <div className={styles.buttonsWrapper}>
           <Button onClick={handlePublish} style="primary" size="small">
-            Publish New Asset
+            {t('Publish New Asset')}
           </Button>
 
           <Button onClick={handleCatalogue} style="primary" size="small">
-            View Catalogue
+            {t('View Catalogue')}
           </Button>
         </div>
       </div>

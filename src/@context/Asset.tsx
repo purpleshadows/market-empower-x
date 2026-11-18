@@ -25,6 +25,8 @@ import { Asset } from 'src/@types/Asset'
 import { Service } from 'src/@types/ddo/Service'
 import { parseCredentialPolicies } from '@components/Publish/_utils'
 import { Purgatory } from '@oceanprotocol/ddo-js'
+import { translate } from '@utils/i18n'
+import { assetStateLabel } from '@components/Asset/AssetContent/assetStateLabel'
 
 interface AssetProviderValue {
   isInPurgatory: boolean
@@ -78,7 +80,7 @@ function AssetProvider({
       if (!did) return
       const isDid = isValidDid(did)
       if (!isDid) {
-        setError(`The url is not for a valid DID`)
+        setError(translate('The url is not for a valid DID'))
         LoggerInstance.error(`[asset] Not a valid DID`)
         return
       }
@@ -100,7 +102,10 @@ function AssetProvider({
         if (!asset) {
           setError(
             did +
-              '\n\nWe could not find an asset for this DID in the cache. If you just published a new asset, wait some seconds and refresh this page.'
+              '\n\n' +
+              translate(
+                'We could not find an asset for this DID in the cache. If you just published a new asset, wait some seconds and refresh this page.'
+              )
           )
           LoggerInstance.error(`[asset] Failed getting asset for ${did}`, asset)
           return
@@ -109,19 +114,29 @@ function AssetProvider({
         const isWhitelisted = isDDOWhitelisted(asset)
 
         if (!isWhitelisted) {
-          setError(did + '\n\nThis DID can not be retrieved on this portal.')
+          setError(
+            did +
+              '\n\n' +
+              translate('This DID can not be retrieved on this portal.')
+          )
           LoggerInstance.error(`[asset] Failed getting asset for ${did}`, asset)
           return
         }
 
         if (asset.indexedMetadata.nft.state === (1 | 2 | 3)) {
           setTitle(
-            `This asset has been set as "${assetStateToString(
-              asset.indexedMetadata.nft.state
-            )}" by the publisher`
+            translate('This asset has been set as "{state}" by the publisher', {
+              state: assetStateLabel(
+                assetStateToString(asset.indexedMetadata.nft.state)
+              )
+            })
           )
           setError(
-            did + `\n\nPublisher Address: ${asset.indexedMetadata.nft.owner}`
+            did +
+              '\n\n' +
+              translate('Publisher Address: {address}', {
+                address: asset.indexedMetadata.nft.owner
+              })
           )
           LoggerInstance.error(`[asset] Failed getting asset for ${did}`, asset)
           return

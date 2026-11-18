@@ -10,17 +10,19 @@ import Accordion from '@components/@shared/Accordion'
 import Input from '@components/@shared/FormInput'
 import { Sort as SortInterface, useFilter } from '@context/Filter'
 import queryString from 'query-string'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 const sortItems = [
-  { display: 'Relevance', value: SortTermOptions.Relevance },
-  { display: 'Published', value: SortTermOptions.Created },
-  { display: 'Sales', value: SortTermOptions.Orders },
-  { display: 'Price', value: SortTermOptions.Price }
+  { display: msg('Relevance'), value: SortTermOptions.Relevance },
+  { display: msg('Published'), value: SortTermOptions.Created },
+  { display: msg('Sales'), value: SortTermOptions.Orders },
+  { display: msg('Price'), value: SortTermOptions.Price }
 ]
 
 const sortDirections = [
-  { display: '\u2191 Ascending', value: SortDirectionOptions.Ascending },
-  { display: '\u2193 Descending', value: SortDirectionOptions.Descending }
+  { display: msg('↑ Ascending'), value: SortDirectionOptions.Ascending },
+  { display: msg('↓ Descending'), value: SortDirectionOptions.Descending }
 ]
 
 function getInitialFilters(
@@ -41,6 +43,7 @@ export default function Sort({
   expanded?: boolean
 }): ReactElement {
   const { sort, setSort } = useFilter()
+  const { t } = useI18n()
 
   const router = useRouter()
 
@@ -76,16 +79,16 @@ export default function Sort({
   return (
     <>
       <div className={styles.sidePositioning}>
-        <Accordion title="Sort" defaultExpanded={expanded}>
+        <Accordion title={t('Sort')} defaultExpanded={expanded}>
           <div className={styles.sortList}>
             <div className={styles.sortType}>
-              <h5 className={styles.sortTypeLabel}>Type</h5>
+              <h5 className={styles.sortTypeLabel}>{t('Type')}</h5>
               {sortItems.map((item) => (
                 <Input
                   key={item.value}
                   name="sortType"
                   type="radio"
-                  options={[item.display]}
+                  options={[t(item.display)]}
                   value={item.value}
                   checked={sort.sort === item.value}
                   onChange={() => sortResults(item.value, null)}
@@ -93,13 +96,13 @@ export default function Sort({
               ))}
             </div>
             <div className={styles.sortDirection}>
-              <h5 className={styles.sortDirectionLabel}>Direction</h5>
+              <h5 className={styles.sortDirectionLabel}>{t('Direction')}</h5>
               {sortDirections.map((item) => (
                 <Input
                   key={item.value}
                   name="sortDirection"
                   type="radio"
-                  options={[item.display]}
+                  options={[t(item.display)]}
                   value={item.value}
                   checked={sort.sortOrder === item.value}
                   onChange={() => sortResults(null, item.value)}
@@ -111,14 +114,14 @@ export default function Sort({
       </div>
       <div className={styles.topPositioning}>
         <div className={styles.compactFilterContainer}>
-          <Accordion title="Sort Type" compact>
+          <Accordion title={t('Sort Type')} compact>
             <div className={styles.compactOptionsContainer}>
               {sortItems.map((item) => (
                 <Input
                   key={item.value}
                   name="sortTypeCompact"
                   type="radio"
-                  options={[item.display]}
+                  options={[t(item.display)]}
                   value={item.value}
                   checked={sort.sort === item.value}
                   onChange={() => sortResults(item.value, null)}
@@ -128,14 +131,14 @@ export default function Sort({
           </Accordion>
         </div>
         <div className={styles.compactFilterContainer}>
-          <Accordion title="Sort Direction" compact>
+          <Accordion title={t('Sort Direction')} compact>
             <div className={styles.compactOptionsContainer}>
               {sortDirections.map((item) => (
                 <Input
                   key={item.value}
                   name="sortDirectionCompact"
                   type="radio"
-                  options={[item.display]}
+                  options={[t(item.display)]}
                   value={item.value}
                   checked={sort.sortOrder === item.value}
                   onChange={() => sortResults(null, item.value)}

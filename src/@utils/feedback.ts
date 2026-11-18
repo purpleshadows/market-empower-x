@@ -1,13 +1,22 @@
+import { translate } from '@utils/i18n'
+
+// Step texts shown in the buy button's loader while ordering. Translated when
+// called (that is, when the step is shown); ButtonBuy recognises the
+// 'Ordering asset' step in English or translated.
 // TODO: can be better
 export function getOrderFeedback(
   baseTokenSymbol: string,
   datatokenSymbol: string
 ): { [key in number]: string } {
   return {
-    0: `Approving and buying one ${datatokenSymbol}`,
-    1: `Ordering asset`,
-    2: `Approving ${baseTokenSymbol} and ordering asset`,
-    3: 'Generating signature to access download url'
+    0: translate('Approving and buying one {symbol}', {
+      symbol: datatokenSymbol
+    }),
+    1: translate('Ordering asset'),
+    2: translate('Approving {symbol} and ordering asset', {
+      symbol: baseTokenSymbol
+    }),
+    3: translate('Generating signature to access download url')
   }
 }
 

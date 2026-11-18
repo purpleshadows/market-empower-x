@@ -4,6 +4,7 @@ import Button from '@shared/atoms/Button'
 import styles from './index.module.css'
 import EthIcon from '@images/eth.svg'
 import AddTokenStyles from '../AddToken/index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface AddNetworkProps {
   chainId: number
@@ -16,7 +17,10 @@ export default function AddNetwork({
   networkName,
   logo
 }: AddNetworkProps): ReactElement {
+  const { t } = useI18n()
   const { switchChain } = useSwitchChain()
+  // Keep the network name styled wherever the translation places it.
+  const [before, after = ''] = t('Add {network}').split('{network}')
 
   return (
     <Button
@@ -30,8 +34,9 @@ export default function AddNetwork({
       </span>
 
       <span className={AddTokenStyles.text}>
-        {'Add '}
+        {before}
         <span className={AddTokenStyles.symbol}>{networkName}</span>
+        {after}
       </span>
     </Button>
   )

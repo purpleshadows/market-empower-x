@@ -4,8 +4,10 @@ import styles from './MetaSecondary.module.css'
 import Tags from '@shared/atoms/AssetTags'
 import { Asset } from 'src/@types/Asset'
 import SampleFilesDropdown from './SampleFilesDropdown'
+import { useI18n } from '@context/I18n'
 
 export default function MetaSecondary({ ddo }: { ddo: Asset }): ReactElement {
+  const { t } = useI18n()
   // Sample data files live on the individual services (`service.links`)
   const hasServiceLinks = ddo?.credentialSubject?.services?.some(
     (service) => service.links && Object.keys(service.links).length > 0
@@ -16,7 +18,7 @@ export default function MetaSecondary({ ddo }: { ddo: Asset }): ReactElement {
       {hasServiceLinks && (
         <div className={styles.samples}>
           <MetaItem
-            title="Sample Data"
+            title={t('Sample Data')}
             content={
               <SampleFilesDropdown
                 services={ddo?.credentialSubject?.services}

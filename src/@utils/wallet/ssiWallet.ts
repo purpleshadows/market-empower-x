@@ -10,6 +10,10 @@ import { Signer } from 'ethers'
 import appConfig from 'app.config.cjs'
 import { getAllowedErc20ChainIds } from '@utils/runtimeConfig'
 import { LoggerInstance } from '@oceanprotocol/lib'
+import { msg, translate } from '@utils/i18n'
+
+// Error messages stay English here; the toasts show them with t(error.message).
+const NO_SSI_API_MESSAGE = msg('No SSI Wallet API configured')
 
 export const STORAGE_KEY = 'ssiWalletApiOverride'
 const JWT_STORAGE_KEY = 'ssiWalletApiFromJwt'
@@ -66,13 +70,13 @@ function isWalletActionRejected(error: any): boolean {
 
 function getSsiConnectErrorMessage(error: any): string {
   if (isWalletActionRejected(error)) {
-    return 'SSI connection was cancelled in your wallet.'
+    return msg('SSI connection was cancelled in your wallet.')
   }
 
   return (
     error?.response?.data?.message ||
     error?.message ||
-    'Failed to connect to SSI wallet'
+    msg('Failed to connect to SSI wallet')
   )
 }
 
@@ -81,7 +85,7 @@ export async function connectToWallet(
 ): Promise<SsiWalletSession> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
 
   try {
@@ -89,8 +93,12 @@ export async function connectToWallet(
     const signerChainId = Number(network.chainId)
     const allowedChainIds = getAllowedErc20ChainIds()
     if (!allowedChainIds.includes(signerChainId)) {
+      // Has a variable part, so it is translated here (shown as is by the toast).
       throw new Error(
-        `SSI connection is disabled on chain ${signerChainId}. Switch to an allowed network first.`
+        translate(
+          'SSI connection is disabled on chain {chainId}. Switch to an allowed network first.',
+          { chainId: signerChainId }
+        )
       )
     }
 
@@ -124,7 +132,7 @@ export async function connectToWallet(
 export async function disconnectFromWallet() {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     await axios.post(`${api}/wallet-api/auth/logout`)
@@ -136,7 +144,7 @@ export async function disconnectFromWallet() {
 export async function isSessionValid(token: string): Promise<boolean> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     await axios.get(`${api}/wallet-api/auth/session`, {
@@ -155,7 +163,7 @@ export async function isSessionValid(token: string): Promise<boolean> {
 export async function getWallets(token: string): Promise<SsiWalletDesc[]> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.get(
@@ -181,7 +189,7 @@ export async function getWalletKeys(
 ): Promise<SsiKeyDesc[]> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.get(
@@ -208,7 +216,7 @@ export async function signMessage(
 ): Promise<string> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.post(
@@ -234,7 +242,7 @@ export async function getWalletDids(
 ): Promise<SsiWalletDid[]> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.get(
@@ -270,7 +278,7 @@ export async function matchCredentialForPresentationDefinition(
 ): Promise<SsiVerifiableCredential[]> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.post(
@@ -297,7 +305,7 @@ export async function resolvePresentationRequest(
 ): Promise<string> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.post(
@@ -326,7 +334,7 @@ export async function sendPresentationRequest(
 ): Promise<{ redirectUri: string }> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.post(
@@ -359,7 +367,7 @@ export async function usePresentationRequest(
 ): Promise<{ redirectUri: string }> {
   const api = getSsiWalletApi()
   if (!api) {
-    throw new Error('No SSI Wallet API configured')
+    throw new Error(NO_SSI_API_MESSAGE)
   }
   try {
     const response = await axios.post(

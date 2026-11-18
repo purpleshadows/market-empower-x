@@ -1,5 +1,6 @@
 import Logo from '@images/logo.svg'
 import appConfig from 'app.config.cjs'
+import { useI18n } from '@context/I18n'
 import { authBrandDefaults, type AuthPanelContent } from '../constants'
 import { BrandPanelIcon, BrandPanelWaves } from './BrandPanelArtwork'
 import styles from './BrandPanel.module.css'
@@ -9,6 +10,7 @@ interface BrandPanelProps {
 }
 
 export default function BrandPanel({ content }: BrandPanelProps) {
+  const { t } = useI18n()
   const title = content.title || authBrandDefaults.title
   const description = content.description || authBrandDefaults.description
   const featureItems = content.features || authBrandDefaults.features
@@ -30,9 +32,9 @@ export default function BrandPanel({ content }: BrandPanelProps) {
         </div>
 
         <div className={styles.middle}>
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={styles.title}>{t(title)}</h1>
 
-          <p className={styles.description}>{description}</p>
+          <p className={styles.description}>{t(description)}</p>
 
           <div className={styles.features}>
             {featureItems.map((feature, index) => (
@@ -44,18 +46,18 @@ export default function BrandPanel({ content }: BrandPanelProps) {
                     height="16"
                   />
                 </div>
-                <span className={styles.featureText}>{feature.text}</span>
+                <span className={styles.featureText}>{t(feature.text)}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.trustLabel}>{authBrandDefaults.trustLabel}</p>
+          <p className={styles.trustLabel}>{t(authBrandDefaults.trustLabel)}</p>
           <div className={styles.badges}>
             {trustBadges.map((badge) => (
               <span key={badge} className={styles.badge}>
-                {badge}
+                {t(badge)}
               </span>
             ))}
           </div>

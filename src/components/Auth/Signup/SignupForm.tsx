@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@hooks/useAuth'
+import { useI18n } from '@context/I18n'
 import { useUserPreferences } from '@context/UserPreferences'
 import { authConfig } from '../../../config/auth.config'
-import { authSignupCopy } from '../constants'
+import { authSignupCopy, siteTitle } from '../constants'
 import { SsoIcon } from '../SsoIcons'
 import styles from './SignupForm.module.css'
 
 export default function SignupForm() {
   const { beginOidcFlow } = useAuth()
+  const { t } = useI18n()
   const { privacyPolicySlug } = useUserPreferences()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -23,11 +25,28 @@ export default function SignupForm() {
 
   const showOIDC = authConfig.oidc.issuer && authConfig.oidc.clientId
 
+  // The translated sentence keeps {terms} and {privacy}; swap them for links.
+  const termsLinks: Record<string, JSX.Element> = {
+    '{terms}': (
+      <Link href={`${privacyPolicySlug}#terms-and-conditions`}>
+        {t(authSignupCopy.termsLabel)}
+      </Link>
+    ),
+    '{privacy}': (
+      <Link href={`${privacyPolicySlug}#privacy-policy`}>
+        {t(authSignupCopy.privacyLabel)}
+      </Link>
+    )
+  }
+  const termsParts = t(authSignupCopy.termsText).split(
+    /(\{terms\}|\{privacy\})/
+  )
+
   return (
     <div>
       <div className={styles.formHeader}>
-        <h2 className={styles.title}>{authSignupCopy.title}</h2>
-        <p className={styles.subtitle}>{authSignupCopy.subtitle}</p>
+        <h2 className={styles.title}>{t(authSignupCopy.title)}</h2>
+        <p className={styles.subtitle}>{t(authSignupCopy.subtitle)}</p>
       </div>
 
       <div className={styles.socialButtons}>
@@ -43,8 +62,8 @@ export default function SignupForm() {
               <SsoIcon variant="user_plus" className={styles.icon} />
               <span>
                 {isSubmitting
-                  ? authSignupCopy.ssoLoadingLabel
-                  : authSignupCopy.ssoLabel}
+                  ? t(authSignupCopy.ssoLoadingLabel)
+                  : t(authSignupCopy.ssoLabel, { siteTitle })}
               </span>
             </span>
           </button>
@@ -52,14 +71,9 @@ export default function SignupForm() {
       </div>
 
       <div className={styles.terms}>
-        {authSignupCopy.termsIntro}{' '}
-        <Link href={`${privacyPolicySlug}#terms-and-conditions`}>
-          {authSignupCopy.termsLabel}
-        </Link>{' '}
-        and{' '}
-        <Link href={`${privacyPolicySlug}#privacy-policy`}>
-          {authSignupCopy.privacyLabel}
-        </Link>
+        {termsParts.map((part, index) => (
+          <Fragment key={index}>{termsLinks[part] || part}</Fragment>
+        ))}
       </div>
     </div>
   )

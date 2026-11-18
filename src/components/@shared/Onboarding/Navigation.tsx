@@ -6,6 +6,7 @@ import { NavigationDirections } from '.'
 import { toast } from 'react-toastify'
 import { getErrorMessage } from '@utils/onboarding'
 import { useAccount, useChainId, usePublicClient } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -25,6 +26,7 @@ export default function Navigation({
   const { address: accountId } = useAccount()
   const web3Provider = usePublicClient()
   const chainId = useChainId()
+  const { t } = useI18n()
 
   const handlePreviousStep = () => {
     if (currentStep === 0) return
@@ -36,11 +38,13 @@ export default function Navigation({
     if (currentStep === totalStepsCount - 1) return
     if (currentStep === totalStepsCount - 2 && !onboardingCompleted) {
       toast.error(
-        getErrorMessage({
-          accountId,
-          web3Provider: !!web3Provider,
-          networkId: chainId
-        })
+        t(
+          getErrorMessage({
+            accountId,
+            web3Provider: !!web3Provider,
+            networkId: chainId
+          })
+        )
       )
       return
     }
@@ -57,7 +61,7 @@ export default function Navigation({
         })}
         onClick={handlePreviousStep}
       >
-        Previous Step
+        {t('Previous Step')}
       </Button>
       <Button
         style="primary"
@@ -66,7 +70,7 @@ export default function Navigation({
           hidden: currentStep === totalStepsCount - 1
         })}
       >
-        Next Step
+        {t('Next Step')}
       </Button>
     </div>
   )

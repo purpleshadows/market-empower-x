@@ -3,6 +3,7 @@ import External from '@images/external.svg'
 import { Config } from '@oceanprotocol/lib'
 import styles from './index.module.css'
 import { getOceanConfig } from '@utils/ocean'
+import { useI18n } from '@context/I18n'
 
 export default function ExplorerLink({
   networkId,
@@ -15,6 +16,7 @@ export default function ExplorerLink({
   children: ReactNode
   className?: string
 }): ReactElement {
+  const { t } = useI18n()
   const [url, setUrl] = useState<string>()
   const [oceanConfig, setOceanConfig] = useState<Config>()
 
@@ -29,7 +31,7 @@ export default function ExplorerLink({
   return (
     <a
       href={`${url}/${path}`}
-      title={`View on ${oceanConfig?.explorerUri}`}
+      title={t('View on {explorer}', { explorer: oceanConfig?.explorerUri })}
       target="_blank"
       rel="noreferrer"
       className={`${styles.link} ${className || ''}`}

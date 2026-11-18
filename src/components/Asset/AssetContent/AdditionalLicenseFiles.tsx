@@ -6,6 +6,7 @@ import cleanupContentType from '@utils/cleanupContentType'
 import Badge from '@shared/atoms/Badge'
 import ChevronDown from '@images/chevron_down.svg'
 import styles from './AdditionalLicenseFiles.module.css'
+import { useI18n } from '@context/I18n'
 
 interface AdditionalLicenseFilesProps {
   licenseDocuments?: RemoteObject[]
@@ -48,6 +49,7 @@ function getDocumentKey(document: RemoteObject, index: number): string {
 export default function AdditionalLicenseFiles({
   licenseDocuments = []
 }: AdditionalLicenseFilesProps): ReactElement | null {
+  const { t } = useI18n()
   const [isExpanded, setIsExpanded] = useState(false)
   const additionalLicenseDocuments = useMemo(
     () => licenseDocuments.slice(1),
@@ -66,8 +68,13 @@ export default function AdditionalLicenseFiles({
         onClick={() => setIsExpanded((current) => !current)}
       >
         <span className={styles.toggleText}>
-          {isExpanded ? 'Hide additional files' : 'Show additional files'} (
-          {additionalLicenseDocuments.length})
+          {isExpanded
+            ? t('Hide additional files ({count})', {
+                count: additionalLicenseDocuments.length
+              })
+            : t('Show additional files ({count})', {
+                count: additionalLicenseDocuments.length
+              })}
         </span>
         <ChevronDown className={styles.chevron} aria-hidden="true" />
       </button>
@@ -78,7 +85,7 @@ export default function AdditionalLicenseFiles({
             {additionalLicenseDocuments.map((document, index) => {
               const primaryMirror = document.mirrors?.[0]
               const documentLabel =
-                document.name || primaryMirror?.url || 'License document'
+                document.name || primaryMirror?.url || t('License document')
               const fileSize = getFormattedFileSize(document)
               const fileType = getFormattedFileType(
                 document,
@@ -113,9 +120,15 @@ export default function AdditionalLicenseFiles({
                   </div>
 
                   <div className={styles.documentMeta}>
-                    <span className={styles.fileSize}>{fileSize}</span>
+                    <span className={styles.fileSize}>
+                      {fileSize === 'n/a' ? t('n/a') : fileSize}
+                    </span>
                     <Badge
-                      label={fileTypePillLabel}
+                      label={
+                        fileTypePillLabel === 'FILE'
+                          ? t('FILE')
+                          : fileTypePillLabel
+                      }
                       className={styles.fileTypePill}
                     />
                   </div>

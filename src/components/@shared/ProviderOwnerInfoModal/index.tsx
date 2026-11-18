@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from '@shared/atoms/Modal'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 type OwnerInfoEntry = {
   type?: string
@@ -21,7 +22,7 @@ export default function ProviderOwnerInfoModal({
   isOpen,
   onClose,
   providerUrl,
-  title = 'Provider Info',
+  title,
   overlayClassName,
   className
 }: {
@@ -32,6 +33,7 @@ export default function ProviderOwnerInfoModal({
   overlayClassName?: string
   className?: string
 }): JSX.Element {
+  const { t } = useI18n()
   const mergedClassName = [styles.modalContent, className]
     .filter(Boolean)
     .join(' ')
@@ -100,7 +102,7 @@ export default function ProviderOwnerInfoModal({
 
   return (
     <Modal
-      title={title}
+      title={title ?? t('Provider Info')}
       isOpen={isOpen}
       onToggleModal={onClose}
       overlayClassName={overlayClassName}
@@ -109,13 +111,15 @@ export default function ProviderOwnerInfoModal({
       <div className={styles.scrollArea}>
         {providerUrl && (
           <div className={styles.providerUrlCard}>
-            <div className={styles.providerUrlLabel}>NODE URL</div>
+            <div className={styles.providerUrlLabel}>{t('NODE URL')}</div>
             <div className={styles.providerUrlValue}>{providerUrl}</div>
           </div>
         )}
 
         {isOwnerInfoLoading ? (
-          <p className={styles.modalDescription}>Loading owner info...</p>
+          <p className={styles.modalDescription}>
+            {t('Loading owner info...')}
+          </p>
         ) : ownerInfo && Object.keys(ownerInfo).length > 0 ? (
           <div className={styles.ownerInfoList}>
             {Object.entries(ownerInfo).map(([key, rawEntry]) => {
@@ -191,7 +195,9 @@ export default function ProviderOwnerInfoModal({
             })}
           </div>
         ) : (
-          <p className={styles.modalDescription}>No owner info available.</p>
+          <p className={styles.modalDescription}>
+            {t('No owner info available.')}
+          </p>
         )}
       </div>
     </Modal>

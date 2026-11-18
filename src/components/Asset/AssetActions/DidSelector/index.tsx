@@ -3,6 +3,7 @@ import Modal from '@shared/atoms/Modal'
 import { ReactElement, useEffect, useState } from 'react'
 import styles from './index.module.css'
 import { SsiWalletDid } from 'src/@types/SsiWallet'
+import { useI18n } from '@context/I18n'
 
 export interface DidSelectorProps {
   showDialog: boolean
@@ -15,6 +16,7 @@ export interface DidSelectorProps {
 export function DidSelector(props: DidSelectorProps): ReactElement {
   const { showDialog, setShowDialog, acceptSelection, abortSelection, dids } =
     props
+  const { t } = useI18n()
   const [selectedDid, setSelectedDid] = useState<SsiWalletDid>()
 
   function handleAcceptSelection() {
@@ -44,7 +46,7 @@ export function DidSelector(props: DidSelectorProps): ReactElement {
 
   return (
     <Modal
-      title="DID Selector"
+      title={t('DID Selector')}
       isOpen={showDialog}
       onToggleModal={handleAbortSelection}
       shouldCloseOnOverlayClick
@@ -56,7 +58,7 @@ export function DidSelector(props: DidSelectorProps): ReactElement {
           htmlFor="dids"
           className={`${styles.label} ${styles.marginBottom2}`}
         >
-          Choose your DID:
+          {t('Choose your DID:')}
         </label>
 
         <select
@@ -83,7 +85,7 @@ export function DidSelector(props: DidSelectorProps): ReactElement {
             className={`${styles.abortButton}`}
             onClick={handleAbortSelection}
           >
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             type="button"
@@ -93,7 +95,7 @@ export function DidSelector(props: DidSelectorProps): ReactElement {
             onClick={handleAcceptSelection}
             disabled={!selectedDid}
           >
-            Confirm
+            {t('Confirm')}
           </Button>
         </div>
       </div>

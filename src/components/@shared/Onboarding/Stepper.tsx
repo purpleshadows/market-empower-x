@@ -6,6 +6,7 @@ import { NavigationDirections } from '.'
 import { toast } from 'react-toastify'
 import { useAccount, useChainId, usePublicClient } from 'wagmi'
 import { getErrorMessage } from '@utils/onboarding'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -25,6 +26,7 @@ export default function Stepper({
   const { address: accountId } = useAccount()
   const web3Provider = usePublicClient()
   const chainId = useChainId()
+  const { t } = useI18n()
 
   const getNavigationDirection = (
     currentStep: number,
@@ -38,11 +40,13 @@ export default function Stepper({
   const handleClick = (newStep: number) => {
     if (newStep === stepLabels.length - 1 && !onboardingCompleted) {
       toast.error(
-        getErrorMessage({
-          accountId,
-          web3Provider: !!web3Provider,
-          networkId: chainId
-        })
+        t(
+          getErrorMessage({
+            accountId,
+            web3Provider: !!web3Provider,
+            networkId: chainId
+          })
+        )
       )
       return
     }
@@ -68,7 +72,7 @@ export default function Stepper({
               className={styles.title}
               onClick={() => handleClick(i)}
             >
-              {label}
+              {t(label)}
             </Button>
           </li>
         ))}

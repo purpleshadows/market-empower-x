@@ -4,6 +4,7 @@ import {
   CredentialAddressBased,
   CredentialPolicyBased
 } from 'src/@types/ddo/Credentials'
+import { msg } from '@utils/i18n'
 
 export function getCredentialAddressValue(
   value: AddressCredentialValue
@@ -22,11 +23,14 @@ interface ServiceCredentials {
   credentials?: Credential
 }
 
-export const SSI_POLICY_UNSUPPORTED_MESSAGE =
+// English; shown with t(...) by AssetActions.
+export const SSI_POLICY_UNSUPPORTED_MESSAGE = msg(
   'The asset has SSI policies defined and cannot be consumed through this marketplace.'
+)
 
-export const SSI_NODE_UNSUPPORTED_MESSAGE =
+export const SSI_NODE_UNSUPPORTED_MESSAGE = msg(
   'The asset is encrypted on a node that performs SSI validation and cannot be consumed through this marketplace.'
+)
 
 export function isCredentialAddressBased(
   credential: CredentialAddressBased | CredentialPolicyBased

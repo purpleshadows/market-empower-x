@@ -4,10 +4,12 @@ import Head from 'next/head'
 import Button from '@shared/atoms/Button'
 import content from '../../content/pages/404.json'
 import { useRouter } from 'next/router'
+import { useI18n } from '@context/I18n'
 
 export default function Page404(): ReactElement {
   const router = useRouter()
-  const { title, description, actions } = content
+  const { tc } = useI18n()
+  const { title, description, actions } = tc(content)
 
   return (
     <>

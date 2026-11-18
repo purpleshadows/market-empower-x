@@ -5,6 +5,7 @@ import cleanupContentType from '@utils/cleanupContentType'
 import Badge from '@shared/atoms/Badge'
 import ChevronDown from '@images/chevron_down.svg'
 import styles from './SampleFilesDropdown.module.css'
+import { useI18n } from '@context/I18n'
 
 interface SampleFile {
   url: string
@@ -37,6 +38,7 @@ export default function SampleFilesDropdown({
   assetLinks,
   services = []
 }: SampleFilesDropdownProps): ReactElement | null {
+  const { t } = useI18n()
   const [isExpanded, setIsExpanded] = useState(false)
 
   const sampleFiles = useMemo(() => {
@@ -63,7 +65,8 @@ export default function SampleFilesDropdown({
               url,
               name: extractFileNameFromUrl(url),
               type: 'url',
-              serviceName: service.name || `Service ${index + 1}`,
+              serviceName:
+                service.name || t('Service {number}', { number: index + 1 }),
               source: 'service',
               serviceIndex: index + 1
             })
@@ -73,7 +76,7 @@ export default function SampleFilesDropdown({
     })
 
     return files
-  }, [assetLinks, services])
+  }, [assetLinks, services, t])
 
   const groupedFiles = useMemo(() => {
     const assetFiles = sampleFiles.filter((f) => f.source === 'asset')
@@ -99,8 +102,9 @@ export default function SampleFilesDropdown({
         onClick={() => setIsExpanded((current) => !current)}
       >
         <span className={styles.toggleText}>
-          {isExpanded ? 'Hide sample files' : 'Show sample files'} ({totalFiles}
-          )
+          {isExpanded
+            ? t('Hide sample files ({count})', { count: totalFiles })
+            : t('Show sample files ({count})', { count: totalFiles })}
         </span>
         <ChevronDown className={styles.chevron} aria-hidden="true" />
       </button>
@@ -111,7 +115,9 @@ export default function SampleFilesDropdown({
             {groupedFiles.assetFiles.length > 0 && (
               <>
                 <li className={styles.groupHeader}>
-                  <span className={styles.groupTitle}>Asset Sample Data</span>
+                  <span className={styles.groupTitle}>
+                    {t('Asset Sample Data')}
+                  </span>
                 </li>
                 {groupedFiles.assetFiles.map((file, index) => (
                   <li
@@ -131,7 +137,10 @@ export default function SampleFilesDropdown({
                     </div>
 
                     <div className={styles.documentMeta}>
-                      <Badge label="SAMPLE" className={styles.fileTypePill} />
+                      <Badge
+                        label={t('SAMPLE')}
+                        className={styles.fileTypePill}
+                      />
                     </div>
                   </li>
                 ))}
@@ -147,7 +156,8 @@ export default function SampleFilesDropdown({
                 {Object.entries(
                   groupedFiles.serviceFiles.reduce((acc, file) => {
                     const key =
-                      file.serviceName || `Service ${file.serviceIndex}`
+                      file.serviceName ||
+                      t('Service {number}', { number: file.serviceIndex })
                     if (!acc[key]) acc[key] = []
                     acc[key].push(file)
                     return acc
@@ -156,7 +166,7 @@ export default function SampleFilesDropdown({
                   <li key={serviceName} className={styles.serviceGroup}>
                     <div className={styles.groupHeader}>
                       <span className={styles.groupTitle}>
-                        {serviceName} Sample Data
+                        {t('{service} Sample Data', { service: serviceName })}
                       </span>
                     </div>
                     <ul className={styles.subList}>
@@ -179,7 +189,7 @@ export default function SampleFilesDropdown({
 
                           <div className={styles.documentMeta}>
                             <Badge
-                              label="SAMPLE"
+                              label={t('SAMPLE')}
                               className={styles.fileTypePill}
                             />
                           </div>

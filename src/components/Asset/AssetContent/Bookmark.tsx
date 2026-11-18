@@ -2,6 +2,7 @@ import { useUserPreferences } from '@context/UserPreferences'
 import { ReactElement } from 'react'
 import styles from './Bookmark.module.css'
 import BookmarkIcon from '@images/bookmark.svg'
+import { useI18n } from '@context/I18n'
 
 export default function Bookmark({
   did,
@@ -10,6 +11,7 @@ export default function Bookmark({
   did: string
   className?: string
 }): ReactElement {
+  const { t } = useI18n()
   const { bookmarks, addBookmark, removeBookmark } = useUserPreferences()
   const isBookmarked = bookmarks && bookmarks?.includes(did)
 
@@ -25,8 +27,8 @@ export default function Bookmark({
       }`}
       data-tooltip={
         isBookmarked
-          ? 'Asset is Bookmarked, Click to Remove'
-          : 'Click to Add in Bookmarks'
+          ? t('Asset is Bookmarked, Click to Remove')
+          : t('Click to Add in Bookmarks')
       }
     >
       <BookmarkIcon />

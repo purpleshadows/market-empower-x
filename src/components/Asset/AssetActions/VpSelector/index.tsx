@@ -10,6 +10,7 @@ import { Asset } from 'src/@types/Asset'
 import { Service } from 'src/@types/ddo/Service'
 import Button from '@shared/atoms/Button'
 import Modal from '@shared/atoms/Modal'
+import { useI18n } from '@context/I18n'
 
 export interface VpSelectorProps {
   showDialog: boolean
@@ -31,6 +32,7 @@ interface VpFieldProps {
 
 function VpField(props: VpFieldProps): ReactElement {
   const { credential, checked, index, onChange } = props
+  const { t } = useI18n()
   const maxLength = 60
 
   function DataView({
@@ -70,7 +72,7 @@ function VpField(props: VpFieldProps): ReactElement {
         </div>
         <div className={styles.fieldData}>
           <div className={styles.fieldNames}>
-            <div>Id</div>
+            <div>{t('Id')}</div>
             {Object.keys(credential?.parsedDocument?.credentialSubject || {})
               .sort((key1, key2) => key1.localeCompare(key2))
               .map((key) => (
@@ -125,6 +127,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
     asset,
     service
   } = props
+  const { t } = useI18n()
   const [selections, setSelections] = useState<boolean[]>([])
   const credentialCount = ssiVerifiableCredentials?.length || 0
   const allSelected =
@@ -174,7 +177,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
 
   return (
     <Modal
-      title="Verifiable Credentials to present"
+      title={t('Verifiable Credentials to present')}
       isOpen={showDialog}
       onToggleModal={handleAbortSelection}
       shouldCloseOnOverlayClick
@@ -183,8 +186,10 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
     >
       <div className={`${styles.panelColumn} ${styles.width100p}`}>
         <div className={styles.dataInfo}>
-          Asset: {asset.credentialSubject.metadata.name}, Service:{' '}
-          {service.name}
+          {t('Asset: {asset}, Service: {service}', {
+            asset: asset.credentialSubject.metadata.name,
+            service: service.name
+          })}
         </div>
 
         {(() => {
@@ -204,7 +209,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
 
           return minCount ? (
             <span>
-              <strong>Minimum credentials required:</strong> {minCount}
+              <strong>{t('Minimum credentials required:')}</strong> {minCount}
             </span>
           ) : null
         })()}
@@ -236,7 +241,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
                 className={styles.selectAllButton}
                 onClick={handleToggleAll}
               >
-                {allSelected ? 'Deselect all' : 'Select all'}
+                {allSelected ? t('Deselect all') : t('Select all')}
               </Button>
             </div>
           )}
@@ -245,7 +250,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
             style="secondary"
             onClick={handleAbortSelection}
           >
-            Close
+            {t('Close')}
           </Button>
           <Button
             type="button"
@@ -253,7 +258,7 @@ export function VpSelector(props: VpSelectorProps): ReactElement {
             onClick={handleAcceptSelection}
             disabled={selections.length === 0 || !selections.some(Boolean)}
           >
-            Accept
+            {t('Accept')}
           </Button>
         </div>
       </div>

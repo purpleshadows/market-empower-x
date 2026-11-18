@@ -7,6 +7,7 @@ import SearchSection from '@shared/SearchSection'
 import StatusTag from '../../../atoms/StatusTag'
 import Button from '../../../atoms/Button'
 import ProviderOwnerInfoModal from '@shared/ProviderOwnerInfoModal'
+import { useI18n } from '@context/I18n'
 
 export interface EnvironmentSelectionEnvironment extends ComputeEnvironment {
   checked?: boolean
@@ -89,6 +90,7 @@ export default function EnvironmentSelection({
     | ((value: string) => void)
     | ((e: ChangeEvent<HTMLInputElement>) => void)
 }): JSX.Element {
+  const { t } = useI18n()
   const [searchValue, setSearchValue] = useState('')
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false)
 
@@ -224,7 +226,7 @@ export default function EnvironmentSelection({
       </div>
 
       <ProviderOwnerInfoModal
-        title="Node Owner Info"
+        title={t('Node Owner Info')}
         isOpen={isInfoModalOpen}
         providerUrl={nodeUrl}
         overlayClassName={styles.infoModalOverlay}

@@ -3,17 +3,19 @@ import { useAccount, useSwitchChain } from 'wagmi'
 import Button from '@shared/atoms/Button'
 import NetworkName from '@shared/NetworkName'
 import styles from './NetworkItem.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function NetworkItem({
   chainId
 }: {
   chainId: number
 }): ReactElement {
+  const { t } = useI18n()
   const { chainId: connectedChainId } = useAccount()
   const { switchChain, switchChainAsync, isPending } = useSwitchChain()
 
   const isConnected = connectedChainId === chainId
-  const buttonLabel = isConnected ? 'Connected' : 'Connect'
+  const buttonLabel = isConnected ? t('Connected') : t('Connect')
   const buttonClassName = isConnected
     ? `${styles.connectButton} ${styles.connectedButton}`
     : styles.connectButton

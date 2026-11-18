@@ -2,9 +2,18 @@ import { ReactElement, useState } from 'react'
 import styles from './ServiceCard.module.css'
 import { Service } from 'src/@types/ddo/Service'
 import ServiceTypeIcon from '@shared/ServiceTypeIcon'
-import { formatServiceTimeout } from '@utils/ddo'
+import { formatDurationLabel, formatServiceTimeout } from '@utils/ddo'
 import { assetStateToString, isAssetOrderableState } from '@utils/assetState'
 import { State } from 'src/@types/ddo/State'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
+import { assetStateLabel } from './assetStateLabel'
+
+// Service types are identifiers ('access', 'compute'); translate the shown text.
+const SERVICE_TYPE_LABELS: Record<string, string> = {
+  access: msg('access'),
+  compute: msg('compute')
+}
 
 export default function ServiceCard({
   service,
@@ -17,6 +26,7 @@ export default function ServiceCard({
   onClick: () => void
   isClickable?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
@@ -26,16 +36,25 @@ export default function ServiceCard({
   const description = service.description?.['@value']
   const stateLabel =
     service.state === State.EndOfLife
-      ? 'End of life'
+      ? t('End of life')
       : service.state === State.OrderingIsTemporaryDisabled
-      ? 'Ordering temporarily disabled'
-      : assetStateToString(service.state) || 'Unknown'
+      ? t('Ordering temporarily disabled')
+      : assetStateLabel(assetStateToString(service.state)) || t('Unknown')
   const disabledMessage =
     service.state === State.EndOfLife
-      ? 'This service has reached its end of life and cannot be ordered.'
+      ? t('This service has reached its end of life and cannot be ordered.')
       : service.state === State.OrderingIsTemporaryDisabled
-      ? 'Ordering is temporarily disabled for this service. Please try again later.'
+      ? t(
+          'Ordering is temporarily disabled for this service. Please try again later.'
+        )
       : undefined
+  const timeoutLabel = formatDurationLabel(
+    formatServiceTimeout(service.timeout),
+    t
+  )
+  const typeLabel = SERVICE_TYPE_LABELS[service.type]
+    ? t(SERVICE_TYPE_LABELS[service.type])
+    : service.type
 
   return (
     <div
@@ -56,10 +75,12 @@ export default function ServiceCard({
         opacity: clickable ? 1 : 0.5
       }}
     >
-      <span className={styles.serviceTitle}>{service.name || 'Unknown'} </span>
+      <span className={styles.serviceTitle}>
+        {service.name || t('Unknown')}{' '}
+      </span>
       <br />
       <div className={styles.descriptionWrapper}>
-        <span className={styles.title}>Description: </span>
+        <span className={styles.title}>{t('Description:')} </span>
         {description ? (
           <>
             <span
@@ -82,30 +103,30 @@ export default function ServiceCard({
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
               >
-                {expanded ? 'Show less' : 'Show more'}
+                {expanded ? t('Show less') : t('Show more')}
               </button>
             )}
           </>
         ) : (
           <span className={styles.serviceDescriptionPlaceholder}>
-            No description available.
+            {t('No description available.')}
           </span>
         )}
       </div>
-      <span className={styles.title}>State: </span>
+      <span className={styles.title}>{t('State:')} </span>
       <span>{stateLabel}</span>
       <br />
       <div className={styles.typeRow}>
-        <span className={styles.title}>Type: </span>
+        <span className={styles.title}>{t('Type:')} </span>
         <span className={styles.access}>
           <ServiceTypeIcon type={service.type} className={styles.typeIcon} />
-          {service.type}
+          {typeLabel}
         </span>
       </div>
-      <span className={styles.title}>Timeout: </span>
-      <span>{formatServiceTimeout(service.timeout)}</span>
+      <span className={styles.title}>{t('Timeout:')} </span>
+      <span>{timeoutLabel}</span>
       <br />
-      <span className={styles.title}>Price: </span>
+      <span className={styles.title}>{t('Price:')} </span>
       {accessDetails.type === 'fixed' ? (
         <>
           {accessDetails.price}{' '}
@@ -114,7 +135,7 @@ export default function ServiceCard({
           </span>
         </>
       ) : (
-        <span className={styles.free}>free</span>
+        <span className={styles.free}>{t('free')}</span>
       )}
       <br />
       {disabledMessage && (
@@ -133,7 +154,7 @@ export default function ServiceCard({
             cursor: clickable ? 'pointer' : 'not-allowed'
           }}
         >
-          Select
+          {t('Select')}
         </button>
       </div>
     </div>

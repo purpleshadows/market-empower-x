@@ -1,6 +1,7 @@
 import { ReactElement, ChangeEvent } from 'react'
 import SearchIcon from '@images/search.svg'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface SearchSectionProps {
   placeholder?: string
@@ -10,11 +11,12 @@ interface SearchSectionProps {
 }
 
 export default function SearchSection({
-  placeholder = 'Search by title, datatoken, or DID...',
+  placeholder,
   value,
   onChange,
   disabled = false
 }: SearchSectionProps): ReactElement {
+  const { t } = useI18n()
   function handleSearchInput(e: ChangeEvent<HTMLInputElement>) {
     onChange(e.target.value)
   }
@@ -24,7 +26,7 @@ export default function SearchSection({
       <input
         type="search"
         name="search"
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('Search by title, datatoken, or DID...')}
         value={value}
         onChange={handleSearchInput}
         className={styles.search}
@@ -37,7 +39,7 @@ export default function SearchSection({
           disabled={disabled}
         >
           <SearchIcon className={styles.searchIcon} />
-          <span className={styles.searchButtonText}>Search</span>
+          <span className={styles.searchButtonText}>{t('Search')}</span>
         </button>
       </div>
     </div>

@@ -13,6 +13,7 @@ import BitpandaIcon from '@images/exchanges/bitpanda.svg'
 import OKXIcon from '@images/exchanges/okx.svg'
 import CoinbaseIcon from '@images/exchanges/coinbase.svg'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 const EXCHANGE_ICONS: Record<string, any> = {
   Kraken: KrakenIcon,
@@ -158,27 +159,31 @@ const ExchangeIcon = ({
   )
 }
 
-const FaucetLink = ({ label, url, icon }: FaucetLinkType): ReactElement => (
-  <div className={styles.row}>
-    <TokenIcon icon={icon} label={label} />
-    <div className={styles.linkContainer}>
-      {url ? (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.link}
-        >
-          {label}
-        </a>
-      ) : (
-        <span className={styles.disabled}>
-          {label} <small className={styles.comingSoon}>(coming soon)</small>
-        </span>
-      )}
+const FaucetLink = ({ label, url, icon }: FaucetLinkType): ReactElement => {
+  const { t } = useI18n()
+  return (
+    <div className={styles.row}>
+      <TokenIcon icon={icon} label={label} />
+      <div className={styles.linkContainer}>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.link}
+          >
+            {label}
+          </a>
+        ) : (
+          <span className={styles.disabled}>
+            {label}{' '}
+            <small className={styles.comingSoon}>{t('(coming soon)')}</small>
+          </span>
+        )}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 const ExchangeLink = ({
   name,
@@ -209,46 +214,49 @@ const TestnetView = ({
 }: {
   network: NetworkFaucets
   body: string
-}): ReactElement => (
-  <div className={styles.testnetContainer}>
-    <p className={styles.mainnetNote}>{body}</p>
-    <div className={styles.faucetGroups}>
-      {network.gas && (
-        <details className={styles.dropdown} open>
-          <summary className={styles.summary}>
-            <div className={styles.summaryLabel}>
-              <span className={styles.emoji}>⛽</span>
-              <span>Gas Faucets</span>
+}): ReactElement => {
+  const { t } = useI18n()
+  return (
+    <div className={styles.testnetContainer}>
+      <p className={styles.mainnetNote}>{body}</p>
+      <div className={styles.faucetGroups}>
+        {network.gas && (
+          <details className={styles.dropdown} open>
+            <summary className={styles.summary}>
+              <div className={styles.summaryLabel}>
+                <span className={styles.emoji}>⛽</span>
+                <span>{t('Gas Faucets')}</span>
+              </div>
+              <div className={styles.chevron} />
+            </summary>
+            <div className={styles.content}>
+              {network.gas.map((faucet) => (
+                <FaucetLink key={faucet.label} {...faucet} />
+              ))}
             </div>
-            <div className={styles.chevron} />
-          </summary>
-          <div className={styles.content}>
-            {network.gas.map((faucet) => (
-              <FaucetLink key={faucet.label} {...faucet} />
-            ))}
-          </div>
-        </details>
-      )}
+          </details>
+        )}
 
-      {network.tokens && (
-        <details className={styles.dropdown} open>
-          <summary className={styles.summary}>
-            <div className={styles.summaryLabel}>
-              <span className={styles.emoji}>🪙</span>
-              <span>Token Faucets</span>
+        {network.tokens && (
+          <details className={styles.dropdown} open>
+            <summary className={styles.summary}>
+              <div className={styles.summaryLabel}>
+                <span className={styles.emoji}>🪙</span>
+                <span>{t('Token Faucets')}</span>
+              </div>
+              <div className={styles.chevron} />
+            </summary>
+            <div className={styles.content}>
+              {network.tokens.map((token) => (
+                <FaucetLink key={token.label} {...token} />
+              ))}
             </div>
-            <div className={styles.chevron} />
-          </summary>
-          <div className={styles.content}>
-            {network.tokens.map((token) => (
-              <FaucetLink key={token.label} {...token} />
-            ))}
-          </div>
-        </details>
-      )}
+          </details>
+        )}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 const MainnetView = ({ content }: { content: any }): ReactElement => (
   <div className={styles.mainnetContainer}>
@@ -270,7 +278,9 @@ export default function Faucet(): ReactElement {
   const network = chainId ? FAUCETS_BY_CHAIN[chainId] : undefined
 
   const isMainnet = network && !network.isTestnet
-  const stepContent = isMainnet ? content.mainnet : content.testnet
+  const { t, tc } = useI18n()
+  const translated = tc(content)
+  const stepContent = isMainnet ? translated.mainnet : translated.testnet
   const { title, subtitle, body } = stepContent
 
   return (
@@ -281,14 +291,14 @@ export default function Faucet(): ReactElement {
         {!network && (
           <div className={styles.errorContainer}>
             <p className={styles.error}>
-              ❌ Please connect to a supported network.
+              {t('❌ Please connect to a supported network.')}
             </p>
           </div>
         )}
 
         {network?.isTestnet && <TestnetView network={network} body={body} />}
 
-        {isMainnet && <MainnetView content={content.mainnet} />}
+        {isMainnet && <MainnetView content={translated.mainnet} />}
       </div>
     </div>
   )

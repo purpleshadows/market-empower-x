@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { isBrowser } from '@utils/index'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { DatasetSchema } from './DatasetSchema'
+import { useI18n } from '@context/I18n'
 
 export default function Seo({
   title,
@@ -15,6 +16,7 @@ export default function Seo({
   uri: string
 }): ReactElement {
   const { siteContent } = useMarketMetadata()
+  const { locale } = useI18n()
 
   // Remove trailing slash from all URLs
   const canonical = `${siteContent?.siteUrl}${uri}`.replace(/\/$/, '')
@@ -30,7 +32,7 @@ export default function Seo({
 
   return (
     <Head>
-      <html lang="en" />
+      <html lang={locale} />
 
       <title>{pageTitle}</title>
 

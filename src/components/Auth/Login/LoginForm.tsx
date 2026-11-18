@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useAuth } from '@hooks/useAuth'
+import { useI18n } from '@context/I18n'
 import { authConfig } from '../../../config/auth.config'
-import { authLoginCopy } from '../constants'
+import { authLoginCopy, siteTitle } from '../constants'
 import { SsoIcon } from '../SsoIcons'
 import styles from './LoginForm.module.css'
 
 export default function LoginForm() {
   const { beginOidcFlow } = useAuth()
+  const { t } = useI18n()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleOIDCLogin = async () => {
@@ -23,8 +25,8 @@ export default function LoginForm() {
   return (
     <div>
       <div className={styles.formHeader}>
-        <h2 className={styles.title}>{authLoginCopy.title}</h2>
-        <p className={styles.subtitle}>{authLoginCopy.subtitle}</p>
+        <h2 className={styles.title}>{t(authLoginCopy.title)}</h2>
+        <p className={styles.subtitle}>{t(authLoginCopy.subtitle)}</p>
       </div>
 
       <div className={styles.socialButtons}>
@@ -40,8 +42,8 @@ export default function LoginForm() {
               <SsoIcon variant="building_key" className={styles.icon} />
               <span>
                 {isSubmitting
-                  ? authLoginCopy.ssoLoadingLabel
-                  : authLoginCopy.ssoLabel}
+                  ? t(authLoginCopy.ssoLoadingLabel)
+                  : t(authLoginCopy.ssoLabel, { siteTitle })}
               </span>
             </span>
           </button>

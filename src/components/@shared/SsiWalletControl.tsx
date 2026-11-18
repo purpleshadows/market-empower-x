@@ -32,6 +32,7 @@ import {
   SsiWalletDesc,
   SsiWalletDid
 } from 'src/@types/SsiWallet'
+import { useI18n } from '@context/I18n'
 
 interface SsiWalletControlProps {
   styles: Record<string, string>
@@ -65,6 +66,7 @@ export default function SsiWalletControl({
   walletRequiredMessage,
   showConnectedToast = false
 }: SsiWalletControlProps): ReactElement {
+  const { t } = useI18n()
   const {
     sessionToken,
     setSessionToken,
@@ -200,7 +202,7 @@ export default function SsiWalletControl({
     }
 
     if (!walletClient) {
-      toast.error('Wallet signer not available')
+      toast.error(t('Wallet signer not available'))
       return { success: false as const, session: undefined }
     }
 
@@ -223,7 +225,7 @@ export default function SsiWalletControl({
       const nextSession = await connectToWallet(walletClient)
       setSessionToken(nextSession)
       if (showConnectedToast) {
-        toast.success('SSI Wallet Connected')
+        toast.success(t('SSI Wallet Connected'))
       }
 
       return { success: true as const, session: nextSession }
@@ -231,7 +233,7 @@ export default function SsiWalletControl({
       setSessionToken(undefined)
       LoggerInstance.error('SSI connect error:', error)
       const message =
-        error instanceof Error ? error.message : 'SSI connection failed'
+        error instanceof Error ? t(error.message) : t('SSI connection failed')
       toast.error(message)
       return { success: false as const, session: undefined }
     }
@@ -242,7 +244,8 @@ export default function SsiWalletControl({
     ensureAllowedChainForSsi,
     sessionToken,
     setSessionToken,
-    showConnectedToast
+    showConnectedToast,
+    t
   ])
 
   const runWhileBusy = useCallback(
@@ -271,10 +274,10 @@ export default function SsiWalletControl({
         setShowDialog(true)
       } catch (error) {
         LoggerInstance.error(error)
-        toast.error('Failed to load SSI data')
+        toast.error(t('Failed to load SSI data'))
       }
     })
-  }, [runWhileBusy, reconnectSession, fetchWallets, fetchDids, fetchKeys])
+  }, [runWhileBusy, reconnectSession, fetchWallets, fetchDids, fetchKeys, t])
 
   const handleConnectClick = useCallback(async () => {
     await runWhileBusy(async () => {
@@ -323,8 +326,8 @@ export default function SsiWalletControl({
     ssiWalletCache.clearCredentials()
     setCachedCredentials([])
     clearVerifierSessionCache()
-    toast.info('SSI wallet cache cleared')
-  }, [ssiWalletCache, setCachedCredentials, clearVerifierSessionCache])
+    toast.info(t('SSI wallet cache cleared'))
+  }, [ssiWalletCache, setCachedCredentials, clearVerifierSessionCache, t])
 
   if (!appConfig.ssiEnabled) {
     return <></>
@@ -333,7 +336,7 @@ export default function SsiWalletControl({
   return (
     <>
       <Modal
-        title="SSI Wallets & Keys"
+        title={t('SSI Wallets & Keys')}
         isOpen={showDialog}
         onToggleModal={() => setShowDialog(false)}
         shouldCloseOnOverlayClick={false}
@@ -341,12 +344,12 @@ export default function SsiWalletControl({
       >
         <div className={styles.panelColumn}>
           <div className={styles.marginBottom1}>
-            <label>SSI Wallet URL:</label>
+            <label>{t('SSI Wallet URL:')}</label>
             <div className={styles.inputField}>{getSsiWalletApi()}</div>
           </div>
 
           <label htmlFor="ssiWallets" className={styles.marginBottom7px}>
-            Choose your wallet:
+            {t('Choose your wallet:')}
           </label>
           <select
             value={selectedWallet?.id}
@@ -362,7 +365,7 @@ export default function SsiWalletControl({
           </select>
 
           <label htmlFor="ssiDids" className={styles.marginBottom7px}>
-            Choose the Publisher&apos;s DID:
+            {t("Choose the Publisher's DID:")}
           </label>
           <select
             value={selectedDid}
@@ -378,7 +381,7 @@ export default function SsiWalletControl({
           </select>
 
           <label htmlFor="ssiKeys" className={styles.marginBottom7px}>
-            Choose your signing key:
+            {t('Choose your signing key:')}
           </label>
           <select
             value={selectedKey?.keyId.id}
@@ -399,7 +402,7 @@ export default function SsiWalletControl({
 
           {safeCachedCredentials.length > 0 ? (
             <div className={styles.marginBottom2}>
-              <label>Cached Credentials:</label>
+              <label>{t('Cached Credentials:')}</label>
               <ul className={styles.list}>
                 {safeCachedCredentials.map((credential, index) => (
                   <li
@@ -422,7 +425,7 @@ export default function SsiWalletControl({
               className={`${styles.width100p} ${styles.closeButton}`}
               onClick={() => setShowDialog(false)}
             >
-              Close
+              {t('Close')}
             </Button>
             <Button
               style="primary"
@@ -430,7 +433,7 @@ export default function SsiWalletControl({
               className={`${styles.width100p} ${styles.resetButton} ${styles.marginBottom1}`}
               onClick={handleResetWalletCache}
             >
-              Reset Wallet Cache
+              {t('Reset Wallet Cache')}
             </Button>
           </div>
         </div>
@@ -445,8 +448,8 @@ export default function SsiWalletControl({
         disabled={isSsiBusy}
         aria-label={
           isConnectedWithSession
-            ? 'Open SSI wallet selector'
-            : 'Connect to SSI wallet'
+            ? t('Open SSI wallet selector')
+            : t('Connect to SSI wallet')
         }
       >
         <span className={styles.text}>SSI</span>

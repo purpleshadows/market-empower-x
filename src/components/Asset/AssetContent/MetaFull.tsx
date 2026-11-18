@@ -11,8 +11,11 @@ import { safeExternalWebUrl } from '@utils/url'
 import AdditionalLicenseFiles from './AdditionalLicenseFiles'
 import MetaLinks from './MetaLinks'
 import TruncatedMetaValue from './TruncatedMetaValue'
+import { assetStateLabel } from './assetStateLabel'
+import { useI18n } from '@context/I18n'
 
 export default function MetaFull({ ddo }: { ddo: Asset }): ReactElement {
+  const { t } = useI18n()
   const { isInPurgatory, assetState, asset } = useAsset()
   const credentialSubject = ddo?.credentialSubject
   const metadata = credentialSubject?.metadata
@@ -50,18 +53,18 @@ export default function MetaFull({ ddo }: { ddo: Asset }): ReactElement {
       <div className={styles.metaFull}>
         {!isInPurgatory && metadata?.author && (
           <span className={styles.dataAuther}>
-            <MetaItem title="Data Author" content={metadata.author} />
+            <MetaItem title={t('Data Author')} content={metadata.author} />
           </span>
         )}
         {metadata?.copyrightHolder && (
           <MetaItem
-            title="Copyright Holder"
+            title={t('Copyright Holder')}
             content={metadata.copyrightHolder}
           />
         )}
         {metadata?.providedBy && (
           <MetaItem
-            title="Provided By"
+            title={t('Provided By')}
             content={
               <a
                 href={safeExternalWebUrl(metadata.providedBy)}
@@ -74,29 +77,32 @@ export default function MetaFull({ ddo }: { ddo: Asset }): ReactElement {
           />
         )}
         <MetaItem
-          title="Owner"
+          title={t('Owner')}
           content={<Publisher account={ddo?.indexedMetadata?.nft?.owner} />}
         />
         {publisherDid && (
           <MetaItem
-            title="Publisher DID"
+            title={t('Publisher DID')}
             content={
               <TruncatedMetaValue value={publisherDid} start={12} end={12} />
             }
           />
         )}
         {effectiveAssetState !== 'Active' && (
-          <MetaItem title="Asset State" content={effectiveAssetState} />
+          <MetaItem
+            title={t('Asset State')}
+            content={assetStateLabel(effectiveAssetState)}
+          />
         )}
         {paymentCollector &&
           paymentCollector !== ddo?.indexedMetadata?.nft?.owner && (
             <MetaItem
-              title="Revenue Sent To"
+              title={t('Revenue Sent To')}
               content={<Publisher account={paymentCollector} />}
             />
           )}
         {metadata?.type === 'algorithm' && dockerImage && (
-          <MetaItem title="Docker Image" content={dockerImage} />
+          <MetaItem title={t('Docker Image')} content={dockerImage} />
         )}
       </div>
 
@@ -104,7 +110,7 @@ export default function MetaFull({ ddo }: { ddo: Asset }): ReactElement {
 
       <div className={styles.licenseRow}>
         <Label htmlFor="license">
-          <span className={styles.licenceTitle}>License</span>
+          <span className={styles.licenceTitle}>{t('License')}</span>
         </Label>
         {primaryLicenseMirror?.type === 'url' && primaryLicenseMirror?.url ? (
           <a
@@ -116,13 +122,13 @@ export default function MetaFull({ ddo }: { ddo: Asset }): ReactElement {
           </a>
         ) : (
           <IpfsRemoteSource
-            noDocumentLabel="No license document available"
+            noDocumentLabel={t('No license document available')}
             remoteSource={primaryLicenseMirror}
             name={primaryLicenseDocument?.name}
           />
         )}
         <AdditionalLicenseFiles licenseDocuments={license?.licenseDocuments} />
-        <MetaItem title="OE Node" content={oeNode || 'Not available'} />
+        <MetaItem title={t('OE Node')} content={oeNode || t('Not available')} />
       </div>
     </>
   ) : null

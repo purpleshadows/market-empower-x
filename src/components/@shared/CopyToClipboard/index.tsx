@@ -1,6 +1,7 @@
 import { ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 import { copyTextToClipboard } from '@utils/clipboard'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 type CopyToClipboardProps = {
   value: string
@@ -22,8 +23,9 @@ export function CopyToClipboard({
   className,
   textClassName,
   showCopyButton = false,
-  copyButtonLabel = 'Copy'
+  copyButtonLabel
 }: CopyToClipboardProps): ReactElement {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const timerRef = useRef<number | null>(null)
 
@@ -49,7 +51,7 @@ export function CopyToClipboard({
         type="button"
         className={`${styles.textButton} ${textClassName || ''}`}
         onClick={handleCopy}
-        title="Copy"
+        title={t('Copy')}
       >
         <span className={styles.text}>{displayText}</span>
       </button>
@@ -59,12 +61,12 @@ export function CopyToClipboard({
           className={styles.copyButton}
           onClick={handleCopy}
         >
-          {copyButtonLabel}
+          {copyButtonLabel ?? t('Copy')}
         </button>
       )}
       {copied && (
         <span className={styles.badge}>
-          <span>Copied!</span>
+          <span>{t('Copied!')}</span>
           <svg className={styles.spinner} viewBox="0 0 24 24">
             <circle className={styles.circle} cx="12" cy="12" r="10" />
           </svg>

@@ -3,6 +3,7 @@ import ReactPaginate from 'react-paginate'
 import styles from './index.module.css'
 import { PaginationProps } from './_types'
 import usePagination from './usePagination'
+import { useI18n } from '@context/I18n'
 
 export default function Pagination({
   totalPages,
@@ -11,6 +12,7 @@ export default function Pagination({
   rowCount,
   onChangePage
 }: PaginationProps): ReactElement {
+  const { t } = useI18n()
   const {
     changePage,
     displayedPageCount,
@@ -34,7 +36,7 @@ export default function Pagination({
         className={styles.control}
         onClick={() => changePage(0)}
         disabled={isFirstPage}
-        aria-label="First page"
+        aria-label={t('First page')}
       >
         {'<<'}
       </button>
@@ -44,7 +46,7 @@ export default function Pagination({
         className={styles.control}
         onClick={() => changePage(selectedPage - 1)}
         disabled={isFirstPage}
-        aria-label="Previous page"
+        aria-label={t('Previous page')}
       >
         {'<'}
       </button>
@@ -59,6 +61,17 @@ export default function Pagination({
         previousLabel={null}
         nextLabel={null}
         breakLabel="..."
+        previousAriaLabel={t('Previous page')}
+        nextAriaLabel={t('Next page')}
+        ariaLabelBuilder={(page, selected) =>
+          selected
+            ? t('Page {page} is your current page', { page })
+            : t('Page {page}', { page })
+        }
+        breakAriaLabels={{
+          forward: t('Jump forward'),
+          backward: t('Jump backward')
+        }}
         containerClassName={styles.pagination}
         pageLinkClassName={styles.number}
         activeLinkClassName={styles.current}
@@ -72,7 +85,7 @@ export default function Pagination({
         className={styles.control}
         onClick={() => changePage(selectedPage + 1)}
         disabled={isLastPage}
-        aria-label="Next page"
+        aria-label={t('Next page')}
       >
         {'>'}
       </button>
@@ -82,7 +95,7 @@ export default function Pagination({
         className={styles.control}
         onClick={() => changePage(displayedPageCount - 1)}
         disabled={isLastPage}
-        aria-label="Last page"
+        aria-label={t('Last page')}
       >
         {'>>'}
       </button>

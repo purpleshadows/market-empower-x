@@ -5,6 +5,7 @@ import useNetworkMetadata, {
   getNetworkDisplayName
 } from '@hooks/useNetworkMetadata'
 import { NetworkIcon } from './NetworkIcon'
+import { useI18n } from '@context/I18n'
 
 export default function NetworkName({
   networkId,
@@ -16,20 +17,23 @@ export default function NetworkName({
   className?: string
 }): ReactElement {
   const { networksList } = useNetworkMetadata()
+  const { t } = useI18n()
   const networkData = getNetworkDataById(networksList, networkId)
   const networkName = getNetworkDisplayName(
     networkData || ({ chainId: networkId } as EthereumListsChain)
   )
+  // 'Unknown' is the helper's fallback text, not a chain name
+  const shownName = networkName === 'Unknown' ? t('Unknown') : networkName
 
   return (
     <span
       className={`${styles.network} ${minimal ? styles.minimal : null} ${
         className || ''
       }`}
-      title={networkName}
+      title={shownName}
     >
       <NetworkIcon name={networkName} />
-      <span className={styles.name}>{networkName}</span>
+      <span className={styles.name}>{shownName}</span>
     </span>
   )
 }

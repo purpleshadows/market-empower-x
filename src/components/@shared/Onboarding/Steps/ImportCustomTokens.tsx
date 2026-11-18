@@ -10,9 +10,11 @@ import { tokenLogos } from '@components/Header/NetworkMenu/AddTokenList'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { getSupportedChainIds } from '../../../../../chains.config.cjs'
 import { getErrorMessage } from '@utils/onboarding'
+import { useI18n } from '@context/I18n'
 
 export default function ImportCustomTokens(): ReactElement {
-  const { title, subtitle, body, image }: OnboardingStep = content
+  const { t, tc } = useI18n()
+  const { title, subtitle, body, image }: OnboardingStep = tc(content)
 
   const { address: accountId } = useAccount()
   const web3Provider = usePublicClient()
@@ -44,11 +46,13 @@ export default function ImportCustomTokens(): ReactElement {
       setCompleted(true)
     } catch (error) {
       toast.error(
-        getErrorMessage({
-          accountId,
-          web3Provider: !!web3Provider,
-          networkId: chainId
-        })
+        t(
+          getErrorMessage({
+            accountId,
+            web3Provider: !!web3Provider,
+            networkId: chainId
+          })
+        )
       )
       if (error.message) console.error(error.message)
     } finally {
@@ -59,7 +63,7 @@ export default function ImportCustomTokens(): ReactElement {
   const actions = approvedBaseTokens
     ?.filter((token) => token.symbol.toLowerCase().includes('euro'))
     .map((token) => ({
-      buttonLabel: `Import ${token.symbol} Token`,
+      buttonLabel: t('Import {symbol} Token', { symbol: token.symbol }),
       buttonAction: async () => {
         await importCustomToken(
           web3Provider,
@@ -69,7 +73,9 @@ export default function ImportCustomTokens(): ReactElement {
           tokenLogos?.[token.symbol]?.url
         )
       },
-      successMessage: `Successfully imported ${token.symbol} test token`,
+      successMessage: t('Successfully imported {symbol} test token', {
+        symbol: token.symbol
+      }),
       loading,
       completed
     }))

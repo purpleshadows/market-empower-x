@@ -3,6 +3,7 @@ import { toast } from 'react-toastify'
 import { useAccount, useConfig, useConnect } from 'wagmi'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { pickPreferredChainId } from '@utils/wallet/chains'
+import { msg, translate } from '@utils/i18n'
 import {
   SIGNER_SERVER_CONNECTOR_ID,
   signerServerConnector
@@ -68,7 +69,9 @@ export function useSignerServerConnect() {
         const isHealthy = await checkSignerServerHealth()
         setIsConfigured(isHealthy)
         if (!isHealthy) {
-          throw new Error('Signer server is not available for this session.')
+          throw new Error(
+            msg('Signer server is not available for this session.')
+          )
         }
 
         if (
@@ -85,8 +88,11 @@ export function useSignerServerConnect() {
       } catch (error) {
         if (isConnectorAlreadyConnectedError(error)) return
 
+        // Known English messages are translated; others show as they come.
         toast.error(
-          error instanceof Error ? error.message : 'Signer server failed.'
+          error instanceof Error
+            ? translate(error.message)
+            : translate('Signer server failed.')
         )
       } finally {
         setIsConnecting(false)

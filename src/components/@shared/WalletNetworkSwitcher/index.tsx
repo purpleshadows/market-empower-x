@@ -9,8 +9,10 @@ import { useSwitchChain } from 'wagmi'
 import { useIsChainSupportedByConnector } from '@hooks/useDfnsWalletsByChain'
 import Button from '@shared/atoms/Button'
 import Tooltip from '@shared/atoms/Tooltip'
+import { useI18n } from '@context/I18n'
 
 export default function WalletNetworkSwitcher(): ReactElement {
+  const { t } = useI18n()
   const { asset } = useAsset()
   const { switchChain } = useSwitchChain()
   const { networksList } = useNetworkMetadata()
@@ -32,23 +34,24 @@ export default function WalletNetworkSwitcher(): ReactElement {
       <Tooltip
         content={
           isManagedSignerBlocked
-            ? reason
-            : `Click to switch your wallet to ${getNetworkDisplayName(
-                ddoNetworkData
-              )} network to interact with this asset.`
+            ? reason && t(reason)
+            : t(
+                'Click to switch your wallet to {network} network to interact with this asset.',
+                { network: getNetworkDisplayName(ddoNetworkData) }
+              )
         }
       >
         <Button
           style="gradient"
           onClick={handleSwitchChain}
           disabled={isManagedSignerBlocked}
-          title={isManagedSignerBlocked ? reason : undefined}
+          title={isManagedSignerBlocked && reason ? t(reason) : undefined}
         >
           {isManagedSignerBlocked
             ? isSignerServer
-              ? 'Unavailable on Signer Server'
-              : 'Unavailable on DFNS'
-            : 'Switch Network'}
+              ? t('Unavailable on Signer Server')
+              : t('Unavailable on DFNS')
+            : t('Switch Network')}
         </Button>
       </Tooltip>
     </div>

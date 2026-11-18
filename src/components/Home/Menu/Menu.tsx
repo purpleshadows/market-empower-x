@@ -9,8 +9,10 @@ import UserPreferences from '../../Header/UserPreferences'
 import AuthEntry from '../../Header/AuthEntry'
 import { useAuth } from '@hooks/useAuth'
 import { SsiWallet } from '../../Header/SsiWallet'
+import { useI18n } from '@context/I18n'
 
 export default function Menu(): ReactElement {
+  const { t } = useI18n()
   const { validatedSupportedChains } = useMarketMetadata()
   const { isAuthenticated, authEnabled } = useAuth()
   const canAccessWalletControls = !authEnabled || isAuthenticated
@@ -26,7 +28,11 @@ export default function Menu(): ReactElement {
         {canAccessWalletControls && <Wallet />}
         <AuthEntry
           authenticatedContent={
-            <SsiWallet walletRequiredMessage="You need to connect to your wallet first" />
+            <SsiWallet
+              walletRequiredMessage={t(
+                'You need to connect to your wallet first'
+              )}
+            />
           }
           loginClassName={styles.loginButton}
           buttonContentClassName={styles.buttonContent}

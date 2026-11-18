@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import appConfig from 'app.config.cjs'
 import { useAuth } from '@hooks/useAuth'
 import { useSsiWallet } from '@context/SsiWallet'
+import { useI18n } from '@context/I18n'
 import { toast } from 'react-toastify'
 import { clearPendingAuthMode } from '@utils/authFlow'
 import AuthLayout from '../AuthLayout'
@@ -18,6 +19,7 @@ export default function Login({ content, initialTab = 'login' }: LoginProps) {
   const { isAuthenticated, authEnabled } = useAuth()
   const { isConnected } = useAccount()
   const { sessionToken, isSsiStateHydrated } = useSsiWallet()
+  const { t } = useI18n()
   const router = useRouter()
   const { callbackUrl, error } = router.query
   const isSsiEnabled = appConfig.ssiEnabled
@@ -26,13 +28,13 @@ export default function Login({ content, initialTab = 'login' }: LoginProps) {
     if (error) {
       switch (error) {
         case 'access_denied':
-          toast.error('Access denied. Please try again.')
+          toast.error(t('Access denied. Please try again.'))
           break
         case 'auth_failed':
-          toast.error('Authentication failed. Please try again.')
+          toast.error(t('Authentication failed. Please try again.'))
           break
         default:
-          toast.error('Authentication error. Please try again.')
+          toast.error(t('Authentication error. Please try again.'))
       }
       const nextQuery = { ...router.query }
       delete nextQuery.error
@@ -46,7 +48,7 @@ export default function Login({ content, initialTab = 'login' }: LoginProps) {
         { shallow: true }
       )
     }
-  }, [error, router])
+  }, [error, router, t])
 
   useEffect(() => {
     if (!authEnabled) {

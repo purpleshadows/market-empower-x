@@ -3,6 +3,7 @@ import { useUserPreferences } from '@context/UserPreferences'
 import styles from './Links.module.css'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import Link from 'next/link'
+import { useI18n } from '@context/I18n'
 
 interface CookieSettingsButtonProps {
   onClick: () => void
@@ -11,9 +12,10 @@ interface CookieSettingsButtonProps {
 function CookieSettingsButton({
   onClick
 }: CookieSettingsButtonProps): ReactElement {
+  const { t } = useI18n()
   return (
     <button type="button" className={styles.linkButton} onClick={onClick}>
-      Cookie Settings
+      {t('Cookie Settings')}
     </button>
   )
 }
@@ -21,6 +23,7 @@ function CookieSettingsButton({
 export default function Links(): ReactElement {
   const { appConfig, siteContent } = useMarketMetadata()
   const { setShowPPC } = useUserPreferences()
+  const { t } = useI18n()
 
   const { content, privacyTitle } = siteContent.footer
   const showCookieSettings = appConfig.privacyPreferenceCenter === 'true'
@@ -30,7 +33,8 @@ export default function Links(): ReactElement {
     <div className={styles.container}>
       {content?.map(
         (section) =>
-          section.title !== 'Privacy' && (
+          // siteContent is already translated: compare with the translated title
+          section.title !== t('Privacy') && (
             <div key={section.title} className={styles.section}>
               <p className={styles.title}>{section.title}</p>
               <div className={styles.links}>
@@ -50,7 +54,7 @@ export default function Links(): ReactElement {
                         className={styles.link}
                         href="/privacy/cookie-policy"
                       >
-                        Cookie Policy
+                        {t('Cookie Policy')}
                       </Link>
                     )
                   }
@@ -61,7 +65,7 @@ export default function Links(): ReactElement {
                         className={styles.link}
                         href="/privacy/privacy-policy"
                       >
-                        {e.name}
+                        {t(e.name)}
                       </Link>
                     )
                   }
@@ -72,7 +76,7 @@ export default function Links(): ReactElement {
                         className={styles.link}
                         href="/privacy/imprint"
                       >
-                        {e.name}
+                        {t(e.name)}
                       </Link>
                     )
                   }
@@ -85,11 +89,11 @@ export default function Links(): ReactElement {
                     >
                       {e.name === 'Log' ? (
                         <>
-                          <span>Log</span>
+                          <span>{t('Log')}</span>
                           <span className={styles.logIcon}>&nbsp;↗</span>{' '}
                         </>
                       ) : (
-                        e.name
+                        t(e.name)
                       )}
                     </Link>
                   ) : (
@@ -102,11 +106,11 @@ export default function Links(): ReactElement {
                     >
                       {e.name === 'Log' ? (
                         <>
-                          <span>Log</span>
+                          <span>{t('Log')}</span>
                           <span className={styles.logIcon}>&nbsp;↗</span>{' '}
                         </>
                       ) : (
-                        e.name
+                        t(e.name)
                       )}
                     </a>
                   )
@@ -119,23 +123,23 @@ export default function Links(): ReactElement {
         <p className={styles.title}>{privacyTitle}</p>
         <div className={styles.links}>
           <Link className={styles.link} href="/privacy/imprint">
-            Imprint
+            {t('Imprint')}
           </Link>
           <Link className={styles.link} href="/privacy/terms">
-            Terms & Conditions
+            {t('Terms & Conditions')}
           </Link>
           <Link className={styles.link} href="/privacy/privacy-policy">
-            Privacy Policy
+            {t('Privacy Policy')}
           </Link>
           <Link
             className={styles.link}
             href="/privacy/data-portal-usage-agreement"
           >
-            Data Portal Usage Agreement
+            {t('Data Portal Usage Agreement')}
           </Link>
 
           <Link className={styles.link} href="/privacy/cookie-policy">
-            Cookie Policy
+            {t('Cookie Policy')}
           </Link>
           {showCookieSettings && (
             <CookieSettingsButton onClick={openCookieSettings} />

@@ -5,10 +5,7 @@ import { PolicyEditor } from '@components/@shared/PolicyEditor'
 import SectionContainer from '../SectionContainer/SectionContainer'
 import Input from '@shared/FormInput'
 import appConfig from 'app.config.cjs'
-
-const DEFAULT_TITLE = 'SSI Policies'
-const DEFAULT_HELP =
-  'Self-sovereign identity (SSI) policies define verification requirements for asset consumers. Configure which credentials and verification policies are required to access this asset.'
+import { useI18n } from '@context/I18n'
 
 interface SSIPoliciesSectionProps {
   defaultPolicies: string[]
@@ -34,12 +31,13 @@ interface SSIPoliciesSectionProps {
 export default function SSIPoliciesSection({
   defaultPolicies,
   fieldNamePrefix,
-  title = DEFAULT_TITLE,
-  help = DEFAULT_HELP,
+  title,
+  help,
   showEnableCheckbox = true,
   hideDefaultPolicies = false,
   isAsset = true
 }: SSIPoliciesSectionProps): ReactElement {
+  const { t } = useI18n()
   const { values, setFieldValue } = useFormikContext<FormPublishData>()
   const [enabled, setEnabled] = useState(false)
 
@@ -117,16 +115,24 @@ export default function SSIPoliciesSection({
       {showEnableCheckbox && (
         <Input
           name="enableSSI"
-          label="Enable SSI Policies"
+          label={t('Enable SSI Policies')}
           type="checkbox"
-          options={['Enable SSI Policies']}
+          options={[t('Enable SSI Policies')]}
           checked={enabled}
           onChange={handleToggleSSI}
           hideLabel={true}
         />
       )}
       {(!showEnableCheckbox || enabled) && (
-        <SectionContainer title={title} help={help}>
+        <SectionContainer
+          title={title ?? t('SSI Policies')}
+          help={
+            help ??
+            t(
+              'Self-sovereign identity (SSI) policies define verification requirements for asset consumers. Configure which credentials and verification policies are required to access this asset.'
+            )
+          }
+        >
           <PolicyEditor
             credentials={credentials}
             setCredentials={(newCredentials) =>

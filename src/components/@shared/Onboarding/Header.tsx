@@ -5,6 +5,7 @@ import Container from '../atoms/Container'
 import Markdown from '../Markdown'
 // import LightBulb from '@images/lightBulb.svg'
 import HideButton from './HideButton'
+import { useI18n } from '@context/I18n'
 
 interface OnboardingHeaderData {
   title: string
@@ -12,7 +13,8 @@ interface OnboardingHeaderData {
   body: string
 }
 export default function Header(): ReactElement {
-  const { title, subtitle, body }: OnboardingHeaderData = content
+  const { tc } = useI18n()
+  const { title, subtitle, body }: OnboardingHeaderData = tc(content)
 
   return (
     <Container className={styles.container}>

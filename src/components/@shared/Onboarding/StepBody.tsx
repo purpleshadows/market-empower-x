@@ -6,6 +6,7 @@ import Refresh from '@images/refresh.svg'
 import Markdown from '../Markdown'
 import AddTokenList from '@components/Header/Wallet/AddTokenList'
 import { useAccount } from 'wagmi'
+import { useI18n } from '@context/I18n'
 type StepPage = 'TOKENPAGE' | 'FAUCET'
 export default function StepBody({
   body,
@@ -23,6 +24,7 @@ export default function StepBody({
   children?: ReactElement
 }): ReactElement {
   const { connector: activeConnector } = useAccount()
+  const { t } = useI18n()
   return (
     <div className={styles.content}>
       <div className={styles.cardContainer}>
@@ -30,11 +32,12 @@ export default function StepBody({
           {refreshOption && (
             <div className={styles.refresh}>
               <p>
-                Please, before you continue click on the button below to refresh
-                the page info.
+                {t(
+                  'Please, before you continue click on the button below to refresh the page info.'
+                )}
               </p>
               <Button style="text" onClick={() => location.reload()}>
-                <Refresh /> Refresh
+                <Refresh /> {t('Refresh')}
               </Button>
             </div>
           )}

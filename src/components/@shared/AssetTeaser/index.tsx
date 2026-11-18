@@ -9,6 +9,7 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import Bookmark from '@components/Asset/AssetContent/Bookmark'
 import { ServiceTypeIcons } from '@shared/AssetList/ServiceTypeIcons'
 import { getAssetSourceLabel } from '@utils/assetSource'
+import { useI18n } from '@context/I18n'
 
 declare type AssetTeaserProps = {
   asset: AssetExtended
@@ -22,6 +23,7 @@ export default function AssetTeaser({
   noPublisher,
   noDescription
 }: AssetTeaserProps): ReactElement {
+  const { t } = useI18n()
   const { name, type, description } = asset.credentialSubject.metadata
   const services = asset.credentialSubject?.services
   const hasServiceTypes = services?.some((service) =>
@@ -54,7 +56,7 @@ export default function AssetTeaser({
             <span
               className={styles.sourceBadge}
               data-source={sourceLabel}
-              title={`Provided by ${sourceLabel}`}
+              title={t('Provided by {source}', { source: sourceLabel })}
             >
               {sourceLabel}
             </span>
@@ -81,10 +83,11 @@ export default function AssetTeaser({
             {orders && orders > 0 ? (
               <span className={styles.typeLabel}>
                 {orders < 0 ? (
-                  'N/A'
+                  t('N/A')
                 ) : (
                   <>
-                    <strong>{orders}</strong> {orders === 1 ? 'sale' : 'sales'}
+                    <strong>{orders}</strong>{' '}
+                    {orders === 1 ? t('sale') : t('sales')}
                   </>
                 )}
               </span>
@@ -92,11 +95,11 @@ export default function AssetTeaser({
             {asset.views && asset.views > 0 ? (
               <span className={styles.typeLabel}>
                 {asset.views < 0 ? (
-                  'N/A'
+                  t('N/A')
                 ) : (
                   <>
                     <strong>{asset.views}</strong>{' '}
-                    {asset.views === 1 ? 'view' : 'views'}
+                    {asset.views === 1 ? t('view') : t('views')}
                   </>
                 )}
               </span>

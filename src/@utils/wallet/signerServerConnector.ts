@@ -8,6 +8,7 @@ import {
 } from 'viem'
 import { createConnector } from 'wagmi'
 import { pickPreferredChainId } from './chains'
+import { msg, translate } from '../i18n'
 import {
   getSignerServerAddress,
   getSignerServerNetworks,
@@ -38,8 +39,10 @@ type SignerServerConnectReturn<withCapabilities extends boolean = false> = {
 }
 
 export const SIGNER_SERVER_CONNECTOR_ID = 'signerServer'
-export const NO_SIGNER_SERVER_NETWORKS_MESSAGE =
+// Error messages stay English; the toasts show them with translate(error.message).
+export const NO_SIGNER_SERVER_NETWORKS_MESSAGE = msg(
   'No supported networks by Signer Server'
+)
 const SIGNER_SERVER_SELECTED_CHAIN_ID_KEY = 'signer_server_selected_chain_id'
 const SIGNER_SERVER_CONNECTION_KEY = 'signer_server_connected'
 
@@ -202,7 +205,7 @@ export function signerServerConnector() {
 
           const signer = getActiveSignerServerEoaSigner()
           if (!connected || !signer || switchEpoch !== connectionEpoch) {
-            throw new Error('Signer server wallet is not connected.')
+            throw new Error(msg('Signer server wallet is not connected.'))
           }
           if (signer.getChainId() === nextChainId) return
 
@@ -231,7 +234,7 @@ export function signerServerConnector() {
       async request({ method, params }) {
         const currentSigner = getActiveSignerServerEoaSigner()
         if (!currentSigner) {
-          throw new Error('Signer server wallet is not connected.')
+          throw new Error(msg('Signer server wallet is not connected.'))
         }
 
         if (method === 'eth_chainId') {
@@ -278,7 +281,9 @@ export function signerServerConnector() {
           const nextChainId = getRequestedSwitchChainId(params)
           if (!currentSigner.hasWalletForChain(nextChainId)) {
             throw new Error(
-              `Signer server does not support chain ${nextChainId}.`
+              translate('Signer server does not support chain {chainId}.', {
+                chainId: nextChainId
+              })
             )
           }
           await switchToChain(nextChainId)
@@ -383,13 +388,15 @@ export function signerServerConnector() {
       async switchChain({ chainId: nextChainId }) {
         const signer = getActiveSignerServerEoaSigner()
         if (!signer) {
-          throw new Error('Signer server wallet is not connected.')
+          throw new Error(msg('Signer server wallet is not connected.'))
         }
         const chain = config.chains.find((item) => item.id === nextChainId)
-        if (!chain) throw new Error('Unsupported chain')
+        if (!chain) throw new Error(msg('Unsupported chain'))
         if (!signer.hasWalletForChain(nextChainId)) {
           throw new Error(
-            `Signer server does not support chain ${nextChainId}.`
+            translate('Signer server does not support chain {chainId}.', {
+              chainId: nextChainId
+            })
           )
         }
         await switchToChain(nextChainId)

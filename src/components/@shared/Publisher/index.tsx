@@ -3,6 +3,7 @@ import styles from './index.module.css'
 import Link from 'next/link'
 import { accountTruncate } from '@utils/wallet'
 import { useIsMounted } from '@hooks/useIsMounted'
+import { useI18n } from '@context/I18n'
 
 interface PublisherProps {
   account: string
@@ -18,6 +19,7 @@ export default function Publisher({
   className
 }: PublisherProps): ReactElement {
   const isMounted = useIsMounted()
+  const { t } = useI18n()
   const [name, setName] = useState(
     verifiedServiceProviderName || accountTruncate(account)
   )
@@ -42,7 +44,7 @@ export default function Publisher({
         <Link
           href={`/profile/${account}`}
           className={styles.truncated}
-          title="Show profile page."
+          title={t('Show profile page.')}
         >
           {name}
         </Link>

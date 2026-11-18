@@ -1,5 +1,5 @@
 import AssetTeaser from '@shared/AssetTeaser'
-import { ReactElement } from 'react'
+import { ReactElement, useMemo } from 'react'
 import Link from 'next/link'
 import Pagination from '@shared/Pagination'
 import Publisher from '@shared/Publisher'
@@ -14,79 +14,85 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import Alert from '../atoms/Alert'
 import AssetListSkeleton, { AssetListTableSkeleton } from './Skeleton'
 import { ServiceTypeIcons, ServicesColumnHeader } from './ServiceTypeIcons'
+import { useI18n } from '@context/I18n'
+import { TranslateVars } from '@utils/i18n'
 
-const columns: TableOceanColumn<AssetExtended>[] = [
-  {
-    name: 'Asset',
-    cell: (row) => {
-      const name = row.credentialSubject?.metadata?.name
-      const owner = row.indexedMetadata?.nft?.owner
-      const rawDescription = row.credentialSubject?.metadata?.description
-      const description = removeMarkdown(
-        rawDescription?.['@value'] ??
-          (typeof rawDescription === 'string' ? rawDescription : '')
-      )
-      return (
-        <div className={styles.listDatasetCell}>
-          <Link href={`/asset/${row.id}`} className={styles.listAssetName}>
-            {name || row.id}
-          </Link>
-          {owner && (
-            <span className={styles.listPublisher}>
-              <Publisher account={owner} minimal />
-            </span>
-          )}
-          {description && (
-            <span className={styles.listDescription}>{description}</span>
-          )}
-        </div>
-      )
+function getColumns(
+  t: (text: string, vars?: TranslateVars) => string
+): TableOceanColumn<AssetExtended>[] {
+  return [
+    {
+      name: t('Asset'),
+      cell: (row) => {
+        const name = row.credentialSubject?.metadata?.name
+        const owner = row.indexedMetadata?.nft?.owner
+        const rawDescription = row.credentialSubject?.metadata?.description
+        const description = removeMarkdown(
+          rawDescription?.['@value'] ??
+            (typeof rawDescription === 'string' ? rawDescription : '')
+        )
+        return (
+          <div className={styles.listDatasetCell}>
+            <Link href={`/asset/${row.id}`} className={styles.listAssetName}>
+              {name || row.id}
+            </Link>
+            {owner && (
+              <span className={styles.listPublisher}>
+                <Publisher account={owner} minimal />
+              </span>
+            )}
+            {description && (
+              <span className={styles.listDescription}>{description}</span>
+            )}
+          </div>
+        )
+      },
+      grow: 2,
+      minWidth: '12rem'
     },
-    grow: 2,
-    minWidth: '12rem'
-  },
-  {
-    name: 'Type',
-    cell: (row) => (
-      <AssetType
-        type={row.credentialSubject?.metadata?.type}
-        variant="metadata"
-        className={styles.listTypeCell}
-      />
-    ),
-    width: '140px'
-  },
-  {
-    name: <ServicesColumnHeader />,
-    cell: (row) => (
-      <ServiceTypeIcons services={row.credentialSubject?.services} />
-    ),
-    width: '120px'
-  },
-  {
-    name: 'Network',
-    cell: (row) => (
-      <NetworkName
-        networkId={row.credentialSubject?.chainId}
-        className={styles.listNetworkCell}
-      />
-    ),
-    maxWidth: '9rem'
-  },
-  {
-    name: 'Sales',
-    selector: (row) => {
-      const orders = row.indexedMetadata?.stats?.[0]?.orders
-      return <span>{orders == null || orders < 0 ? '—' : orders}</span>
+    {
+      name: t('Type'),
+      cell: (row) => (
+        <AssetType
+          type={row.credentialSubject?.metadata?.type}
+          variant="metadata"
+          className={styles.listTypeCell}
+        />
+      ),
+      width: '140px'
     },
-    maxWidth: '6rem'
-  },
-  {
-    name: 'Published',
-    selector: (row) => <Time date={row.indexedMetadata?.nft?.created} />,
-    maxWidth: '8rem'
-  }
-]
+    {
+      name: <ServicesColumnHeader />,
+      cell: (row) => (
+        <ServiceTypeIcons services={row.credentialSubject?.services} />
+      ),
+      width: '120px'
+    },
+    {
+      name: t('Network'),
+      cell: (row) => (
+        <NetworkName
+          networkId={row.credentialSubject?.chainId}
+          className={styles.listNetworkCell}
+        />
+      ),
+      maxWidth: '9rem'
+    },
+    {
+      name: t('Sales'),
+      selector: (row) => {
+        const orders = row.indexedMetadata?.stats?.[0]?.orders
+        return <span>{orders == null || orders < 0 ? '—' : orders}</span>
+      },
+      maxWidth: '6rem'
+    },
+    {
+      name: t('Published'),
+      selector: (row) => <Time date={row.indexedMetadata?.nft?.created} />,
+      maxWidth: '8rem'
+    }
+  ]
+}
 
 declare type AssetListProps = {
   assets: AssetExtended[]
@@ -117,6 +123,8 @@ export default function AssetList({
   defaultAssetView,
   skeletonCount = 21
 }: AssetListProps): ReactElement {
+  const { t } = useI18n()
+  const columns = useMemo(() => getColumns(t), [t])
   const activeAssetView = defaultAssetView || AssetViewOptions.Grid
 
   // This changes the page field inside the query
@@ -139,7 +147,7 @@ export default function AssetList({
   }
 
   if (!assets?.length || assets[0] === undefined) {
-    return <Alert warning>No results found</Alert>
+    return <Alert warning>{t('No results found')}</Alert>
   }
 
   return (

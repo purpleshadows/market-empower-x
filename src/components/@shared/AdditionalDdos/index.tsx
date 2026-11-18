@@ -9,8 +9,11 @@ import { MetadataEditForm } from '@components/Asset/Edit/_types'
 import SectionContainer from '@shared/SectionContainer/SectionContainer'
 import DeleteButton from '@shared/DeleteButton/DeleteButton'
 import PublishButton from '@shared/PublishButton'
+import { useI18n } from '@context/I18n'
 
 export function AdditionalDdosFields(): ReactElement {
+  const { t, tc } = useI18n()
+  const fieldsContent = tc(content.additionalDdos.fields)
   const { values, setFieldValue } = useFormikContext<
     FormPublishData | MetadataEditForm
   >()
@@ -38,9 +41,9 @@ export function AdditionalDdosFields(): ReactElement {
   return (
     <>
       <SectionContainer
-        title="Additional Asset Description"
+        title={t('Additional Asset Description')}
         variant="default"
-        help={content.additionalDdos.help}
+        help={tc(content.additionalDdos.help)}
         border={true}
       >
         {displayDdos.map((ddo, index) => {
@@ -49,20 +52,19 @@ export function AdditionalDdosFields(): ReactElement {
             <SectionContainer key={`${index}`} className={styles.assetCard}>
               <div className={styles.header}>
                 <h3 className={styles.title}>
-                  Additional Asset Description #{index + 1}
+                  {t('Additional Asset Description #{number}', {
+                    number: index + 1
+                  })}
                 </h3>
               </div>
               <Field
-                {...getFieldContent('ddoType', content.additionalDdos.fields)}
+                {...getFieldContent('ddoType', fieldsContent)}
                 component={Input}
                 name={`additionalDdos[${index}].type`}
                 variant="accent"
               />
               <Field
-                {...getFieldContent(
-                  'additionalCredential',
-                  content.additionalDdos.fields
-                )}
+                {...getFieldContent('additionalCredential', fieldsContent)}
                 component={Input}
                 name={`additionalDdos[${index}].data`}
                 rows={4}
@@ -80,7 +82,7 @@ export function AdditionalDdosFields(): ReactElement {
         <div className={styles.createButtonContainer}>
           <PublishButton
             type="button"
-            text="Create Additional Asset Description"
+            text={t('Create Additional Asset Description')}
             buttonStyle="gradient"
             icon="add"
             onClick={handleNewDdo}

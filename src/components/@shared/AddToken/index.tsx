@@ -4,6 +4,7 @@ import { addTokenToWallet } from '@utils/wallet'
 import Button from '@shared/atoms/Button'
 import OceanLogo from '@images/logo.svg'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -31,6 +32,7 @@ export default function AddToken({
   minimal,
   disabled = false
 }: AddTokenProps): ReactElement {
+  const { t } = useI18n()
   const styleClasses = cx({
     button: true,
     minimal,
@@ -45,7 +47,7 @@ export default function AddToken({
     await addTokenToWallet(address, symbol, decimals, logo?.url)
   }
 
-  const buttonText = text || `Add ${symbol}`
+  const buttonText = text || t('Add {symbol}', { symbol })
 
   return (
     <Button

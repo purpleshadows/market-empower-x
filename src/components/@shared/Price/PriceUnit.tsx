@@ -2,6 +2,7 @@ import { ReactElement } from 'react'
 import styles from './PriceUnit.module.css'
 import { useUserPreferences } from '@context/UserPreferences'
 import { formatNumber } from '@utils/numbers'
+import { useI18n } from '@context/I18n'
 
 export default function PriceUnit({
   price,
@@ -19,10 +20,11 @@ export default function PriceUnit({
   explicitZero?: boolean
 }): ReactElement {
   const { locale } = useUserPreferences()
+  const { t } = useI18n()
   return (
     <div className={`${styles.price} ${styles[size]} ${className}`}>
       {price === 0 && !explicitZero ? (
-        <div className={styles.free}>Free</div>
+        <div className={styles.free}>{t('Free')}</div>
       ) : (!price && price !== 0) || Number.isNaN(price) ? (
         <div>-</div>
       ) : (

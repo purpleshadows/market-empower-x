@@ -3,9 +3,12 @@ import { OnboardingStep } from '..'
 import StepBody from '../StepBody'
 import StepHeader from '../StepHeader'
 import content from '../../../../../content/onboarding/steps/downloadMetamask.json'
+import { useI18n } from '@context/I18n'
 
 export default function DownloadMetamask(): ReactElement {
-  const { title, subtitle, body, image, buttonLabel }: OnboardingStep = content
+  const { t, tc } = useI18n()
+  const { title, subtitle, body, image, buttonLabel }: OnboardingStep =
+    tc(content)
   const [isMetaMaskDetected, setIsMetaMaskDetected] = useState(false)
 
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function DownloadMetamask(): ReactElement {
   const actions = isMetaMaskDetected
     ? [
         {
-          buttonLabel: '✅ MetaMask is already available in your browser',
+          buttonLabel: t('✅ MetaMask is already available in your browser'),
           buttonAction: () => {},
           loading: false,
           completed: true

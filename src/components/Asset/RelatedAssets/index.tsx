@@ -8,8 +8,10 @@ import { useCancelToken } from '@hooks/useCancelToken'
 import AssetList from '@shared/AssetList'
 import { generateQuery } from './_utils'
 import { Asset } from 'src/@types/Asset'
+import { useI18n } from '@context/I18n'
 
 export default function RelatedAssets(): ReactElement {
+  const { t } = useI18n()
   const { asset } = useAsset()
   const { chainIds } = useUserPreferences()
   const newCancelToken = useCancelToken()
@@ -113,7 +115,7 @@ export default function RelatedAssets(): ReactElement {
 
   return (
     <section className={styles.section}>
-      <h3>Related Assets</h3>
+      <h3>{t('Related Assets')}</h3>
       <AssetList
         assets={relatedAssets}
         showPagination={false}

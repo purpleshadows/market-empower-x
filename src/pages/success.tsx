@@ -3,6 +3,7 @@ import Page from '@shared/Page'
 import Head from 'next/head'
 import Button from '@shared/atoms/Button'
 import { useRouter } from 'next/router'
+import { useI18n } from '@context/I18n'
 
 // Landing page for a successful SSI credential presentation. The policy server
 // (WALTID_SUCCESS_REDIRECT_URL) redirects the wallet/browser here after the
@@ -11,6 +12,7 @@ import { useRouter } from 'next/router'
 // wallet flow. The `id` query param carries the verification session id.
 export default function VerificationSuccess(): ReactElement {
   const router = useRouter()
+  const { t } = useI18n()
 
   return (
     <>
@@ -22,13 +24,15 @@ export default function VerificationSuccess(): ReactElement {
         `}</style>
       </Head>
       <Page
-        title="Verification Successful"
-        description="Your credential was verified. You can return to the marketplace to continue with your download."
+        title={t('Verification Successful')}
+        description={t(
+          'Your credential was verified. You can return to the marketplace to continue with your download.'
+        )}
         uri={router.route}
         headerCenter
       >
         <Button style="primary" to="/">
-          Back to Marketplace
+          {t('Back to Marketplace')}
         </Button>
       </Page>
     </>

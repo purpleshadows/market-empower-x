@@ -7,6 +7,7 @@ import content from '../../../../content/publish/form.json'
 import SectionContainer from '../SectionContainer/SectionContainer'
 import { FormPublishData } from '../../Publish/_types'
 import { isFileTypeCompatibleWithConsumerParameters } from '@utils/fileTypes'
+import { useI18n } from '@context/I18n'
 
 interface ConsumerParametersSectionProps {
   title?: string
@@ -16,11 +17,12 @@ interface ConsumerParametersSectionProps {
 }
 
 export default function ConsumerParametersSection({
-  title = 'Consumer Parameters',
+  title,
   fieldNamePrefix,
   type = 'consumerParameters',
   help
 }: ConsumerParametersSectionProps): ReactElement {
+  const { t, tc } = useI18n()
   const { values } = useFormikContext<FormPublishData>()
 
   const getFieldValue = (field: string) => {
@@ -52,13 +54,15 @@ export default function ConsumerParametersSection({
   }
 
   return (
-    <SectionContainer title={title} help={help}>
+    <SectionContainer title={title ?? t('Consumer Parameters')} help={help}>
       <Field
         {...getFieldContent(
           'usesConsumerParameters',
-          fieldNamePrefix.includes('services')
-            ? (content as any).services?.fields
-            : (content as any).metadata?.fields
+          tc(
+            fieldNamePrefix.includes('services')
+              ? (content as any).services?.fields
+              : (content as any).metadata?.fields
+          )
         )}
         component={Input}
         name={`${fieldNamePrefix}.usesConsumerParameters`}
@@ -69,7 +73,7 @@ export default function ConsumerParametersSection({
           <Field
             {...getFieldContent(
               'consumerParameters',
-              consumerParametersContent.consumerParameters.fields
+              tc(consumerParametersContent.consumerParameters.fields)
             )}
             component={Input}
             name={`${fieldNamePrefix}.consumerParameters`}

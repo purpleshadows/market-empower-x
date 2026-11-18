@@ -63,6 +63,9 @@ import {
   isSsiPolicyConsumptionDisabled,
   requiresSsi
 } from '@utils/credentials'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
+import { assetTypeLabel } from '../assetTypeLabel'
 
 export default function Download({
   accountId,
@@ -93,6 +96,7 @@ export default function Download({
   consumableFeedback?: string
   isPSConfigured: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const isSsiConsumptionDisabled = isSsiPolicyConsumptionDisabled(
     asset,
     appConfig.ssiEnabled,
@@ -266,7 +270,7 @@ export default function Download({
         const message =
           error instanceof Error
             ? error.message
-            : 'Provider initialization failed.'
+            : translate('Provider initialization failed.')
         LoggerInstance.error('[getOrderPriceAndFees] Error:', message)
         setInitializationError(message)
         setIsPriceLoading(false)
@@ -373,13 +377,15 @@ export default function Download({
         error?.message?.includes('User denied') ||
         error?.message?.includes('MetaMask Tx Signature: User denied')
       ) {
-        toast.info('Transaction was cancelled by user')
+        toast.info(t('Transaction was cancelled by user'))
         return
       }
 
       const message = isOwned
-        ? 'Failed to download file!'
-        : 'An error occurred, please retry. Check console for more information.'
+        ? t('Failed to download file!')
+        : t(
+            'An error occurred, please retry. Check console for more information.'
+          )
       toast.error(message)
     } finally {
       setIsLoading(false)
@@ -400,7 +406,7 @@ export default function Download({
           lookupVerifierSessionId(asset.id, service.id)
         )
         if (!result.success) {
-          toast.error('Invalid session')
+          toast.error(t('Invalid session'))
           return
         }
       }
@@ -556,15 +562,19 @@ export default function Download({
                   .toString()}
                 symbol={price.tokenSymbol}
                 type="DATASET"
+                label={t('DATASET')}
               />
               <Row
                 price={orderPriceAndFees?.opcFee || '0'}
                 symbol={price.tokenSymbol}
-                type={`OEC FEE (${(
-                  (parseFloat(orderPriceAndFees.opcFee) /
-                    parseFloat(orderPriceAndFees.price)) *
-                  100
-                ).toFixed(1)}%)`}
+                type="OEC FEE"
+                label={t('OEC FEE ({percent}%)', {
+                  percent: (
+                    (parseFloat(orderPriceAndFees.opcFee) /
+                      parseFloat(orderPriceAndFees.price)) *
+                    100
+                  ).toFixed(1)
+                })}
               />
               <Row
                 price={
@@ -575,11 +585,13 @@ export default function Download({
                 }
                 symbol={tokenInfoProviderFee?.symbol}
                 type="PROVIDER FEE"
+                label={t('PROVIDER FEE')}
               />
               <Row
                 price={formatUnits(activeFeeWei, tokenInfo?.decimals) || '0'}
                 symbol={price.tokenSymbol}
                 type="CONSUME MARKET FEE"
+                label={t('CONSUME MARKET FEE')}
               />
 
               <div className={styles.totalWrapper}>
@@ -622,8 +634,8 @@ export default function Download({
             component={Input}
             name="termsAndConditions"
             type="checkbox"
-            options={['Terms and Conditions']}
-            prefixes={['I agree to the']}
+            options={[t('Terms and Conditions')]}
+            prefixes={[t('I agree to the')]}
             actions={[`${privacyPolicySlug}#terms-and-conditions`]}
             disabled={isLoading}
             hideLabel={true}
@@ -632,9 +644,9 @@ export default function Download({
             component={Input}
             name="acceptPublishingLicense"
             type="checkbox"
-            options={['License Terms']}
-            prefixes={['I agree to the ']}
-            postfixes={[' under which this asset was made available']}
+            options={[t('License Terms')]}
+            prefixes={[t('I agree to the ')]}
+            postfixes={[t(' under which this asset was made available')]}
             actions={[licenseLink]}
             disabled={isLoading}
             hideLabel={true}
@@ -706,7 +718,7 @@ export default function Download({
                       size="small"
                       onClick={() => window.location.reload()}
                     >
-                      Refresh to Show Download Button
+                      {t('Refresh to Show Download Button')}
                     </Button>
                   </div>
                 )}
@@ -725,7 +737,7 @@ export default function Download({
                   <Alert
                     state="error"
                     action={{
-                      name: 'Retry',
+                      name: t('Retry'),
                       handleAction: (event) => {
                         event.preventDefault()
                         setInitializationRetry((value) => value + 1)
@@ -744,7 +756,7 @@ export default function Download({
                       <div className={styles.noMarginAlert}>
                         <Alert
                           state="success"
-                          text="SSI credential verification passed"
+                          text={t('SSI credential verification passed')}
                         />
                       </div>
                     )}
@@ -755,7 +767,7 @@ export default function Download({
                     {isPriceLoading && (
                       <div className={styles.noMarginAlert}>
                         <Loader
-                          message="Calculating price..."
+                          message={t('Calculating price...')}
                           variant="primary"
                         />
                       </div>
@@ -772,14 +784,20 @@ export default function Download({
                                 tokenInfo?.decimals
                               )
                             ) > 0
-                              ? `This dataset is free to use. Please note that a provider fee of ${formatUnits(
-                                  orderPriceAndFees?.providerFee
-                                    ?.providerFeeAmount || '0',
-                                  tokenInfoProviderFee?.decimals
-                                )} ${
-                                  tokenInfoProviderFee?.symbol
-                                } applies, as well as possible network gas fees.`
-                              : `This dataset is free to use. Please note that network gas fees still apply, even when using free assets.`
+                              ? t(
+                                  'This dataset is free to use. Please note that a provider fee of {amount} {symbol} applies, as well as possible network gas fees.',
+                                  {
+                                    amount: formatUnits(
+                                      orderPriceAndFees?.providerFee
+                                        ?.providerFeeAmount || '0',
+                                      tokenInfoProviderFee?.decimals
+                                    ),
+                                    symbol: tokenInfoProviderFee?.symbol
+                                  }
+                                )
+                              : t(
+                                  'This dataset is free to use. Please note that network gas fees still apply, even when using free assets.'
+                                )
                           }
                         />
                       </div>
@@ -787,7 +805,14 @@ export default function Download({
                     {justBought && (
                       <div>
                         <SuccessConfetti
-                          success={`You successfully bought this ${asset.credentialSubject?.metadata?.type} and are now able to download it.`}
+                          success={t(
+                            'You successfully bought this {assetType} and are now able to download it.',
+                            {
+                              assetType: assetTypeLabel(
+                                asset.credentialSubject?.metadata?.type
+                              )
+                            }
+                          )}
                         />
                       </div>
                     )}

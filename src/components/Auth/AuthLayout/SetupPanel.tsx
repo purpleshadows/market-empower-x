@@ -1,5 +1,6 @@
 import { useAccount } from 'wagmi'
 import appConfig from 'app.config.cjs'
+import { useI18n } from '@context/I18n'
 import { useSsiWallet } from '@context/SsiWallet'
 import useSsiAllowedChain from '@hooks/useSsiAllowedChain'
 import useSsiChainGuard from '@hooks/useSsiChainGuard'
@@ -34,6 +35,7 @@ function SetupStep({
   status: StepStatus
   isLast?: boolean
 }) {
+  const { t } = useI18n()
   return (
     <div className={`${styles.step} ${isLast ? styles.stepLast : ''}`}>
       <div className={styles.stepRail}>
@@ -50,7 +52,7 @@ function SetupStep({
       </div>
       <div className={styles.stepBody}>
         <div className={styles.stepTitleRow}>
-          <h3 className={styles.stepTitle}>{title}</h3>
+          <h3 className={styles.stepTitle}>{t(title)}</h3>
           <span
             className={`${styles.stepBadge} ${
               status === 'complete'
@@ -61,13 +63,13 @@ function SetupStep({
             }`}
           >
             {status === 'complete'
-              ? 'Complete'
+              ? t('Complete')
               : status === 'active'
-              ? 'In progress'
-              : 'Pending'}
+              ? t('In progress')
+              : t('Pending')}
           </span>
         </div>
-        <p className={styles.stepDescription}>{description}</p>
+        <p className={styles.stepDescription}>{t(description)}</p>
       </div>
     </div>
   )
@@ -89,6 +91,7 @@ function getSetupSubtitle(
 }
 
 export default function SetupPanel() {
+  const { t } = useI18n()
   const { isConnected } = useAccount()
   const metaMask = useMetaMaskConnect()
   const { user, logout } = useAuth()
@@ -186,26 +189,27 @@ export default function SetupPanel() {
   }
 
   const greeting = user?.name
-    ? `${
+    ? t(
         authMode === 'signup'
           ? authSetupCopy.signupGreeting
-          : authSetupCopy.greeting
-      }, ${user.name}!`
-    : authSetupCopy.title
+          : authSetupCopy.greeting,
+        { name: user.name }
+      )
+    : t(authSetupCopy.title)
 
   return (
     <div className={styles.panel}>
       <div className={styles.header}>
         <h2 className={styles.title}>{greeting}</h2>
-        <p className={styles.subtitle}>{subtitle}</p>
+        <p className={styles.subtitle}>{t(subtitle)}</p>
         <p className={styles.accountSwitch}>
-          {authSetupCopy.wrongAccount}{' '}
+          {t(authSetupCopy.wrongAccount)}{' '}
           <button
             type="button"
             className={styles.accountSwitchButton}
             onClick={handleAccountSwitch}
           >
-            {authSetupCopy.wrongAccountAction}
+            {t(authSetupCopy.wrongAccountAction)}
           </button>
         </p>
       </div>
@@ -226,7 +230,7 @@ export default function SetupPanel() {
         {isSetupReady ? (
           <div className={styles.readyState}>
             <span className={styles.readyDot} />
-            <span>{authSetupCopy.redirecting}</span>
+            <span>{t(authSetupCopy.redirecting)}</span>
           </div>
         ) : (
           <>
@@ -238,7 +242,7 @@ export default function SetupPanel() {
                   onClick={metaMask.openConnect}
                   disabled={metaMask.isConnecting}
                 >
-                  {authSetupCopy.connectBrowserWallet}
+                  {t(authSetupCopy.connectBrowserWallet)}
                 </button>
                 {isDfnsEnabled && (
                   <button
@@ -248,8 +252,8 @@ export default function SetupPanel() {
                     disabled={dfns.isConnecting}
                   >
                     {dfns.isConnecting
-                      ? authSetupCopy.dfnsConnecting
-                      : authSetupCopy.connectDfnsWallet}
+                      ? t(authSetupCopy.dfnsConnecting)
+                      : t(authSetupCopy.connectDfnsWallet)}
                   </button>
                 )}
                 {signerServer.isConfigured && (
@@ -260,8 +264,8 @@ export default function SetupPanel() {
                     disabled={signerServer.isConnecting}
                   >
                     {signerServer.isConnecting
-                      ? authSetupCopy.signerServerConnecting
-                      : authSetupCopy.connectSignerServer}
+                      ? t(authSetupCopy.signerServerConnecting)
+                      : t(authSetupCopy.connectSignerServer)}
                   </button>
                 )}
               </div>
@@ -277,7 +281,7 @@ export default function SetupPanel() {
                   }}
                   disabled={isSsiSessionHydrating}
                 >
-                  {actionLabel}
+                  {t(actionLabel)}
                 </button>
               )
             )}

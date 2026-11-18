@@ -1,6 +1,7 @@
 import { ReactElement, useEffect, useState } from 'react'
 import { Heading } from '@utils/extractHeadings'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface TableOfContentsProps {
   headings: Heading[]
@@ -9,6 +10,7 @@ interface TableOfContentsProps {
 export default function TableOfContents({
   headings
 }: TableOfContentsProps): ReactElement {
+  const { t } = useI18n()
   const [activeId, setActiveId] = useState<string>('')
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export default function TableOfContents({
   return (
     <nav className={styles.container}>
       <div className={styles.sticky}>
-        <h3 className={styles.title}>Contents</h3>
+        <h3 className={styles.title}>{t('Contents')}</h3>
         <ul className={styles.list}>
           {headings.map((heading) => (
             <li

@@ -18,6 +18,7 @@ import {
 import { Asset } from 'src/@types/Asset'
 import { Service } from 'src/@types/ddo/Service'
 import { Option } from 'src/@types/ddo/Option'
+import { msg, translate, TranslateVars } from './i18n'
 import {
   getCredentialAddressValue,
   isCredentialAddressBased
@@ -121,6 +122,37 @@ export function secondsToString(numberOfSeconds: number): string {
     : seconds
     ? `${seconds} second${numberEnding(seconds)}`
     : 'less than a second'
+}
+
+// Translatable texts for the English durations above.
+const DURATION_LABELS: Record<string, [string, string]> = {
+  year: [msg('1 year'), msg('{count} years')],
+  month: [msg('1 month'), msg('{count} months')],
+  week: [msg('1 week'), msg('{count} weeks')],
+  day: [msg('1 day'), msg('{count} days')],
+  hour: [msg('1 hour'), msg('{count} hours')],
+  minute: [msg('1 minute'), msg('{count} minutes')],
+  second: [msg('1 second'), msg('{count} seconds')]
+}
+
+/**
+ * Display text for a duration from secondsToString() / formatServiceTimeout().
+ * Those return English because code compares them ('Forever'); show them
+ * through this instead. Pass `t` from useI18n() inside components.
+ */
+export function formatDurationLabel(
+  duration: string,
+  tr: (text: string, vars?: TranslateVars) => string = translate
+): string {
+  if (!duration) return duration
+  if (duration === 'Forever') return tr(msg('Forever'))
+  if (duration === 'less than a second') return tr(msg('less than a second'))
+  const match = /^(\d+) (year|month|week|day|hour|minute|second)s?$/.exec(
+    duration
+  )
+  if (!match) return duration
+  const [one, many] = DURATION_LABELS[match[2]]
+  return match[1] === '1' ? tr(one) : tr(many, { count: match[1] })
 }
 
 // this is required to make it work properly for preview/publish/edit/debug.

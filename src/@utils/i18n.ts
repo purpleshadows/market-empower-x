@@ -114,7 +114,8 @@ const CONTENT_SKIP_KEYS = new Set([
   'policy',
   'language',
   'date',
-  'dateFormat'
+  'dateFormat',
+  'ctaTo'
 ])
 
 /**

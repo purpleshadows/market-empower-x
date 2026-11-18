@@ -9,17 +9,26 @@ import {
   getNetworkDisplayName
 } from '@hooks/useNetworkMetadata'
 import styles from './NetworkWarningModal.module.css'
+import { useI18n } from '@context/I18n'
+import { msg, translate } from '@utils/i18n'
 
-const MODAL_TITLE = 'Network Not Supported'
-const ALERT_TITLE = 'Unsupported Network'
-const NETWORK_ALERT_SUFFIX =
-  'This network either has no approved tokens or is not configured for this marketplace.'
-const CONFIG_ALERT_TITLE = 'Configuration Required'
-const SWITCH_OPTIONS_ALERT_TITLE = 'No Switchable Networks'
-const CONFIG_ALERT_TEXT =
+const MODAL_TITLE = msg('Network Not Supported')
+const ALERT_TITLE = msg('Unsupported Network')
+const NETWORK_ALERT_TEXT = msg(
+  "You're connected to {network}. This network either has no approved tokens or is not configured for this marketplace."
+)
+const UNKNOWN_NETWORK = msg('an unknown network')
+const CONFIG_ALERT_TITLE = msg('Configuration Required')
+const SWITCH_OPTIONS_ALERT_TITLE = msg('No Switchable Networks')
+const CONFIG_ALERT_TEXT = msg(
   'NEXT_PUBLIC_ALLOWED_ERC20_ADDRESSES must be set with at least one supported chain and token address.'
-const SWITCH_NETWORK_PROMPT = 'Please switch to one of the supported networks:'
-const NETWORK_HINT = 'You can also switch networks directly from your wallet'
+)
+const SWITCH_NETWORK_PROMPT = msg(
+  'Please switch to one of the supported networks:'
+)
+const NETWORK_HINT = msg(
+  'You can also switch networks directly from your wallet'
+)
 
 const CHAIN_NAMES: Record<number, string> = {
   1: 'Ethereum Mainnet',
@@ -46,7 +55,7 @@ function getReadableNetworkName(chainId: number): string {
     return `${metadataDisplayName} (${chainId})`
   }
 
-  return `Chain ID: ${chainId}`
+  return translate('Chain ID: {chainId}', { chainId })
 }
 
 interface NetworkWarningModalProps {
@@ -68,6 +77,7 @@ export default function NetworkWarningModal({
   onClose,
   onSwitchChain
 }: NetworkWarningModalProps) {
+  const { t } = useI18n()
   const [loadingChainId, setLoadingChainId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -84,15 +94,17 @@ export default function NetworkWarningModal({
   const hasSupportedChains = supportedChains.length > 0
   const connectedNetworkName = chainId
     ? getReadableNetworkName(chainId)
-    : 'an unknown network'
-  const alertTitle = hasSupportedChains
-    ? ALERT_TITLE
-    : emptySwitchOptionsText
-    ? SWITCH_OPTIONS_ALERT_TITLE
-    : CONFIG_ALERT_TITLE
+    : t(UNKNOWN_NETWORK)
+  const alertTitle = t(
+    hasSupportedChains
+      ? ALERT_TITLE
+      : emptySwitchOptionsText
+      ? SWITCH_OPTIONS_ALERT_TITLE
+      : CONFIG_ALERT_TITLE
+  )
   const alertText = hasSupportedChains
-    ? `You're connected to ${connectedNetworkName}. ${NETWORK_ALERT_SUFFIX}`
-    : emptySwitchOptionsText || CONFIG_ALERT_TEXT
+    ? t(NETWORK_ALERT_TEXT, { network: connectedNetworkName })
+    : emptySwitchOptionsText || t(CONFIG_ALERT_TEXT)
 
   function handleSwitchClick(targetChainId: number) {
     if (isPending) return
@@ -107,7 +119,7 @@ export default function NetworkWarningModal({
 
   return (
     <Modal
-      title={MODAL_TITLE}
+      title={t(MODAL_TITLE)}
       isOpen
       onToggleModal={onClose}
       shouldCloseOnOverlayClick
@@ -120,7 +132,7 @@ export default function NetworkWarningModal({
 
         {hasSupportedChains && (
           <>
-            <p className={styles.warningSubtitle}>{SWITCH_NETWORK_PROMPT}</p>
+            <p className={styles.warningSubtitle}>{t(SWITCH_NETWORK_PROMPT)}</p>
 
             <div className={styles.networkList}>
               {supportedChains.map((id: number) => (
@@ -145,7 +157,7 @@ export default function NetworkWarningModal({
               ))}
             </div>
 
-            <p className={styles.hint}>{NETWORK_HINT}</p>
+            <p className={styles.hint}>{t(NETWORK_HINT)}</p>
           </>
         )}
       </div>

@@ -4,6 +4,7 @@ import cleanupContentType from '@utils/cleanupContentType'
 import styles from './index.module.css'
 import Loader from '@shared/atoms/Loader'
 import { FileInfo } from '@oceanprotocol/lib'
+import { useI18n } from '@context/I18n'
 
 function LoaderArea() {
   return (
@@ -26,6 +27,7 @@ export default function FileIcon({
   small?: boolean
   isLoading?: boolean
 }): ReactElement {
+  const { t } = useI18n()
   const styleClasses = `${styles.file} ${small ? styles.small : ''} ${
     className || ''
   }`
@@ -44,11 +46,13 @@ export default function FileIcon({
                   : ''}
               </li>
               <li>
-                {file.type === 'smartcontract' ? 'smart\ncontract' : file.type}
+                {file.type === 'smartcontract'
+                  ? t('smart\ncontract')
+                  : file.type}
               </li>
             </>
           ) : (
-            <li className={styles.empty}>No file info available</li>
+            <li className={styles.empty}>{t('No file info available')}</li>
           )}
         </>
       ) : (

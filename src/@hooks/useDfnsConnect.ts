@@ -13,6 +13,7 @@ import {
   storeDfnsSelectedChainId
 } from '@utils/wallet/dfnsConnector'
 import { pickPreferredChainId } from '@utils/wallet/chains'
+import { translate } from '@utils/i18n'
 
 const DFNS_RETURN_PATH_KEY = 'dfns_return_path'
 
@@ -184,8 +185,11 @@ export function useDfnsConnect() {
           return
         }
 
+        // Known English messages are translated; others show as they come.
         toast.error(
-          error instanceof Error ? error.message : 'Dfns wallet failed.'
+          error instanceof Error
+            ? translate(error.message)
+            : translate('Dfns wallet failed.')
         )
       } finally {
         setIsConnecting(false)
@@ -285,7 +289,7 @@ export function useDfnsSsoReturnHandler(connect: DfnsConnect) {
       return
     }
 
-    toast.error('Dfns SSO login failed. Please try again.')
+    toast.error(translate('Dfns SSO login failed. Please try again.'))
     const nextQuery = { ...router.query }
     delete nextQuery.dfns
     router.replace({ pathname: router.pathname, query: nextQuery }, undefined, {

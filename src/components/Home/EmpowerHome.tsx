@@ -19,6 +19,8 @@ import { tokenLogos } from '@components/Header/NetworkMenu/AddTokenList'
 import { useMarketMetadata } from '@context/MarketMetadata'
 import { useSearchBarStatus } from '@context/SearchBarStatus'
 import { useUserPreferences } from '@context/UserPreferences'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 import { addTokenToWallet } from '@utils/wallet'
 import { addExistingParamsToUrl } from '../Search/utils'
 import styles from './EmpowerHome.module.css'
@@ -174,6 +176,7 @@ async function clearSearch() {
 }
 
 function Hero(): ReactElement {
+  const { t } = useI18n()
   const router = useRouter()
   const [value, setValue] = useState('')
   const searchInput = useRef<HTMLInputElement>(null)
@@ -225,13 +228,15 @@ function Hero(): ReactElement {
     <section className={styles.hero}>
       <div className={styles.heroInner}>
         <span className={styles.eyebrow}>
-          Energy Sovereignty Infrastructure
+          {t('Energy Sovereignty Infrastructure')}
         </span>
-        <h1>Empower-X: Data Infrastructure for Intelligent Energy Systems.</h1>
+        <h1>
+          {t('Empower-X: Data Infrastructure for Intelligent Energy Systems.')}
+        </h1>
         <p className={styles.heroCopy}>
-          Discover, share, process and monetize energy, mobility and urban data
-          in a federated, secure and auditable environment designed for European
-          data sovereignty.
+          {t(
+            'Discover, share, process and monetize energy, mobility and urban data in a federated, secure and auditable environment designed for European data sovereignty.'
+          )}
         </p>
         <div className={styles.heroActions}>
           <button
@@ -240,7 +245,7 @@ function Hero(): ReactElement {
             onClick={() => router.push('/publish/1')}
           >
             <Icon name="publish" />
-            Publish an Asset
+            {t('Publish an Asset')}
           </button>
           <form className={styles.searchForm} onSubmit={handleSubmit}>
             <Icon name="search" className={styles.searchIcon} />
@@ -249,16 +254,18 @@ function Hero(): ReactElement {
               type="search"
               name="search"
               value={value}
-              placeholder="Search for data assets, services, or providers..."
+              placeholder={t(
+                'Search for data assets, services, or providers...'
+              )}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
-              aria-label="Search the Empower-X catalogue"
+              aria-label={t('Search the Empower-X catalogue')}
             />
           </form>
         </div>
         <Link className={styles.catalogueLink} href={catalogueUrl}>
           <Icon name="catalogue" />
-          Go to Catalogue
+          {t('Go to Catalogue')}
         </Link>
       </div>
     </section>
@@ -272,47 +279,60 @@ const onboardingSteps = [
     id: 'metamask',
     name: 'MetaMask',
     icon: 'wallet' as IconName,
-    title: 'Setup MetaMask',
-    copy: 'To interact with the portal, you need to install and create an account with MetaMask. This allows you to securely manage your data assets and credentials.'
+    title: msg('Setup MetaMask'),
+    copy: msg(
+      'To interact with the portal, you need to install and create an account with MetaMask. This allows you to securely manage your data assets and credentials.'
+    )
   },
   {
     id: 'connect',
-    name: 'Connect',
+    name: msg('Connect'),
     icon: 'connect' as IconName,
-    title: 'Connect your account',
-    copy: 'Connect a supported wallet to select the correct network and start interacting with the Empower-X data space.'
+    title: msg('Connect your account'),
+    copy: msg(
+      'Connect a supported wallet to select the correct network and start interacting with the Empower-X data space.'
+    )
   },
   {
     id: 'tokens',
-    name: 'Tokens',
+    name: msg('Tokens'),
     icon: 'tokens' as IconName,
-    title: 'Import marketplace tokens',
-    copy: 'Add the marketplace payment tokens to MetaMask so balances and purchases are easy to identify on the connected network.'
+    title: msg('Import marketplace tokens'),
+    copy: msg(
+      'Add the marketplace payment tokens to MetaMask so balances and purchases are easy to identify on the connected network.'
+    )
   },
   {
     id: 'funds',
     name: 'Faucet',
     icon: 'funds' as IconName,
-    title: 'Request test tokens',
-    copy: 'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
+    title: msg('Request test tokens'),
+    copy: msg(
+      'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
+    )
   },
   {
     id: 'ssi',
     name: 'SSI',
     icon: 'ssi' as IconName,
-    title: 'Verify your identity',
-    copy: 'Add your self-sovereign identity credential so providers can grant trusted access without giving up control of your personal data.'
+    title: msg('Verify your identity'),
+    copy: msg(
+      'Add your self-sovereign identity credential so providers can grant trusted access without giving up control of your personal data.'
+    )
   },
   {
     id: 'ready',
-    name: 'Ready',
+    name: msg('Ready'),
     icon: 'ready' as IconName,
-    title: 'You are ready',
-    copy: 'Your setup is complete. You can now discover services, publish assets and participate in the federated data space.'
+    title: msg('You are ready'),
+    copy: msg(
+      'Your setup is complete. You can now discover services, publish assets and participate in the federated data space.'
+    )
   }
 ]
 
 function QuickStart(): ReactElement {
+  const { t } = useI18n()
   const [currentStep, setCurrentStep] = useState(0)
   const [tokenBeingAdded, setTokenBeingAdded] = useState<string>()
   const { isConnected } = useAccount()
@@ -324,11 +344,17 @@ function QuickStart(): ReactElement {
     step.id === 'funds'
       ? {
           ...step,
-          name: isMainnet ? 'Funds' : 'Faucet',
-          title: isMainnet ? 'Add wallet funds' : 'Request test tokens',
+          name: isMainnet ? msg('Funds') : 'Faucet',
+          title: isMainnet
+            ? msg('Add wallet funds')
+            : msg('Request test tokens'),
           copy: isMainnet
-            ? 'Fund your wallet with the network gas token and any payment token required by the asset or service you want to access.'
-            : 'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
+            ? msg(
+                'Fund your wallet with the network gas token and any payment token required by the asset or service you want to access.'
+              )
+            : msg(
+                'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
+              )
         }
       : step
   )
@@ -362,7 +388,7 @@ function QuickStart(): ReactElement {
 
   async function importToken(token: TokenInfo) {
     if (!isConnected || !window.ethereum?.request) {
-      toast.error('Connect MetaMask before importing a token.')
+      toast.error(t('Connect MetaMask before importing a token.'))
       return
     }
 
@@ -374,10 +400,14 @@ function QuickStart(): ReactElement {
         token.decimals,
         tokenLogos?.[token.symbol]?.url
       )
-      toast.success(`MetaMask opened for ${token.symbol}.`)
+      toast.success(
+        t('MetaMask opened for {symbol}.', { symbol: token.symbol })
+      )
     } catch {
       toast.error(
-        `Could not import ${token.symbol}. Check your wallet network.`
+        t('Could not import {symbol}. Check your wallet network.', {
+          symbol: token.symbol
+        })
       )
     } finally {
       setTokenBeingAdded(undefined)
@@ -394,10 +424,11 @@ function QuickStart(): ReactElement {
     <section className={styles.quickStart}>
       <div className={styles.sectionContainer}>
         <div className={styles.quickStartHeader}>
-          <h2>First Time Visiting?</h2>
+          <h2>{t('First Time Visiting?')}</h2>
           <p>
-            Before interacting with the portal functionalities, ensure you have
-            the correct setup. We can help you jump-start the process!
+            {t(
+              'Before interacting with the portal functionalities, ensure you have the correct setup. We can help you jump-start the process!'
+            )}
           </p>
         </div>
         <div className={styles.setupCard}>
@@ -412,15 +443,15 @@ function QuickStart(): ReactElement {
                     <Icon name={item.icon} />
                   </span>
                   <span>
-                    {index + 1}. {item.name}
+                    {index + 1}. {t(item.name)}
                   </span>
                 </button>
               </li>
             ))}
           </ol>
           <div className={styles.setupContent}>
-            <h3>{step.title}</h3>
-            <p>{step.copy}</p>
+            <h3>{t(step.title)}</h3>
+            <p>{t(step.copy)}</p>
             <div className={styles.setupActions}>
               {step.id === 'metamask' && (
                 <>
@@ -430,14 +461,14 @@ function QuickStart(): ReactElement {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Download MetaMask
+                    {t('Download MetaMask')}
                   </a>
                   <button
                     type="button"
                     className={styles.secondaryButton}
                     onClick={continueSetup}
                   >
-                    I already have it
+                    {t('I already have it')}
                   </button>
                 </>
               )}
@@ -451,7 +482,7 @@ function QuickStart(): ReactElement {
                     className={styles.secondaryButton}
                     onClick={continueSetup}
                   >
-                    {isConnected ? 'Continue' : 'Continue setup'}
+                    {isConnected ? t('Continue') : t('Continue setup')}
                   </button>
                 </>
               )}
@@ -467,14 +498,15 @@ function QuickStart(): ReactElement {
                         onClick={() => importToken(token)}
                       >
                         {tokenBeingAdded === token.symbol
-                          ? `Adding ${token.symbol}...`
-                          : `Import ${token.symbol}`}
+                          ? t('Adding {symbol}...', { symbol: token.symbol })
+                          : t('Import {symbol}', { symbol: token.symbol })}
                       </button>
                     ))
                   ) : (
                     <p className={styles.setupNote}>
-                      Connect a supported network to see its available payment
-                      tokens.
+                      {t(
+                        'Connect a supported network to see its available payment tokens.'
+                      )}
                     </p>
                   )}
                   <button
@@ -482,7 +514,7 @@ function QuickStart(): ReactElement {
                     className={styles.secondaryButton}
                     onClick={continueSetup}
                   >
-                    Continue
+                    {t('Continue')}
                   </button>
                 </>
               )}
@@ -504,27 +536,31 @@ function QuickStart(): ReactElement {
                     className={styles.secondaryButton}
                     onClick={continueSetup}
                   >
-                    Continue
+                    {t('Continue')}
                   </button>
                 </>
               )}
               {step.id === 'ssi' && (
                 <>
                   <div className={styles.onboardingSsi}>
-                    <SsiWallet walletRequiredMessage="Connect your wallet before configuring SSI" />
+                    <SsiWallet
+                      walletRequiredMessage={t(
+                        'Connect your wallet before configuring SSI'
+                      )}
+                    />
                   </div>
                   <button
                     type="button"
                     className={styles.secondaryButton}
                     onClick={continueSetup}
                   >
-                    Continue
+                    {t('Continue')}
                   </button>
                 </>
               )}
               {step.id === 'ready' && (
                 <Link className={styles.primaryButton} href={catalogueUrl}>
-                  Explore the Catalogue
+                  {t('Explore the Catalogue')}
                 </Link>
               )}
             </div>
@@ -538,32 +574,41 @@ function QuickStart(): ReactElement {
 const standards = [
   {
     icon: 'sovereignty' as IconName,
-    title: 'Data Sovereignty & Privacy',
-    copy: "Data Rooms provide secure and auditable environments where the data always remains under the owner's control, even during processing."
+    title: msg('Data Sovereignty & Privacy'),
+    copy: msg(
+      "Data Rooms provide secure and auditable environments where the data always remains under the owner's control, even during processing."
+    )
   },
   {
     icon: 'interoperability' as IconName,
-    title: 'Complete Interoperability',
-    copy: 'Standardised connectivity between municipalities, grid operators, and energy communities. We eliminate silos and incompatible formats.'
+    title: msg('Complete Interoperability'),
+    copy: msg(
+      'Standardised connectivity between municipalities, grid operators, and energy communities. We eliminate silos and incompatible formats.'
+    )
   },
   {
     icon: 'business' as IconName,
-    title: 'Verifiable Business Models',
-    copy: 'Usage policies, smart contracts, and pay-per-execution models. A distributed ledger ensures full traceability and automatic settlement.'
+    title: msg('Verifiable Business Models'),
+    copy: msg(
+      'Usage policies, smart contracts, and pay-per-execution models. A distributed ledger ensures full traceability and automatic settlement.'
+    )
   },
   {
     icon: 'governance' as IconName,
-    title: 'Granular Governance',
-    copy: 'Revocable permissions and access traceability. Precise control over who accesses which data, under what conditions, and for what purpose.'
+    title: msg('Granular Governance'),
+    copy: msg(
+      'Revocable permissions and access traceability. Precise control over who accesses which data, under what conditions, and for what purpose.'
+    )
   }
 ]
 
 function Standards(): ReactElement {
+  const { t } = useI18n()
   return (
     <section className={styles.standards}>
       <div className={styles.sectionContainer}>
         <div className={styles.sectionHeading}>
-          <h2>Platform Standards</h2>
+          <h2>{t('Platform Standards')}</h2>
           <span />
         </div>
         <div className={styles.standardsGrid}>
@@ -572,8 +617,8 @@ function Standards(): ReactElement {
               <span className={styles.standardIcon}>
                 <Icon name={standard.icon} />
               </span>
-              <h3>{standard.title}</h3>
-              <p>{standard.copy}</p>
+              <h3>{t(standard.title)}</h3>
+              <p>{t(standard.copy)}</p>
             </article>
           ))}
         </div>
@@ -583,37 +628,36 @@ function Standards(): ReactElement {
 }
 
 function ComputeToData(): ReactElement {
+  const { t } = useI18n()
   return (
     <section className={styles.computeSection}>
       <div className={`${styles.sectionContainer} ${styles.computeGrid}`}>
         <div className={styles.computeContent}>
           <div className={styles.securityBadge}>
             <Icon name="security" />
-            Secure Execution
+            {t('Secure Execution')}
           </div>
-          <h2>Privacy Preserved through Compute-to-Data.</h2>
+          <h2>{t('Privacy Preserved through Compute-to-Data.')}</h2>
           <p>
-            Compute-to-Data executes advanced algorithms directly on source
-            datasets, eliminating the need to transfer sensitive information. It
-            securely processes private data in a controlled environment and
-            returns only final results, like metrics or trained AI models. This
-            guarantees absolute data sovereignty and regulatory compliance,
-            enabling advanced energy optimization without ever exposing
-            individual consumption data.
+            {t(
+              'Compute-to-Data executes advanced algorithms directly on source datasets, eliminating the need to transfer sensitive information. It securely processes private data in a controlled environment and returns only final results, like metrics or trained AI models. This guarantees absolute data sovereignty and regulatory compliance, enabling advanced energy optimization without ever exposing individual consumption data.'
+            )}
           </p>
           <ul className={styles.checkList}>
             <li>
               <Icon name="check" />
               <span>
-                Advanced analytics without exposing sensitive consumption
-                patterns.
+                {t(
+                  'Advanced analytics without exposing sensitive consumption patterns.'
+                )}
               </span>
             </li>
             <li>
               <Icon name="check" />
               <span>
-                Machine learning model training on distributed, private energy
-                datasets.
+                {t(
+                  'Machine learning model training on distributed, private energy datasets.'
+                )}
               </span>
             </li>
           </ul>
@@ -621,7 +665,9 @@ function ComputeToData(): ReactElement {
         <div className={styles.computeImageFrame}>
           <img
             src={computeImage}
-            alt="Compute-to-Data securely processing distributed energy data"
+            alt={t(
+              'Compute-to-Data securely processing distributed energy data'
+            )}
           />
         </div>
       </div>
@@ -630,29 +676,28 @@ function ComputeToData(): ReactElement {
 }
 
 function Vision(): ReactElement {
+  const { t } = useI18n()
   return (
     <section className={styles.visionSection}>
       <div className={`${styles.sectionContainer} ${styles.visionGrid}`}>
         <div className={styles.visionImageFrame}>
           <img
             src={visionImage}
-            alt="A sustainable smart city and intelligent energy ecosystem"
+            alt={t('A sustainable smart city and intelligent energy ecosystem')}
           />
         </div>
         <div className={styles.visionContent}>
-          <span className={styles.eyebrow}>Our Vision</span>
-          <h2>Accelerating the Energy Transition.</h2>
+          <span className={styles.eyebrow}>{t('Our Vision')}</span>
+          <h2>{t('Accelerating the Energy Transition.')}</h2>
           <p className={styles.visionLead}>
-            Empower-X is a lighthouse data space ecosystem specialized in
-            intelligent energy systems, enabling a federated and secure
-            environment for the entire energy and smart city ecosystem.
+            {t(
+              'Empower-X is a lighthouse data space ecosystem specialized in intelligent energy systems, enabling a federated and secure environment for the entire energy and smart city ecosystem.'
+            )}
           </p>
           <p>
-            Our objective is to validate a data space aligned with European
-            principles of data sovereignty, decentralised governance and
-            cross-territorial interoperability. By enabling secure data
-            exchange, we empower local energy markets to scale across borders
-            while maintaining strict compliance with evolving regulations.
+            {t(
+              'Our objective is to validate a data space aligned with European principles of data sovereignty, decentralised governance and cross-territorial interoperability. By enabling secure data exchange, we empower local energy markets to scale across borders while maintaining strict compliance with evolving regulations.'
+            )}
           </p>
         </div>
       </div>
@@ -661,10 +706,11 @@ function Vision(): ReactElement {
 }
 
 function TrustFramework(): ReactElement {
+  const { t } = useI18n()
   return (
     <section className={styles.trustSection}>
       <div className={`${styles.sectionContainer} ${styles.trustInner}`}>
-        <p>Global Ecosystem Trust Framework</p>
+        <p>{t('Global Ecosystem Trust Framework')}</p>
         <div className={styles.trustMarks}>
           <span className={styles.lighthouseMark}>
             <img

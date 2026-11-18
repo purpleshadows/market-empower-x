@@ -5,17 +5,21 @@ import Label from '@shared/FormInput/Label'
 import Tooltip from '@shared/atoms/Tooltip'
 import Markdown from '@shared/Markdown'
 import styles from './AssetView.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function AssetView(): ReactElement {
+  const { t } = useI18n()
   const { assetView, setAssetView } = useUserPreferences()
 
   return (
     <div>
       <Label>
-        Asset view layout type
+        {t('Asset view layout type')}
         <Tooltip
           content={
-            <Markdown text="Switch between grid and list layout for asset results." />
+            <Markdown
+              text={t('Switch between grid and list layout for asset results.')}
+            />
           }
         />
       </Label>

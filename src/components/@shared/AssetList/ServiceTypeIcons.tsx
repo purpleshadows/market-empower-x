@@ -3,11 +3,13 @@ import Tooltip from '@shared/atoms/Tooltip'
 import ServiceTypeIcon from '@shared/ServiceTypeIcon'
 import { Service } from 'src/@types/ddo/Service'
 import styles from './ServiceTypeIcons.module.css'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 function getServiceTypesLabel(hasDownload: boolean, hasCompute: boolean) {
-  if (hasDownload && hasCompute) return 'Access and compute services'
-  if (hasDownload) return 'Access service'
-  return 'Compute service'
+  if (hasDownload && hasCompute) return msg('Access and compute services')
+  if (hasDownload) return msg('Access service')
+  return msg('Compute service')
 }
 
 export function ServiceTypeIcons({
@@ -19,6 +21,7 @@ export function ServiceTypeIcons({
   hideEmpty?: boolean
   className?: string
 }): ReactElement {
+  const { t } = useI18n()
   const hasDownload = services?.some((service) => service.type === 'access')
   const hasCompute = services?.some((service) => service.type === 'compute')
 
@@ -30,7 +33,7 @@ export function ServiceTypeIcons({
     <div
       className={[styles.serviceTypes, className].filter(Boolean).join(' ')}
       role="img"
-      aria-label={getServiceTypesLabel(hasDownload, hasCompute)}
+      aria-label={t(getServiceTypesLabel(hasDownload, hasCompute))}
     >
       {hasDownload && (
         <ServiceTypeIcon type="access" className={styles.serviceIcon} />
@@ -43,9 +46,10 @@ export function ServiceTypeIcons({
 }
 
 export function ServicesColumnHeader(): ReactElement {
+  const { t } = useI18n()
   return (
     <span className={styles.servicesHeader}>
-      Services
+      {t('Services')}
       <Tooltip
         placement="top"
         content={
@@ -56,7 +60,7 @@ export function ServicesColumnHeader(): ReactElement {
                 className={styles.serviceIcon}
                 ariaHidden={false}
               />
-              Has services of type access
+              {t('Has services of type access')}
             </span>
             <span className={styles.serviceLegendRow}>
               <ServiceTypeIcon
@@ -64,7 +68,7 @@ export function ServicesColumnHeader(): ReactElement {
                 className={styles.serviceIcon}
                 ariaHidden={false}
               />
-              Has services of type compute
+              {t('Has services of type compute')}
             </span>
           </div>
         }

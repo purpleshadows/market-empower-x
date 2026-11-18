@@ -8,8 +8,10 @@ import { useAccount, useChainId, usePublicClient } from 'wagmi'
 import content from '../../../../../content/onboarding/steps/connectAccount.json'
 import { useModal } from 'connectkit'
 import { getRuntimeConfig } from '@utils/runtimeConfig'
+import { useI18n } from '@context/I18n'
 
 export default function ConnectAccount(): ReactElement {
+  const { t, tc } = useI18n()
   const {
     title,
     subtitle,
@@ -17,7 +19,7 @@ export default function ConnectAccount(): ReactElement {
     image,
     buttonLabel,
     buttonSuccess
-  }: OnboardingStep = content
+  }: OnboardingStep = tc(content)
   const { address: accountId } = useAccount()
   const web3Provider = usePublicClient()
   const chainId = useChainId()
@@ -28,8 +30,12 @@ export default function ConnectAccount(): ReactElement {
   const isSSIEnabled = getRuntimeConfig().NEXT_PUBLIC_SSI_ENABLED === 'true'
 
   const computedSubtitle = isSSIEnabled
-    ? 'Now that you created an account with MetaMask, you are ready to connect to the Portal with both web3 and SSI wallets.'
-    : 'Now that you created an account with MetaMask, you are ready to connect to the portal.'
+    ? t(
+        'Now that you created an account with MetaMask, you are ready to connect to the Portal with both web3 and SSI wallets.'
+      )
+    : t(
+        'Now that you created an account with MetaMask, you are ready to connect to the portal.'
+      )
 
   const shortenAddress = (address: string) =>
     `${address.slice(0, 6)}...${address.slice(-4)}`
@@ -50,11 +56,13 @@ export default function ConnectAccount(): ReactElement {
       setOpen(true)
     } catch (error) {
       toast.error(
-        getErrorMessage({
-          accountId,
-          web3Provider: !!web3Provider,
-          networkId: chainId
-        })
+        t(
+          getErrorMessage({
+            accountId,
+            web3Provider: !!web3Provider,
+            networkId: chainId
+          })
+        )
       )
       console.error(error.message)
     } finally {
@@ -89,7 +97,8 @@ export default function ConnectAccount(): ReactElement {
               fontWeight: 500
             }}
           >
-            <strong>Connected wallet:</strong> {shortenAddress(accountId)}
+            <strong>{t('Connected wallet:')}</strong>{' '}
+            {shortenAddress(accountId)}
           </div>
         )}
       </StepBody>

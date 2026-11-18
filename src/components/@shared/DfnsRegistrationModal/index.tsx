@@ -1,6 +1,7 @@
 import { FormEvent, ReactElement } from 'react'
 import Modal from '@shared/atoms/Modal'
 import Button from '@shared/atoms/Button'
+import { useI18n } from '@context/I18n'
 import styles from './index.module.css'
 
 interface DfnsRegistrationModalProps {
@@ -20,6 +21,7 @@ export default function DfnsRegistrationModal({
   onSubmit,
   onClose
 }: DfnsRegistrationModalProps): ReactElement {
+  const { t } = useI18n()
   if (!isOpen) return null
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,17 +32,17 @@ export default function DfnsRegistrationModal({
 
   return (
     <Modal
-      title="Enter registration code"
+      title={t('Enter registration code')}
       isOpen
       onToggleModal={onClose}
       shouldCloseOnOverlayClick
     >
       <form className={styles.form} onSubmit={handleSubmit}>
         <p className={styles.description}>
-          Use the Dfns registration code for this account.
+          {t('Use the Dfns registration code for this account.')}
         </p>
         <label className={styles.label} htmlFor="dfns-registration-code">
-          Registration code
+          {t('Registration code')}
         </label>
         <input
           id="dfns-registration-code"
@@ -52,14 +54,14 @@ export default function DfnsRegistrationModal({
         />
         <div className={styles.actions}>
           <Button type="button" style="text" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             type="submit"
             style="primary"
             disabled={!registrationCode.trim() || isConnecting}
           >
-            {isConnecting ? 'Connecting…' : 'Continue'}
+            {isConnecting ? t('Connecting…') : t('Continue')}
           </Button>
         </div>
       </form>

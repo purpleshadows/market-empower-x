@@ -1,6 +1,7 @@
 import styles from './Option.module.css'
 import { ipfsGateway } from 'app.config.cjs'
 import { IpfsRemoteSource } from '@components/@shared/IpfsRemoteSource'
+import { useI18n } from '@context/I18n'
 
 export default function Option({
   option,
@@ -13,6 +14,7 @@ export default function Option({
   postfix?: string
   action?: string
 }) {
+  const { t } = useI18n()
   let ipfsMirror = null
   if (action && action.startsWith(ipfsGateway)) {
     const ipfsCid = action.slice(ipfsGateway.length + 1) // +1 for the slash
@@ -24,9 +26,9 @@ export default function Option({
       {prefix && `${prefix} `}
       {ipfsMirror ? (
         <IpfsRemoteSource
-          noDocumentLabel="No license document available"
+          noDocumentLabel={t('No license document available')}
           remoteSource={ipfsMirror}
-          name="License Terms"
+          name={t('License Terms')}
           className={styles.inlineAction}
         />
       ) : action ? (

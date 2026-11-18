@@ -38,6 +38,8 @@ import {
   getSsiVerificationFailureDetails
 } from './errorUtils'
 import { useEthersSigner } from '@hooks/useEthersSigner'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 enum CheckCredentialState {
   Stop = 'Stop',
@@ -92,6 +94,7 @@ export function AssetActionCheckCredentials({
   onVerified?: () => void
   onError?: () => void
 }) {
+  const { t } = useI18n()
   const { address: accountId } = useAccount()
   const signer = useEthersSigner()
   const credentialDialog = useCredentialDialog()
@@ -155,7 +158,8 @@ export function AssetActionCheckCredentials({
               break
             }
 
-            if (!signer) throw new Error('Wallet signer is not available.')
+            if (!signer)
+              throw new Error(translate('Wallet signer is not available.'))
             const presentationResult = await requestCredentialPresentation(
               asset,
               accountId,
@@ -188,14 +192,18 @@ export function AssetActionCheckCredentials({
             // Check if we have a valid presentation result
             if (!presentationResult || !presentationResult.openid4vc) {
               console.error('No presentation result or openid4vc URL received')
-              toast.error('No credential requirements found for this asset')
+              toast.error(
+                translate('No credential requirements found for this asset')
+              )
               setCheckCredentialState(CheckCredentialState.Stop)
               break
             }
             if (typeof openid4vcMessage.redirectUri !== 'string') {
               toast.error(
                 openid4vcMessage.errorMessage ||
-                  'Invalid presentation request response from policy server'
+                  translate(
+                    'Invalid presentation request response from policy server'
+                  )
               )
               setCheckCredentialState(CheckCredentialState.Stop)
               break
@@ -249,7 +257,9 @@ export function AssetActionCheckCredentials({
               if (exchangeStateData.verifiableCredentials.length > 0) {
                 setShowVpDialog(true)
               } else {
-                toast.info('No more credentials found in your ssi wallet')
+                toast.info(
+                  translate('No more credentials found in your ssi wallet')
+                )
                 setCheckCredentialState(CheckCredentialState.ReadDids)
               }
             } else {
@@ -278,7 +288,9 @@ export function AssetActionCheckCredentials({
             )
 
             if (selectedCredentials.length === 0) {
-              toast.error('You must select at least one credential to present')
+              toast.error(
+                translate('You must select at least one credential to present')
+              )
               setCheckCredentialState(CheckCredentialState.Stop)
               break
             }
@@ -424,26 +436,30 @@ export function AssetActionCheckCredentials({
   }
 
   function getLoaderMessage() {
-    const assetName = asset.credentialSubject?.metadata?.name || 'asset'
-    const serviceName = service.name || 'service'
+    const assetName = asset.credentialSubject?.metadata?.name || t('asset')
+    const serviceName = service.name || t('service')
 
     if (error) {
       return error
     }
 
     if (isRetrying) {
-      return `Retrying credential check for ${assetName}...`
+      return t('Retrying credential check for {asset}...', { asset: assetName })
     }
 
     switch (checkCredentialState) {
       case CheckCredentialState.StartCredentialExchange:
-        return `Connecting to policy server for ${assetName}...`
+        return t('Connecting to policy server for {asset}...', {
+          asset: assetName
+        })
       case CheckCredentialState.ReadDids:
-        return `Selecting credentials for ${serviceName}...`
+        return t('Selecting credentials for {service}...', {
+          service: serviceName
+        })
       case CheckCredentialState.ResolveCredentials:
-        return `Verifying access to ${assetName}...`
+        return t('Verifying access to {asset}...', { asset: assetName })
       default:
-        return `Checking credentials for ${assetName}...`
+        return t('Checking credentials for {asset}...', { asset: assetName })
     }
   }
 
@@ -493,7 +509,7 @@ export function AssetActionCheckCredentials({
                     style="accent"
                     className={styles.retryButton}
                   >
-                    Retry
+                    {t('Retry')}
                   </Button>
                 </>
               )}
@@ -506,7 +522,9 @@ export function AssetActionCheckCredentials({
                     <div className={styles.walletWarningAlert}>
                       <Alert
                         state="warning"
-                        text="No credentials found for this wallet. Switch SSI wallet to one that holds the required credentials."
+                        text={t(
+                          'No credentials found for this wallet. Switch SSI wallet to one that holds the required credentials.'
+                        )}
                       />
                     </div>
                     <div className={styles.leftAlign}>
@@ -515,7 +533,7 @@ export function AssetActionCheckCredentials({
                         style="primary"
                         onClick={() => setShowSsiWalletModule(true)}
                       >
-                        Switch SSI Wallet
+                        {t('Switch SSI Wallet')}
                       </Button>
                     </div>
                   </div>
@@ -530,7 +548,7 @@ export function AssetActionCheckCredentials({
                       style="accent"
                       className={styles.retryButton}
                     >
-                      Retry
+                      {t('Retry')}
                     </Button>
                   </>
                 )
@@ -557,7 +575,7 @@ export function AssetActionCheckCredentials({
                     )
                   }
                 >
-                  Check Credentials
+                  {t('Check Credentials')}
                 </Button>
               )}
             </>
@@ -617,7 +635,7 @@ export function AssetActionCheckCredentials({
               })}
             {showVerifiedRibbon && (
               <div className={styles.marginTop1}>
-                <Alert state="success" text="Credentials verified." />
+                <Alert state="success" text={t('Credentials verified.')} />
               </div>
             )}
           </div>
@@ -634,7 +652,9 @@ export function AssetActionCheckCredentials({
           <div className={styles.marginTop1}>
             <Alert
               state="warning"
-              text="No required credentials found in your SSI wallet. Obtain the listed credentials, then press Check Credentials again."
+              text={t(
+                'No required credentials found in your SSI wallet. Obtain the listed credentials, then press Check Credentials again.'
+              )}
             />
           </div>
         )}

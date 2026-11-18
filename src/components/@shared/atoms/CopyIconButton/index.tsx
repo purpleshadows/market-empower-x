@@ -9,6 +9,7 @@ import {
 import IconCopy from '@images/copy.svg'
 import { copyTextToClipboard } from '@utils/clipboard'
 import styles from './index.module.css'
+import { useI18n } from '@context/I18n'
 
 interface CopyIconButtonProps {
   text: string
@@ -29,16 +30,17 @@ export default function CopyIconButton({
   text,
   variant = 'inline',
   disabled,
-  copyAriaLabel = 'Copy to clipboard',
-  copiedAriaLabel = 'Copied',
-  copyTitle = 'Copy to clipboard',
-  copiedTitle = 'Copied',
+  copyAriaLabel,
+  copiedAriaLabel,
+  copyTitle,
+  copiedTitle,
   showStateLabel,
-  copyLabel = 'Copy',
-  copiedLabel = 'Copied',
+  copyLabel,
+  copiedLabel,
   resetAfterMs = 2000,
   renderStatus
 }: CopyIconButtonProps): ReactElement {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 
@@ -80,16 +82,26 @@ export default function CopyIconButton({
   return (
     <button
       type="button"
-      title={copied ? copiedTitle : copyTitle}
+      title={
+        copied
+          ? copiedTitle ?? t('Copied')
+          : copyTitle ?? t('Copy to clipboard')
+      }
       onClick={handleCopy}
       className={classes}
-      aria-label={copied ? copiedAriaLabel : copyAriaLabel}
+      aria-label={
+        copied
+          ? copiedAriaLabel ?? t('Copied')
+          : copyAriaLabel ?? t('Copy to clipboard')
+      }
       disabled={isDisabled}
       data-copied={copied}
     >
       <IconCopy className={styles.icon} />
       {shouldShowStateLabel && (
-        <span className={styles.label}>{copied ? copiedLabel : copyLabel}</span>
+        <span className={styles.label}>
+          {copied ? copiedLabel ?? t('Copied') : copyLabel ?? t('Copy')}
+        </span>
       )}
       {renderStatus?.(copied)}
     </button>

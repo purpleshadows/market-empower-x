@@ -10,8 +10,10 @@ import SsiWalletApiOption from './SsiWalletApiOption'
 import AssetView from './AssetView'
 import appConfig from 'app.config.cjs'
 import { useAccount } from 'wagmi'
+import { useI18n } from '@context/I18n'
 
 export default function UserPreferences(): ReactElement {
+  const { t } = useI18n()
   const { isConnected } = useAccount()
   return (
     <>
@@ -41,7 +43,7 @@ export default function UserPreferences(): ReactElement {
         className={styles.preferences}
       >
         <>
-          <Cog aria-label="Preferences" className={styles.icon} />
+          <Cog aria-label={t('Preferences')} className={styles.icon} />
           <Caret aria-hidden="true" className={styles.caret} />
         </>
       </Tooltip>

@@ -58,6 +58,8 @@ import {
 } from '@utils/credentials'
 import Alert from '@shared/atoms/Alert'
 import { isAssetOrderableState } from '@utils/assetState'
+import { useI18n } from '@context/I18n'
+import { translate } from '@utils/i18n'
 
 // The provider returns contentLength as a raw byte count string. Format it for
 // display; return undefined when unknown/zero so the caller can show a dash
@@ -92,6 +94,7 @@ export default function AssetActions({
   consumableFeedback?: string
   onComputeJobCreated?: () => void
 }): ReactElement {
+  const { t } = useI18n()
   const router = useRouter()
   const { address: accountId } = useAccount()
   const signer = useEthersSigner()
@@ -333,7 +336,7 @@ export default function AssetActions({
 
   const priceDisplay =
     accessDetails.type === 'free'
-      ? 'Free'
+      ? t('Free')
       : `${accessDetails.price || 0} ${accessDetails.baseToken?.symbol || ''}`
   const salesCount = asset.indexedMetadata?.stats?.[0]?.orders || 0
 
@@ -400,7 +403,7 @@ export default function AssetActions({
         const algorithmDidMatchesCurrentAsset =
           parsed.algorithmDid.toLowerCase() === asset.id.toLowerCase()
         if (!algorithmDidMatchesCurrentAsset) {
-          toast.error('Algorithm is not available.')
+          toast.error(translate('Algorithm is not available.'))
           return
         }
 
@@ -412,7 +415,7 @@ export default function AssetActions({
           !algorithmAsset ||
           !isAssetOrderableState(algorithmAsset.indexedMetadata?.nft?.state)
         ) {
-          toast.error('Algorithm is not available.')
+          toast.error(translate('Algorithm is not available.'))
           return
         }
 
@@ -429,7 +432,7 @@ export default function AssetActions({
               !isAssetOrderableState(dataset.indexedMetadata?.nft?.state)
           )
           if (hasUnavailableDataset) {
-            toast.error('One or more datasets are not available.')
+            toast.error(translate('One or more datasets are not available.'))
             return
           }
         }
@@ -490,7 +493,7 @@ export default function AssetActions({
           onClick={handleBack}
           className={styles.backButton}
         >
-          <BackSVG /> Back
+          <BackSVG /> {t('Back')}
         </Button>
         {accountId && (
           <WhitelistIndicator
@@ -507,17 +510,21 @@ export default function AssetActions({
             <FileSVG width={48} height={60} />
             <div className={styles.fileDetails}>
               <div className={styles.fileDetailItem}>
-                <span className={styles.fileDetailLabel}>Type:</span>{' '}
-                {fileIsLoading ? 'Checking…' : fileMetadata?.contentType || '—'}
+                <span className={styles.fileDetailLabel}>{t('Type:')}</span>{' '}
+                {fileIsLoading
+                  ? t('Checking…')
+                  : fileMetadata?.contentType || '—'}
               </div>
               <div className={styles.fileDetailItem}>
-                <span className={styles.fileDetailLabel}>Size:</span>{' '}
+                <span className={styles.fileDetailLabel}>{t('Size:')}</span>{' '}
                 {fileIsLoading
-                  ? 'Checking…'
+                  ? t('Checking…')
                   : formatFileSize(fileMetadata?.contentLength) || '—'}
               </div>
               <div className={styles.fileDetailItem}>
-                <span className={styles.fileDetailLabel}>Access via:</span>{' '}
+                <span className={styles.fileDetailLabel}>
+                  {t('Access via:')}
+                </span>{' '}
                 {accessDetails.type === 'free' ? 'URL' : accessDetails.type}
               </div>
             </div>
@@ -526,7 +533,9 @@ export default function AssetActions({
           <div className={styles.priceSection}>
             <div className={styles.priceValue}>{priceDisplay}</div>
             <div className={styles.salesCount}>
-              {salesCount} sale{salesCount !== 1 ? 's' : ''}
+              {salesCount === 1
+                ? t('{count} sale', { count: salesCount })
+                : t('{count} sales', { count: salesCount })}
             </div>
           </div>
         </div>
@@ -534,10 +543,10 @@ export default function AssetActions({
         <div className={styles.actionButtonWrapper}>
           {!isCompute && isOwner ? (
             <span className={styles.ownerMessage}>
-              You are the asset owner.
+              {t('You are the asset owner.')}
             </span>
           ) : isPolicyServerStatusLoading ? (
-            <Loader message="Checking credential requirements..." />
+            <Loader message={t('Checking credential requirements...')} />
           ) : requiresCredentialCheck ? (
             isCompute ? (
               <Button
@@ -546,7 +555,7 @@ export default function AssetActions({
                 className={styles.computeButton}
                 disabled={isConsumptionDisabled || !isAccountIdWhitelisted}
               >
-                Start Compute
+                {t('Start Compute')}
               </Button>
             ) : hasVerifiedCredentials ? (
               <Download
@@ -575,7 +584,7 @@ export default function AssetActions({
               className={styles.computeButton}
               disabled={isConsumptionDisabled || !isAccountIdWhitelisted}
             >
-              Start Compute
+              {t('Start Compute')}
             </Button>
           ) : (
             <Download
@@ -597,9 +606,9 @@ export default function AssetActions({
           )}
         </div>
         {isPolicyServerUnsupported ? (
-          <Alert state="warning" text={SSI_NODE_UNSUPPORTED_MESSAGE} />
+          <Alert state="warning" text={t(SSI_NODE_UNSUPPORTED_MESSAGE)} />
         ) : isSsiConsumptionDisabled ? (
-          <Alert state="warning" text={SSI_POLICY_UNSUPPORTED_MESSAGE} />
+          <Alert state="warning" text={t(SSI_POLICY_UNSUPPORTED_MESSAGE)} />
         ) : null}
       </div>
 
@@ -609,7 +618,7 @@ export default function AssetActions({
             <button
               className={styles.closeButton}
               onClick={closeComputePopup}
-              aria-label="Close wizard"
+              aria-label={t('Close wizard')}
             >
               &times;
             </button>

@@ -4,6 +4,7 @@ import styles from './index.module.css'
 import Button from '../Button'
 import Markdown from '../../Markdown'
 import WarningSVG from '@images/warning.svg'
+import { useI18n } from '@context/I18n'
 
 const cx = classNames.bind(styles)
 
@@ -39,6 +40,7 @@ export default function Alert({
   action,
   onDismiss
 }: AlertProps): ReactElement {
+  const { t } = useI18n()
   const finalState = state
 
   return (
@@ -89,7 +91,11 @@ export default function Alert({
         </Button>
       )}
       {onDismiss && (
-        <button className={styles.close} onClick={onDismiss}>
+        <button
+          className={styles.close}
+          onClick={onDismiss}
+          aria-label={t('Close')}
+        >
           &times;
         </button>
       )}

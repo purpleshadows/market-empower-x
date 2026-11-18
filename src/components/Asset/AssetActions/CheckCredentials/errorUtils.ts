@@ -3,8 +3,7 @@ import {
   extractFailedPolicyDetails
 } from '@utils/wallet/policyServer'
 import type { FailedPolicyDetail } from '@utils/wallet/policyServer'
-
-const SSI_VALIDATION_FAILURE_PREFIX = 'Credential check failed'
+import { translate } from '@utils/i18n'
 
 function humanizeIdentifier(value: string): string {
   const stripped = value.replace(/^gx:/i, '')
@@ -36,16 +35,23 @@ function simplifyReason(
     `^The policy condition was not met for policy ${escapedPolicyName}[.;:]?\\s*`,
     'i'
   )
-  return reason.replace(policyConditionPattern, 'Requirement not met. ').trim()
+  return reason
+    .replace(policyConditionPattern, `${translate('Requirement not met.')} `)
+    .trim()
 }
 
 function formatExpectation(expectation?: string): string | undefined {
   if (!expectation) return undefined
   const [rawKey, ...rest] = expectation.split('=')
   const value = rest.join('=')
-  if (!rawKey || !value) return `Required value: ${expectation}`
-  if (/^param\d*$/i.test(rawKey)) return `Required value: ${value}`
-  return `Required ${humanizeIdentifier(rawKey)}: ${value}`
+  if (!rawKey || !value)
+    return translate('Required value: {value}', { value: expectation })
+  if (/^param\d*$/i.test(rawKey))
+    return translate('Required value: {value}', { value })
+  return translate('Required {field}: {value}', {
+    field: humanizeIdentifier(rawKey),
+    value
+  })
 }
 
 interface SsiErrorObject {
@@ -140,9 +146,13 @@ function formatFailedPolicies(failedPolicies: FailedPolicyDetail[]): string {
 export function buildSsiValidationErrorMessage(details: string): string {
   const normalizedDetails = details.trim()
   if (normalizedDetails.startsWith('- ')) {
-    return `${SSI_VALIDATION_FAILURE_PREFIX}:\n\n${normalizedDetails}`
+    return translate('Credential check failed:\n\n{details}', {
+      details: normalizedDetails
+    })
   }
-  return `${SSI_VALIDATION_FAILURE_PREFIX}: ${normalizedDetails}`
+  return translate('Credential check failed: {details}', {
+    details: normalizedDetails
+  })
 }
 
 export function extractSsiErrorDetails(error: unknown): string {
@@ -170,7 +180,7 @@ export function extractSsiErrorDetails(error: unknown): string {
   if (typeof status === 'number' && typeof errorObject?.statusText === 'string')
     return `HTTP ${status}: ${errorObject.statusText}`
   if (typeof status === 'number') return `HTTP ${status}`
-  return 'Unknown error'
+  return translate('Unknown error')
 }
 
 export async function getSsiVerificationFailureDetails(

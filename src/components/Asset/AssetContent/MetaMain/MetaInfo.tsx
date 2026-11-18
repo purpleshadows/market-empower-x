@@ -4,6 +4,7 @@ import Publisher from '@shared/Publisher'
 import { ReactElement } from 'react'
 import styles from './MetaInfo.module.css'
 import { AssetExtended } from 'src/@types/AssetExtended'
+import { useI18n } from '@context/I18n'
 
 function isAssetPublished(asset: AssetExtended): boolean {
   const nft = asset?.indexedMetadata?.nft
@@ -27,6 +28,7 @@ export default function MetaInfo({
   nftPublisher: string
   verifiedServiceProviderName?: string
 }): ReactElement {
+  const { t } = useI18n()
   const nftOwner = asset?.indexedMetadata?.nft?.owner
   const isPublished = isAssetPublished(asset)
 
@@ -43,12 +45,13 @@ export default function MetaInfo({
         <div>
           {isPublished ? (
             <>
-              Published{' '}
+              {t('Published')}{' '}
               <Time date={asset?.indexedMetadata?.event?.datetime} relative />
               {(verifiedServiceProviderName ||
                 (nftPublisher && nftPublisher !== nftOwner)) && (
                 <span>
-                  {' by '}{' '}
+                  {' '}
+                  {t('by')}{' '}
                   <Publisher
                     account={nftPublisher}
                     verifiedServiceProviderName={verifiedServiceProviderName}
@@ -60,7 +63,7 @@ export default function MetaInfo({
                 <>
                   {' — '}{' '}
                   <span className={styles.updated}>
-                    updated{' '}
+                    {t('updated')}{' '}
                     <Time
                       date={asset?.credentialSubject?.metadata.updated}
                       relative
@@ -70,7 +73,7 @@ export default function MetaInfo({
               )}
             </>
           ) : (
-            <span>Not published yet</span>
+            <span>{t('Not published yet')}</span>
           )}{' '}
         </div>{' '}
       </div>{' '}

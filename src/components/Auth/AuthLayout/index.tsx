@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '@hooks/useAuth'
+import { useI18n } from '@context/I18n'
 import { authConfig } from '../../../config/auth.config'
 import LoginForm from '../Login/LoginForm'
 import SignupForm from '../Signup/SignupForm'
@@ -26,6 +27,7 @@ export default function AuthLayout({
   initialTab = 'login'
 }: AuthLayoutProps) {
   const { isAuthenticated, isLogoutPending } = useAuth()
+  const { t } = useI18n()
   const router = useRouter()
   const signupEnabled = Boolean(authConfig.oidc.signupFlow)
   const resolvedInitialTab = signupEnabled ? initialTab : 'login'
@@ -76,7 +78,7 @@ export default function AuthLayout({
                 }`}
                 onClick={() => setActiveTab('login')}
               >
-                {authTabLabels.login}
+                {t(authTabLabels.login)}
               </button>
               <button
                 type="button"
@@ -85,7 +87,7 @@ export default function AuthLayout({
                 }`}
                 onClick={() => setActiveTab('signup')}
               >
-                {authTabLabels.signup}
+                {t(authTabLabels.signup)}
               </button>
             </div>
           )}

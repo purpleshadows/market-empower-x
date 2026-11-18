@@ -3,12 +3,14 @@ import MetaItem from './MetaItem'
 import External from '@images/external.svg'
 import { safeExternalWebUrl } from '@utils/url'
 import styles from './MetaLinks.module.css'
+import { useI18n } from '@context/I18n'
 
 export default function MetaLinks({
   links
 }: {
   links?: Record<string, string>
 }): ReactElement | null {
+  const { t } = useI18n()
   // `metadata.links` is a title -> URL map of related links (website, demo, ...)
   const entries = Object.entries(links || {}).filter(
     ([title, url]) => title?.trim() && url?.trim()
@@ -19,7 +21,7 @@ export default function MetaLinks({
   return (
     <div className={styles.section}>
       <MetaItem
-        title="Links"
+        title={t('Links')}
         content={
           <ul className={styles.list}>
             {entries.map(([title, url]) => (

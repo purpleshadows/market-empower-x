@@ -1,34 +1,42 @@
 import { ReactElement } from 'react'
 import styles from './features.module.css'
+import { useI18n } from '@context/I18n'
+import { msg } from '@utils/i18n'
 
 interface FeatureItem {
   title: string
   description: string
 }
 
+const features: FeatureItem[] = [
+  {
+    title: msg('Self Sovereign Identity (SSI)'),
+    description: msg(
+      'To access a service offering, users will be required to identify themselves through a SSI verification process. Access to the service offering will only be granted if the user identity is validated and approved by the provider of the service offering.'
+    )
+  },
+  {
+    title: msg('Semantic Interoperability and Extensibility'),
+    description: msg(
+      'The description of the service offering conforms with generally accepted industry standards for exchanging data and data services (for example Gaia-X Self-Descriptions), allowing for semantic interoperability and extensibility.'
+    )
+  },
+  {
+    title: msg('Data Regulation Compliance'),
+    description: msg(
+      'Aligns with Gaia-X principles for trusted data spaces and supports secure, interoperable data exchange.'
+    )
+  },
+  {
+    title: msg('Cloud Agnostic Design'),
+    description: msg(
+      'Ability to select preferred cloud providers for computation & storage.'
+    )
+  }
+]
+
 export default function Features(): ReactElement {
-  const features: FeatureItem[] = [
-    {
-      title: 'Self Sovereign Identity (SSI)',
-      description:
-        'To access a service offering, users will be required to identify themselves through a SSI verification process. Access to the service offering will only be granted if the user identity is validated and approved by the provider of the service offering.'
-    },
-    {
-      title: 'Semantic Interoperability and Extensibility',
-      description:
-        'The description of the service offering conforms with generally accepted industry standards for exchanging data and data services (for example Gaia-X Self-Descriptions), allowing for semantic interoperability and extensibility.'
-    },
-    {
-      title: 'Data Regulation Compliance',
-      description:
-        'Aligns with Gaia-X principles for trusted data spaces and supports secure, interoperable data exchange.'
-    },
-    {
-      title: 'Cloud Agnostic Design',
-      description:
-        'Ability to select preferred cloud providers for computation & storage.'
-    }
-  ]
+  const { t } = useI18n()
 
   return (
     <section className={styles.featuresSection}>
@@ -54,9 +62,11 @@ export default function Features(): ReactElement {
                     />
                   </svg>
                 </div>
-                <h3 className={styles.featureTitle}>{feature.title}</h3>
+                <h3 className={styles.featureTitle}>{t(feature.title)}</h3>
               </div>
-              <p className={styles.featureDescription}>{feature.description}</p>
+              <p className={styles.featureDescription}>
+                {t(feature.description)}
+              </p>
             </div>
           ))}
         </div>
