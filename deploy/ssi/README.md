@@ -119,10 +119,14 @@ user to present a matching credential from their wallet.
 
 ## Updating the stack
 
-Redeploy from Portainer with **Pull and redeploy** (the Re-pull image option is
-fine too). `ssi-config` and `waltid-dev-wallet` are built from this repo, not
-pulled: both have `pull_policy: build`, so `docker compose pull` skips them and
-every deploy rebuilds them. `wallet-gateway` restarts after `ssi-config`
+Redeploy from Portainer with **Pull and redeploy**, with **Re-pull image turned
+off** (in the dialog and in the stack's Git settings). `ssi-config` and
+`waltid-dev-wallet` are built from this repo and exist on no registry. Both have
+`pull_policy: build`, so `docker compose pull` skips them and every deploy
+rebuilds them, but Portainer's Re-pull image pulls every image itself and fails
+with "pull access denied for empower-x/waltid-dev-wallet". To refresh the
+registry images (wallet-api, verifier, OPA, policy server, Caddy), bump their
+`*_VERSION` variables instead. `wallet-gateway` restarts after `ssi-config`
 re-renders the Caddyfile (`depends_on … restart: true`, Docker Compose 2.17
 or newer). Then check:
 
@@ -130,9 +134,17 @@ or newer). Then check:
 curl -si 'https://wallet.zdevutils.com/verification/success?id=x' | head -5
 ```
 
-It should return `200` with `content-type: text/html`. If it shows the web
-wallet instead, the gateway is still running the old config: restart
-`wallet-gateway` in Portainer.
+It should return `200` with `content-type: text/html`, and a CORS preflight from
+each marketplace origin should be allowed:
+
+```bash
+curl -si -X OPTIONS -H 'Origin: https://market-regenag-x.zdevutils.com' \
+  -H 'Access-Control-Request-Method: GET' \
+  https://wallet.zdevutils.com/wallet-api/auth/account/web3/nonce | grep -i '^access-control-allow-origin'
+```
+
+If the page shows the web wallet instead, or the origin header is missing, the
+gateway is still running the old config: restart `wallet-gateway` in Portainer.
 
 ## 5. Issue credentials (optional tools stack)
 
