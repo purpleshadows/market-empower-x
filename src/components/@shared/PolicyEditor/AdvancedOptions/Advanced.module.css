@@ -87,7 +87,7 @@
   width: 100%;
   padding: var(--sp-6);
   border: 1px solid var(--neutral-210);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   box-shadow: 1px 4px 8px var(--black-alpha-15);
   background: var(--brand-white);
 }
@@ -125,7 +125,7 @@
   background: var(--gradient-primary);
   color: var(--brand-white);
   border: none;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   margin: 10px;
 }
 
@@ -139,7 +139,7 @@
   align-items: center;
   gap: var(--sp-1);
   height: 40px;
-  border-radius: 20px !important;
+  border-radius: var(--radius-pill, 20px) !important;
   background: transparent;
   color: var(--clr-navy);
   border: 1px solid var(--clr-navy);

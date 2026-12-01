@@ -2,6 +2,7 @@ import { ReactElement } from 'react'
 import styles from './Footer.module.css'
 import Links from './Links'
 import { useMarketMetadata } from '@context/MarketMetadata'
+import type { SiteContent } from '@context/MarketMetadata/_types'
 // import Container from '@components/@shared/atoms/Container'
 // import Image from 'next/image'
 // import logo from '../../../public/images/ecosystem/ocean_enterprise_logo.png'
@@ -10,9 +11,11 @@ import EmpowerFooter from './EmpowerFooter'
 
 export default function Footer(): ReactElement {
   const { siteContent } = useMarketMetadata()
-  const isEmpower = siteContent?.siteTitle?.toLowerCase().includes('empower-x')
+  // Brands opt into the designed chrome via site.json "layout": "designed".
+  const isDesigned =
+    (siteContent as SiteContent & { layout?: string })?.layout === 'designed'
 
-  if (isEmpower) return <EmpowerFooter />
+  if (isDesigned) return <EmpowerFooter />
 
   const { footer } = siteContent
   const copyright = footer.copyright.replace(

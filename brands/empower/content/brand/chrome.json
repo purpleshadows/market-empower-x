@@ -1,0 +1,97 @@
+{
+  "header": {
+    "logo": { "src": "/logo.svg", "alt": "Empower-X" },
+    "homeLabel": "Empower-X home",
+    "publishLabel": "Publish Asset",
+    "catalogueLabel": "Go to Catalogue",
+    "accountLabel": "Account"
+  },
+  "footer": {
+    "logo": { "src": "/logo.svg", "alt": "Empower-X" },
+    "homeLabel": "Empower-X home",
+    "blurb": "Advanced data sovereignty portal for federated energy ecosystems and intelligent urban infrastructure.",
+    "columns": [
+      {
+        "title": "Resources",
+        "links": [
+          {
+            "label": "Documentation",
+            "href": "https://docs.empower-x.io/",
+            "external": true
+          },
+          {
+            "label": "API Reference",
+            "href": "https://docs.empower-x.io/",
+            "external": true
+          },
+          {
+            "label": "Trust Center",
+            "href": "https://empower-x.io/",
+            "external": true
+          }
+        ]
+      },
+      {
+        "title": "Navigation",
+        "links": [
+          {
+            "label": "Marketplace",
+            "href": "/search?sort=indexedMetadata.event.block&sortOrder=desc",
+            "external": false
+          },
+          {
+            "label": "Services",
+            "href": "/search?sort=indexedMetadata.event.block&sortOrder=desc",
+            "external": false
+          },
+          {
+            "label": "Catalogue",
+            "href": "/search?sort=indexedMetadata.event.block&sortOrder=desc",
+            "external": false
+          },
+          { "label": "Governance", "href": "/profile", "external": false }
+        ]
+      },
+      {
+        "title": "Privacy",
+        "links": [
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy/privacy-policy",
+            "external": false
+          },
+          {
+            "label": "Terms of Service",
+            "href": "/privacy/terms",
+            "external": false
+          },
+          {
+            "label": "Cookie Settings",
+            "href": "/privacy/cookie-policy",
+            "external": false,
+            "action": "cookieSettings"
+          }
+        ]
+      }
+    ],
+    "copyrightHolder": "Zertifier",
+    "socialLabel": "Empower-X links",
+    "social": [
+      {
+        "label": "Empower-X website",
+        "href": "https://empower-x.io/",
+        "icon": "globe"
+      },
+      {
+        "label": "Empower-X documentation",
+        "href": "https://docs.empower-x.io/",
+        "icon": "globe"
+      },
+      {
+        "label": "Email Empower-X",
+        "href": "mailto:info@empower-x.io",
+        "icon": "mail"
+      }
+    ]
+  }
+}

@@ -82,7 +82,7 @@ export default function ConnectAccount(): ReactElement {
               marginTop: '12px',
               display: 'inline-block',
               padding: '6px 10px',
-              backgroundColor: '#e7f0f7ff',
+              backgroundColor: 'var(--brand-surface-tint, #e7f0f7ff)',
               color: '#04842dff',
               borderRadius: '6px',
               fontSize: '14px',

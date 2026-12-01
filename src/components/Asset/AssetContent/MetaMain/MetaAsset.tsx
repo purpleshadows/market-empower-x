@@ -3,6 +3,7 @@ import { ReactElement } from 'react'
 import styles from './MetaAsset.module.css'
 import { AssetExtended } from 'src/@types/AssetExtended'
 import { getAssetSourceLabel } from '@utils/assetSource'
+import siteContent from '../../../../../content/site.json'
 
 export default function MetaAsset({
   asset
@@ -20,6 +21,9 @@ export default function MetaAsset({
         <span
           className={styles.sourceBadge}
           data-source={sourceLabel}
+          data-home-node={
+            sourceLabel === siteContent.homeNodeLabel ? 'true' : undefined
+          }
           title={`Provided by ${sourceLabel}`}
         >
           {sourceLabel}

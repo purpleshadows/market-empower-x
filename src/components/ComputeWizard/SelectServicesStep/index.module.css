@@ -1,5 +1,5 @@
 .container {
-  font-family: Arial, sans-serif;
+  font-family: var(--brand-font-ui, Arial, sans-serif);
   max-width: 1200px;
   padding: 20px;
   padding-left: 0; /* dataset variant */
@@ -14,7 +14,7 @@
 
 .boxModel {
   border: 1px solid var(--ink-alpha-10);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   padding: 0 20px 20px;
   max-width: 1080px;
   min-height: 260px;
@@ -207,7 +207,7 @@
 }
 
 .symbol {
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
 }
 
 .checkboxInput {

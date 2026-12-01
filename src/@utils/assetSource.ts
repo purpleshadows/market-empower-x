@@ -1,13 +1,13 @@
 import { AssetExtended } from 'src/@types/AssetExtended'
+import siteContent from '../../content/site.json'
 
 // Friendly source names keyed by the node host an asset is served from. The
 // catalog federates several OE nodes (see cross-node federation), so an asset's
 // origin is otherwise only visible as a bare "node" hostname.
-const PROVIDER_LABEL_BY_HOST: Record<string, string> = {
-  'node.empower-x.io': 'Empower-X',
-  'node.zdevutils.com': 'Empower-X',
-  'node.demo.pontus-x.eu': 'SENSE'
-}
+// content/site.json is swapped per brand (see scripts/apply-brand.cjs), so the
+// map comes from the active brand's `nodeLabels`.
+const PROVIDER_LABEL_BY_HOST: Record<string, string> =
+  siteContent.nodeLabels || {}
 
 /**
  * Friendly source label for a provider/service URL, or undefined when the host

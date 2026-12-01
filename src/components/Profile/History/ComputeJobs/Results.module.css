@@ -1,6 +1,6 @@
 .results {
   border: 1px solid var(--ink-alpha-10);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   padding: 20px;
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);
   background: #fff;

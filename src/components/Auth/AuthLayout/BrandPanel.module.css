@@ -6,8 +6,8 @@
   justify-content: space-between;
   background: radial-gradient(
       circle at 50% 18%,
-      rgba(244, 251, 253, 0.42) 0%,
-      rgba(244, 251, 253, 0) 30%
+      var(--brand-panel-glow, rgba(244, 251, 253, 0.42)) 0%,
+      var(--brand-panel-glow-fade, rgba(244, 251, 253, 0)) 30%
     ),
     var(--brand-gradient);
   position: relative;

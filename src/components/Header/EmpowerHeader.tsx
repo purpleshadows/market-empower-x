@@ -9,9 +9,14 @@ import Wallet from './Wallet'
 import { SsiWallet } from './SsiWallet'
 import { useAuth } from '@hooks/useAuth'
 import { useMarketMetadata } from '@context/MarketMetadata'
+import chrome from '../../../content/brand/chrome.json'
 import styles from './EmpowerHeader.module.css'
 
 const catalogueUrl = '/search?sort=indexedMetadata.event.block&sortOrder=desc'
+
+// content/brand/chrome.json is swapped per brand by scripts/apply-brand.cjs
+// (brands/<brand>/content/brand/chrome.json).
+const { header } = chrome
 
 export default function EmpowerHeader(): ReactElement {
   const router = useRouter()
@@ -23,8 +28,16 @@ export default function EmpowerHeader(): ReactElement {
   return (
     <nav className={styles.topBar} aria-label="Primary navigation">
       <div className={styles.topBarInner}>
-        <Link href="/" className={styles.logoLink} aria-label="Empower-X home">
-          <img src="/logo.svg" alt="Empower-X" className={styles.logo} />
+        <Link
+          href="/"
+          className={styles.logoLink}
+          aria-label={header.homeLabel}
+        >
+          <img
+            src={header.logo.src}
+            alt={header.logo.alt}
+            className={styles.logo}
+          />
         </Link>
         <div className={styles.headerActions}>
           <div className={styles.utilityActions}>
@@ -36,11 +49,11 @@ export default function EmpowerHeader(): ReactElement {
             className={styles.navPublish}
             onClick={() => router.push('/publish/1')}
           >
-            Publish Asset
+            {header.publishLabel}
           </button>
           {!isOnCatalogue && (
             <Link href={catalogueUrl} className={styles.navCatalogue}>
-              Go to Catalogue
+              {header.catalogueLabel}
             </Link>
           )}
           {canAccessWalletControls && (
@@ -55,7 +68,7 @@ export default function EmpowerHeader(): ReactElement {
             loginClassName={styles.accountButton}
             buttonContentClassName={styles.accountButtonContent}
             buttonTextClassName={styles.accountButtonText}
-            loginLabel="Account"
+            loginLabel={header.accountLabel}
           />
         </div>
       </div>

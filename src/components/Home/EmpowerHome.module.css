@@ -1,25 +1,41 @@
 .empowerHome {
-  --empower-primary: #2d8ac4;
-  --empower-primary-dark: #1f6388;
-  --empower-ink: #191c22;
-  --empower-copy: #414753;
-  --empower-border: #cfd5e2;
-  --empower-surface: #f9f9ff;
-  --empower-surface-low: #f2f3fc;
-  --empower-surface-gray: #f8fafc;
-  --empower-success: #10b981;
+  /*
+   * Local tokens. Each one reads a --designed-* brand token and falls back to
+   * the original Empower-X value, so Empower renders unchanged while another
+   * brand (e.g. RegenAg-X) defines the --designed-* tokens in its colors.css.
+   */
+  --empower-primary: var(--designed-primary, #2d8ac4);
+  --empower-primary-dark: var(--designed-primary-dark, #1f6388);
+  --empower-ink: var(--designed-ink, #191c22);
+  --empower-copy: var(--designed-copy, #414753);
+  --empower-border: var(--designed-border, #cfd5e2);
+  --empower-surface: var(--designed-surface, #f9f9ff);
+  --empower-surface-low: var(--designed-surface-low, #f2f3fc);
+  --empower-surface-gray: var(--designed-surface-alt, #f8fafc);
+  --empower-success: var(--designed-success, #10b981);
   width: 100%;
   color: var(--empower-ink);
   background: var(--empower-surface);
-  font-family: 'Helvetica', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
+  font-family: var(
+    --designed-font-body,
+    'Helvetica',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif
+  );
 }
 
 .empowerHome h1,
 .empowerHome h2,
 .empowerHome h3 {
   color: var(--empower-ink);
-  font-family: 'Sharp Sans', 'Helvetica', sans-serif;
+  font-family: var(
+    --designed-font-heading,
+    'Sharp Sans',
+    'Helvetica',
+    sans-serif
+  );
   margin: 0;
 }
 
@@ -36,8 +52,8 @@
 .primaryButton,
 .secondaryButton {
   border: 1px solid transparent;
-  border-radius: 4px;
-  font-family: 'Helvetica', sans-serif;
+  border-radius: var(--designed-radius, 4px);
+  font-family: var(--designed-font-body, 'Helvetica', sans-serif);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -49,13 +65,13 @@
 .primaryButton {
   color: #fff;
   background: var(--empower-primary);
-  box-shadow: 0 4px 14px rgba(45, 138, 196, 0.18);
+  box-shadow: 0 4px 14px rgba(var(--designed-primary-rgb, 45, 138, 196), 0.18);
 }
 
 .primaryButton:hover {
   color: #fff;
   background: var(--empower-primary-dark);
-  box-shadow: 0 7px 18px rgba(45, 138, 196, 0.24);
+  box-shadow: 0 7px 18px rgba(var(--designed-primary-rgb, 45, 138, 196), 0.24);
   transform: translateY(-1px);
 }
 
@@ -67,15 +83,76 @@
   background-color: var(--empower-surface);
   background-image: radial-gradient(
       circle at 12% 0%,
-      rgba(93, 167, 209, 0.12),
+      rgba(var(--designed-primary-light-rgb, 93, 167, 209), 0.12),
       transparent 35%
     ),
     radial-gradient(
       circle at 88% 48%,
-      rgba(45, 138, 196, 0.09),
+      rgba(var(--designed-primary-rgb, 45, 138, 196), 0.09),
       transparent 38%
     ),
-    linear-gradient(135deg, #f9fbff 0%, #f7f9ff 50%, #f2f7fc 100%);
+    var(
+      --designed-hero-gradient,
+      linear-gradient(135deg, #f9fbff 0%, #f7f9ff 50%, #f2f7fc 100%)
+    );
+}
+
+/*
+ * Optional brand photo (home.json hero.backgroundImage, passed in as
+ * --hero-image). Only applied when a brand sets an image, so the default
+ * light hero is untouched. The overlay is dark enough that white text stays
+ * above 4.5:1 even over the brightest parts of the photo.
+ */
+.heroWithImage {
+  background-color: var(--designed-hero-overlay-base, #2b3413);
+  background-image: var(
+      --designed-hero-overlay,
+      linear-gradient(
+        90deg,
+        rgba(43, 52, 19, 0.9) 0%,
+        rgba(43, 52, 19, 0.75) 100%
+      )
+    ),
+    var(--hero-image);
+  background-position: center;
+  background-size: cover;
+}
+
+.empowerHome .heroWithImage h1,
+.heroWithImage .eyebrow {
+  color: #fff;
+}
+
+.heroWithImage .heroCopy {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.heroWithImage .primaryButton {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.heroWithImage .primaryButton:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 7px 18px rgba(0, 0, 0, 0.3);
+}
+
+.heroWithImage .searchForm input[type='search'] {
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.heroWithImage .searchForm input[type='search']:focus {
+  border-color: var(--empower-primary);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+.heroWithImage .catalogueLink,
+.heroWithImage .catalogueLink:hover {
+  color: #fff;
+}
+
+.heroWithImage .catalogueLink:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .heroInner {
@@ -86,7 +163,7 @@
   display: block;
   margin-bottom: 24px;
   color: var(--empower-primary);
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--designed-font-label, Consolas, 'Courier New', monospace);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -146,8 +223,8 @@
   color: var(--empower-ink);
   background: #fff;
   border: 1px solid var(--empower-border);
-  border-radius: 4px;
-  box-shadow: 0 3px 12px rgba(0, 49, 94, 0.05);
+  border-radius: var(--designed-radius, 4px);
+  box-shadow: 0 3px 12px rgba(var(--designed-shadow-rgb, 0, 49, 94), 0.05);
   font-family: inherit;
   font-size: 14px;
   outline: 0;
@@ -155,7 +232,7 @@
 
 .searchForm input[type='search']:focus {
   border-color: var(--empower-primary);
-  box-shadow: 0 0 0 3px rgba(45, 138, 196, 0.14);
+  box-shadow: 0 0 0 3px rgba(var(--designed-primary-rgb, 45, 138, 196), 0.14);
 }
 
 .searchIcon {
@@ -177,14 +254,14 @@
   margin-top: 16px;
   padding: 12px 16px;
   color: var(--empower-copy);
-  border-radius: 4px;
+  border-radius: var(--designed-radius, 4px);
   font-size: 14px;
   font-weight: 700;
 }
 
 .catalogueLink:hover {
   color: var(--empower-primary);
-  background: rgba(45, 138, 196, 0.06);
+  background: rgba(var(--designed-primary-rgb, 45, 138, 196), 0.06);
 }
 
 .quickStart {
@@ -219,7 +296,7 @@
   background: #fff;
   border: 1px solid var(--empower-border);
   border-radius: 6px;
-  box-shadow: 0 10px 28px rgba(0, 49, 94, 0.05);
+  box-shadow: 0 10px 28px rgba(var(--designed-shadow-rgb, 0, 49, 94), 0.05);
 }
 
 .setupSteps {
@@ -248,10 +325,10 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #7c8490;
+  color: var(--designed-muted, #7c8490);
   background: transparent;
   border: 0;
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--designed-font-label, Consolas, 'Courier New', monospace);
   font-size: 12px;
   cursor: pointer;
 }
@@ -268,8 +345,8 @@
   display: grid;
   place-items: center;
   color: var(--empower-primary);
-  background: #e5f3fc;
-  border-radius: 4px;
+  background: var(--designed-primary-soft, #e5f3fc);
+  border-radius: var(--designed-radius, 4px);
 }
 
 .stepIcon svg {
@@ -332,7 +409,7 @@
 
 .secondaryButton:hover {
   color: var(--empower-primary-dark);
-  background: #e6e8f1;
+  background: var(--designed-surface-hover, #e6e8f1);
 }
 
 .onboardingWallet,
@@ -342,7 +419,7 @@
   min-height: 48px;
   padding: 2px 10px;
   background: var(--empower-primary);
-  border-radius: 4px;
+  border-radius: var(--designed-radius, 4px);
 }
 
 .onboardingWallet > div {
@@ -368,7 +445,7 @@
   width: 48px;
   height: 3px;
   margin-top: 14px;
-  background: var(--empower-primary);
+  background: var(--designed-accent, var(--empower-primary));
   border-radius: 1px;
 }
 
@@ -382,15 +459,17 @@
   min-height: 300px;
   padding: 28px;
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  box-shadow: 0 6px 18px rgba(0, 102, 204, 0.04);
+  border: 1px solid var(--designed-card-border, #e2e8f0);
+  border-radius: var(--designed-radius, 4px);
+  box-shadow: 0 6px 18px
+    rgba(var(--designed-card-shadow-rgb, 0, 102, 204), 0.04);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .standardCard:hover {
   border-color: var(--empower-primary);
-  box-shadow: 0 12px 30px rgba(0, 102, 204, 0.09);
+  box-shadow: 0 12px 30px
+    rgba(var(--designed-card-shadow-rgb, 0, 102, 204), 0.09);
   transform: translateY(-2px);
 }
 
@@ -402,7 +481,7 @@
   margin-bottom: 28px;
   color: var(--empower-primary);
   background: var(--empower-surface-low);
-  border-radius: 4px;
+  border-radius: var(--designed-radius, 4px);
 }
 
 .standardIcon svg {
@@ -436,7 +515,7 @@
   height: 360px;
   right: -120px;
   top: -160px;
-  background: rgba(181, 214, 214, 0.24);
+  background: rgba(var(--designed-glow-rgb, 181, 214, 214), 0.24);
   border-radius: 50%;
   filter: blur(60px);
 }
@@ -452,6 +531,16 @@
 .computeGrid {
   position: relative;
   z-index: 1;
+}
+
+/* Compute / vision without an image (optional in home.json). */
+.computeGrid.singleColumn,
+.visionGrid.singleColumn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.singleColumn > div {
+  max-width: 820px;
 }
 
 .computeContent h2 {
@@ -479,7 +568,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--designed-font-label, Consolas, 'Courier New', monospace);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -517,7 +606,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  color: var(--empower-success);
+  color: var(--designed-check, var(--empower-success));
 }
 
 .checkList li span {
@@ -530,7 +619,7 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
-  box-shadow: 0 24px 50px rgba(10, 53, 83, 0.3);
+  box-shadow: 0 24px 50px rgba(var(--designed-deep-shadow-rgb, 10, 53, 83), 0.3);
   backdrop-filter: blur(10px);
 }
 
@@ -548,7 +637,7 @@
   height: 360px;
   overflow: hidden;
   border-radius: 12px;
-  box-shadow: 0 18px 40px rgba(0, 49, 94, 0.14);
+  box-shadow: 0 18px 40px rgba(var(--designed-shadow-rgb, 0, 49, 94), 0.14);
 }
 
 .visionContent h2 {
@@ -587,7 +676,7 @@
 }
 
 .trustInner > p {
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--designed-font-label, Consolas, 'Courier New', monospace);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -599,7 +688,12 @@
   align-items: center;
   gap: 42px;
   color: var(--empower-ink);
-  font-family: 'Sharp Sans', 'Helvetica', sans-serif;
+  font-family: var(
+    --designed-font-heading,
+    'Sharp Sans',
+    'Helvetica',
+    sans-serif
+  );
   font-size: 18px;
   font-weight: 700;
 }

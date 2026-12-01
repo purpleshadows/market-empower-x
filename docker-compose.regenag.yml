@@ -1,10 +1,24 @@
+# Portainer stack for the RegenAg-X marketplace.
+# Deploy as a Repository stack: repo purpleshadows/market-empower-x, compose path
+# docker-compose.regenag.yml. Portainer builds the image from the repo on every
+# deploy; the BRAND build arg below is what makes it RegenAg-X instead of Empower-X
+# (scripts/apply-brand.cjs copies brands/regenag over the defaults before the build).
+# Set the variables below in Portainer -> Stacks -> <stack> -> Environment variables.
 services:
   ocean-market:
-    image: purpleshadows/market-regenag-x:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BRAND: regenag
+    # Rebuild on every deploy so a redeploy picks up the latest commit instead of
+    # reusing the previous image.
+    pull_policy: build
+    image: market-regenag-x:local
     container_name: ocean-market-regenag
     restart: unless-stopped
     expose:
-      - "8008"
+      - '8008'
     environment:
       VIRTUAL_HOST: ${VIRTUAL_HOST}
       VIRTUAL_PORT: ${VIRTUAL_PORT}

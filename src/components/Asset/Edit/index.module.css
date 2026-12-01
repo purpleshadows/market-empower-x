@@ -182,8 +182,8 @@ body .addAddressButton {
   gap: 4px;
   background: var(--gradient-primary);
   box-shadow: 1px 2px 8px var(--box-shadow-color);
-  border-radius: 20px;
-  font-family: 'Helvetica';
+  border-radius: var(--radius-pill, 20px);
+  font-family: var(--brand-font-ui, 'Helvetica');
   font-weight: 700;
   font-size: 14px;
   color: #ffffff;

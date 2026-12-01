@@ -2,7 +2,7 @@
   cursor: pointer;
   padding: calc(var(--spacer) * 0.5) var(--spacer);
   border: 1px solid var(--ink-alpha-10);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);
   background: #fff;
   position: relative;
@@ -101,9 +101,9 @@
 .toggle {
   font-size: 12px;
   font-weight: 600;
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
   cursor: pointer;
-  border: 1px solid #00adb2;
+  border: 1px solid var(--brand-teal, #00adb2);
   border-radius: 10px;
   padding: 0 6px;
   white-space: nowrap;
@@ -138,19 +138,22 @@
   font-size: 14px;
   line-height: 157%;
   text-align: center;
-  color: var(--empower-charcoal);
-  border-radius: 20px;
+  color: var(--brand-cta-text, var(--empower-charcoal));
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 12px;
   width: 66px;
   height: 26px;
   box-shadow: 1px 2px 8px 0 var(--black-alpha-15);
-  background: linear-gradient(
-    135deg,
-    var(--empower-gold-light) 0%,
-    rgba(194, 172, 112, 0.8) 27.47%,
-    rgba(194, 172, 112, 0.7) 43.49%,
-    rgba(194, 172, 112, 0.8) 55.43%,
-    var(--empower-gold-light) 100%
+  background: var(
+    --gradient-cta,
+    linear-gradient(
+      135deg,
+      var(--empower-gold-light) 0%,
+      rgba(194, 172, 112, 0.8) 27.47%,
+      rgba(194, 172, 112, 0.7) 43.49%,
+      rgba(194, 172, 112, 0.8) 55.43%,
+      var(--empower-gold-light) 100%
+    )
   );
   border: none;
   pointer-events: auto;
@@ -158,7 +161,7 @@
 }
 
 .selectButton:hover {
-  background: var(--yellow-350);
+  background: var(--brand-cta-hover, var(--yellow-350));
 }
 
 .selectButtonWrapper {

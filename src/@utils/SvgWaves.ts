@@ -26,6 +26,18 @@ class Point {
 
 const waveColors = ['#009793', '#008baa', '#004967']
 
+// Brands may override the wave palette with --wave-1/2/3 (6-digit hex only,
+// as an opacity suffix is appended); anything else keeps the defaults above.
+function getWaveColors(): string[] {
+  if (typeof window === 'undefined' || typeof document === 'undefined')
+    return waveColors
+  const styles = window.getComputedStyle(document.documentElement)
+  return waveColors.map((fallback, index) => {
+    const value = styles.getPropertyValue(`--wave-${index + 1}`).trim()
+    return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback
+  })
+}
+
 export class SvgWaves {
   properties: WaveProperties
   layers: Point[][]
@@ -47,13 +59,14 @@ export class SvgWaves {
    * @returns new randomly generated WaveProperties
    */
   static getProps(): WaveProperties {
+    const colors = getWaveColors()
     return {
       width: 99,
       height: 99,
       viewBox: '0 0 99 99',
-      colors: waveColors,
+      colors,
       fill: true,
-      layerCount: waveColors.length + 1,
+      layerCount: colors.length + 1,
       pointsPerLayer: randomIntFromInterval(3, 4),
       variance: Math.random() * 0.2 + 0.5, // 0.5 - 0.7
       maxOpacity: 255, // 0xff

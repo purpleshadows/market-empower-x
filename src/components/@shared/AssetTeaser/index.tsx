@@ -9,6 +9,7 @@ import { AssetExtended } from 'src/@types/AssetExtended'
 import Bookmark from '@components/Asset/AssetContent/Bookmark'
 import { ServiceTypeIcons } from '@shared/AssetList/ServiceTypeIcons'
 import { getAssetSourceLabel } from '@utils/assetSource'
+import siteContent from '../../../../content/site.json'
 
 declare type AssetTeaserProps = {
   asset: AssetExtended
@@ -54,6 +55,9 @@ export default function AssetTeaser({
             <span
               className={styles.sourceBadge}
               data-source={sourceLabel}
+              data-home-node={
+                sourceLabel === siteContent.homeNodeLabel ? 'true' : undefined
+              }
               title={`Provided by ${sourceLabel}`}
             >
               {sourceLabel}

@@ -45,9 +45,9 @@
   background: linear-gradient(
     135deg,
     var(--empower-ink) 0%,
-    rgba(45, 138, 197, 0.8) 27.47%,
-    rgba(45, 138, 197, 0.7) 43.49%,
-    rgba(45, 138, 197, 0.8) 55.43%,
+    rgba(var(--brand-rgb, 45, 138, 197), 0.8) 27.47%,
+    rgba(var(--brand-rgb, 45, 138, 197), 0.7) 43.49%,
+    rgba(var(--brand-rgb, 45, 138, 197), 0.8) 55.43%,
     var(--empower-slate) 100%
   );
 }

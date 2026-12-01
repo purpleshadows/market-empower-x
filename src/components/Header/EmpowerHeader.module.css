@@ -1,8 +1,8 @@
 .topBar {
-  --empower-primary: #2d8ac4;
-  --empower-primary-dark: #1f6388;
-  --empower-ink: #191c22;
-  --empower-border: #cfd5e2;
+  --empower-primary: var(--designed-primary, #2d8ac4);
+  --empower-primary-dark: var(--designed-primary-dark, #1f6388);
+  --empower-ink: var(--designed-ink, #191c22);
+  --empower-border: var(--designed-border, #cfd5e2);
   --menu-font-color: var(--empower-ink);
   --menu-font-color-active: var(--empower-ink);
   --menu-font-color-hover: var(--empower-primary-dark);
@@ -15,12 +15,11 @@
   width: 100%;
   height: 64px;
   color: var(--empower-ink);
-  background: rgba(249, 249, 255, 0.92);
+  background: var(--designed-header-bg, rgba(249, 249, 255, 0.92));
   border-bottom: 1px solid var(--empower-border);
-  box-shadow: 0 2px 10px rgba(0, 49, 94, 0.04);
+  box-shadow: 0 2px 10px var(--designed-header-shadow, rgba(0, 49, 94, 0.04));
   backdrop-filter: blur(12px);
-  font-family: 'Helvetica', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .topBarInner {
@@ -40,7 +39,7 @@
 }
 
 .logo {
-  width: 154px;
+  width: var(--designed-logo-width, 154px);
   height: auto;
   margin: 0;
 }
@@ -75,14 +74,15 @@
 }
 
 .headerActions .navPublish {
-  color: #fff !important;
+  color: var(--designed-on-primary, #fff) !important;
 }
 
 .navPublish,
 .accountButton {
+  text-transform: var(--designed-nav-transform, none);
   border: 1px solid transparent;
-  border-radius: 4px;
-  font-family: 'Helvetica', sans-serif;
+  border-radius: var(--designed-radius, 4px);
+  font-family: var(--font-family-base);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -93,26 +93,29 @@
 
 .navPublish {
   padding: 12px 20px;
-  color: #fff;
+  color: var(--designed-on-primary, #fff);
   background: var(--empower-primary);
-  box-shadow: 0 4px 14px rgba(45, 138, 196, 0.18);
+  box-shadow: 0 4px 14px
+    var(--designed-primary-shadow, rgba(45, 138, 196, 0.18));
   white-space: nowrap;
 }
 
 .navPublish:hover {
-  color: #fff;
+  color: var(--designed-on-primary, #fff);
   background: var(--empower-primary-dark);
-  box-shadow: 0 7px 18px rgba(45, 138, 196, 0.24);
+  box-shadow: 0 7px 18px
+    var(--designed-primary-shadow-hover, rgba(45, 138, 196, 0.24));
   transform: translateY(-1px);
 }
 
 .navCatalogue {
+  text-transform: var(--designed-nav-transform, none);
   display: inline-flex;
   align-items: center;
   padding: 11px 18px;
   border: 1px solid var(--empower-primary);
-  border-radius: 4px;
-  font-family: 'Helvetica', sans-serif;
+  border-radius: var(--designed-radius, 4px);
+  font-family: var(--font-family-base);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -132,7 +135,7 @@
 }
 
 .headerActions .navCatalogue:hover {
-  color: #fff !important;
+  color: var(--designed-on-primary, #fff) !important;
 }
 
 .walletControl {

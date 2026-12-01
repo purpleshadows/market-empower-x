@@ -366,7 +366,7 @@
 
 .progressStep {
   padding: 8px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   font-size: 14px;
   font-weight: 500;
 }
@@ -451,7 +451,7 @@
 
 .progressMilestone.progressStepActive {
   border-color: var(--brand-blue);
-  box-shadow: 0 0 0 3px rgba(1, 79, 134, 0.16);
+  box-shadow: 0 0 0 3px rgba(var(--brand-ring-rgb, 1, 79, 134), 0.16);
 }
 
 .progressMilestone.progressStepSkipped {
@@ -551,7 +551,7 @@
   border-color: var(--brand-blue);
   background: var(--brand-white);
   color: var(--brand-blue);
-  box-shadow: 0 0 0 4px rgba(1, 79, 134, 0.16);
+  box-shadow: 0 0 0 4px rgba(var(--brand-ring-rgb, 1, 79, 134), 0.16);
 }
 
 .progressStepSkipped .progressCheckpointMarker {

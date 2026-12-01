@@ -1,0 +1,88 @@
+{
+  "header": {
+    "logo": { "src": "/logo.svg", "alt": "RegenAg-X" },
+    "homeLabel": "RegenAg-X home",
+    "publishLabel": "Publish Asset",
+    "catalogueLabel": "Go to Catalogue",
+    "accountLabel": "Account"
+  },
+  "footer": {
+    "logo": { "src": "/logo.svg", "alt": "RegenAg-X" },
+    "homeLabel": "RegenAg-X home",
+    "blurb": "The Gaia-X DataSpace for Regenerative Agriculture: secure, sovereign sharing of agri-food data, supported by EIT Food.",
+    "columns": [
+      {
+        "title": "Resources",
+        "links": [
+          {
+            "label": "Documentation",
+            "href": "https://docs.regenag-x.com/",
+            "external": true
+          },
+          {
+            "label": "Use cases",
+            "href": "https://docs.regenag-x.com/casos/",
+            "external": true
+          },
+          {
+            "label": "Website",
+            "href": "https://regenag-x.com/",
+            "external": true
+          }
+        ]
+      },
+      {
+        "title": "Navigation",
+        "links": [
+          {
+            "label": "Catalogue",
+            "href": "/search?sort=indexedMetadata.event.block&sortOrder=desc",
+            "external": false
+          },
+          { "label": "Publish", "href": "/publish/1", "external": false },
+          { "label": "Profile", "href": "/profile", "external": false }
+        ]
+      },
+      {
+        "title": "Privacy",
+        "links": [
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy/privacy-policy",
+            "external": false
+          },
+          {
+            "label": "Terms of Service",
+            "href": "/privacy/terms",
+            "external": false
+          },
+          {
+            "label": "Cookie Settings",
+            "href": "/privacy/cookie-policy",
+            "external": false,
+            "action": "cookieSettings"
+          }
+        ]
+      }
+    ],
+    "copyrightHolder": "Zertifier",
+    "socialLabel": "RegenAg-X links",
+    "social": [
+      {
+        "label": "RegenAg-X website",
+        "href": "https://regenag-x.com/",
+        "icon": "globe"
+      },
+      {
+        "label": "RegenAg-X documentation",
+        "href": "https://docs.regenag-x.com/",
+        "icon": "globe"
+      },
+      {
+        "label": "Email Zertifier",
+        "href": "mailto:info@zertifier.com",
+        "icon": "mail"
+      }
+    ]
+  }
+}

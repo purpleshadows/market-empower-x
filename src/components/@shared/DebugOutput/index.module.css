@@ -17,7 +17,7 @@
   max-height: 800px;
   min-height: 200px;
   overflow-y: auto;
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   background-color: var(--background-body);
   border: 1px solid var(--ink-alpha-24);
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);

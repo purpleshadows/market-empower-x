@@ -137,20 +137,21 @@ a.link:focus {
   letter-spacing: 0.04em;
   padding: 3px 7px;
   border-radius: 10px;
-  border: 1px solid var(--empower-border);
+  border: 1px solid var(--designed-border, var(--empower-border));
   color: var(--empower-muted-label);
-  background: var(--empower-surface);
+  background: var(--designed-surface, var(--empower-surface));
   white-space: nowrap;
 }
 
-.sourceBadge[data-source='Empower-X'] {
-  color: var(--empower-primary);
-  border-color: var(--empower-primary);
+/* The active brand's own node (site.json homeNodeLabel) */
+.sourceBadge[data-home-node='true'] {
+  color: var(--designed-primary, var(--empower-primary));
+  border-color: var(--designed-primary, var(--empower-primary));
 }
 
 .sourceBadge[data-source='SENSE'] {
-  color: var(--empower-success);
-  border-color: var(--empower-success);
+  color: var(--designed-success, var(--empower-success));
+  border-color: var(--designed-success, var(--empower-success));
 }
 
 .typeLabel {

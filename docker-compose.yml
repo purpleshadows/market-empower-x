@@ -5,7 +5,7 @@ services:
     container_name: ocean-market
     restart: unless-stopped
     expose:
-      - "8008"
+      - '8008'
     environment:
       VIRTUAL_HOST: ${VIRTUAL_HOST}
       VIRTUAL_PORT: ${VIRTUAL_PORT}
@@ -44,19 +44,20 @@ services:
   # Same Ocean node/chain as Empower-X (all the shared ${...} vars below are
   # identical), but its own domain and its own dataspace so the catalogue only
   # shows RegenAg-X assets. The three values that DIFFER from empower use
-  # REGENAG_* overrides with sensible defaults — set them in the Portainer env
-  # only if you need to change them.
+  # REGENAG_* variables: set REGENAG_VIRTUAL_HOST to a marketplace
+  # subdomain (not regenag-x.com, which is the brand website);
+  # REGENAG_LETSENCRYPT_HOST defaults to it and REGENAG_DATASPACE to regenag-x.
   ocean-market-regenag:
     image: purpleshadows/market-regenag-x:latest
     container_name: ocean-market-regenag
     restart: unless-stopped
     expose:
-      - "8008"
+      - '8008'
     environment:
       # --- regenag-specific (differ from empower) ---
-      VIRTUAL_HOST: ${VIRTUAL_HOST}
-      LETSENCRYPT_HOST: ${LETSENCRYPT_HOST}
-      NEXT_PUBLIC_DATASPACE: ${NEXT_PUBLIC_DATASPACE}
+      VIRTUAL_HOST: ${REGENAG_VIRTUAL_HOST:-}
+      LETSENCRYPT_HOST: ${REGENAG_LETSENCRYPT_HOST:-${REGENAG_VIRTUAL_HOST}}
+      NEXT_PUBLIC_DATASPACE: ${REGENAG_DATASPACE:-regenag-x}
 
       # --- shared with empower (same node, same everything else) ---
       VIRTUAL_PORT: ${VIRTUAL_PORT}

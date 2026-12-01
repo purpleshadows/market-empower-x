@@ -105,8 +105,8 @@
   padding: 15px 3rem 15px 25px;
   font-weight: var(--font-weight-bold);
   color: var(--font-color-heading);
-  border: 1px solid rgba(45, 138, 197, 0.5);
-  border-radius: 20px;
+  border: 1px solid rgba(var(--brand-rgb, 45, 138, 197), 0.5);
+  border-radius: var(--radius-pill, 20px);
   background: white;
 
   background-image: linear-gradient(

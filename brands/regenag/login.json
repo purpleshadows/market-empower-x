@@ -1,22 +1,22 @@
 {
   "title": "RegenAg-X Marketplace",
-  "description": "Discover, publish and manage regenerative-agriculture data, software and AI services inside your own Ocean-powered dataspace.",
+  "description": "Share, discover and monetise regenerative-agriculture data, algorithms and AI services, with your data always under your control.",
   "features": [
     {
       "icon": "marketplace",
-      "text": "Publish and discover service offerings"
+      "text": "Publish and monetise farm and agri-food data"
     },
     {
       "icon": "access",
-      "text": "Keep catalogue discovery scoped to your dataspace"
+      "text": "A dedicated data space for regenerative agriculture"
     },
     {
       "icon": "interop",
-      "text": "Standardized, interoperable metadata"
+      "text": "Gaia-X-compliant identities (SSI) and interoperable metadata"
     },
     {
       "icon": "compute",
-      "text": "Private computation with Compute-to-Data"
+      "text": "Compute-to-Data: analyse data without it leaving its Data Room"
     }
   ]
 }

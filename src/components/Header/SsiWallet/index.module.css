@@ -161,7 +161,7 @@
 }
 
 .closeButton {
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: 4px 20px;
   width: 79px;
   height: 32px;
@@ -175,7 +175,7 @@
 }
 
 .resetButton {
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: 4px 20px;
   width: 169px;
   height: 32px;
@@ -185,19 +185,22 @@
   text-align: center;
   color: var(--empower-charcoal);
   box-shadow: 1px 2px 8px 0 var(--black-alpha-15);
-  background: linear-gradient(
-    135deg,
-    var(--empower-gold-light) 0%,
-    rgba(194, 172, 112, 0.8) 27.47%,
-    rgba(194, 172, 112, 0.7) 43.49%,
-    rgba(194, 172, 112, 0.8) 55.43%,
-    var(--empower-gold-light) 100%
+  background: var(
+    --brand-gradient-secondary,
+    linear-gradient(
+      135deg,
+      var(--empower-gold-light) 0%,
+      rgba(194, 172, 112, 0.8) 27.47%,
+      rgba(194, 172, 112, 0.7) 43.49%,
+      rgba(194, 172, 112, 0.8) 55.43%,
+      var(--empower-gold-light) 100%
+    )
   );
 }
 
 .inputField {
-  border: 1px solid rgba(45, 138, 197, 0.5);
-  border-radius: 20px;
+  border: 1px solid rgba(var(--brand-rgb, 45, 138, 197), 0.5);
+  border-radius: var(--radius-pill, 20px);
   padding: 10px 30px;
   width: 500px;
   height: 40px;
@@ -230,7 +233,7 @@
     justify-content: center;
     align-items: center;
     transition: transform 0.2s;
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     padding: 12px 24px;
     width: 200px;
     height: 50px;
@@ -249,17 +252,17 @@
   }
   .icon {
     background: var(--green-450);
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
   }
   .closeButton {
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     padding: 4px 10px;
     width: 20px;
     font-size: 8px;
   }
 
   .resetButton {
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     padding: 4px 20px;
     width: 160px;
     height: 32px;
@@ -291,14 +294,14 @@
     width: 85%;
   }
   .closeButton {
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     padding: 4px 10px;
     width: 20px;
     font-size: 10px;
   }
 
   .resetButton {
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     width: 170px;
     font-size: 10px;
   }
@@ -323,7 +326,7 @@
     justify-content: center;
     align-items: center;
     transition: transform 0.2s;
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
     padding: 12px 24px;
     width: 200px;
     height: 50px;
@@ -358,7 +361,7 @@
   }
   .icon {
     background: var(--green-450);
-    border-radius: 20px;
+    border-radius: var(--radius-pill, 20px);
   }
 }
 

@@ -9,8 +9,8 @@
 }
 
 .free {
-  border: 1px solid #00adb2;
-  border-radius: 20px;
+  border: 1px solid var(--brand-teal, #00adb2);
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 8px;
   width: fit-content;
   height: fit-content;
@@ -20,12 +20,12 @@
   font-size: 12px;
   line-height: 100%;
   text-align: center;
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
 }
 
 .paid {
   border: 1px solid var(--green-700);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 8px;
   width: fit-content;
   height: fit-content;
@@ -40,7 +40,7 @@
 
 .gpu {
   border: 1px solid #8b5cf6;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 8px;
   width: fit-content;
   height: fit-content;
