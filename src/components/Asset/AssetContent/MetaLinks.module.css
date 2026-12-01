@@ -21,7 +21,7 @@
   max-width: 100%;
   padding: calc(var(--spacer) / 6) calc(var(--spacer) / 2);
   border: 1px solid var(--clr-navy);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   color: var(--clr-navy);
   font-weight: var(--font-weight-bold);
   text-decoration: none;

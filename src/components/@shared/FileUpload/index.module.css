@@ -65,7 +65,7 @@
   min-width: 0;
   background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
   padding: 4px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   animation: fadeIn 0.3s ease-out;
   border: 1px solid rgba(16, 185, 129, 0.3);
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
@@ -127,7 +127,7 @@
   color: var(--clr-amber);
   background: rgba(245, 158, 11, 0.15);
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   font-family: monospace;
   border: 1px solid rgba(245, 158, 11, 0.3);
 }

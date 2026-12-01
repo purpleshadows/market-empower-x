@@ -30,11 +30,11 @@
 
 .environmentCard:hover {
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);
-  background: rgba(45, 138, 197, 0.04);
+  background: rgba(var(--brand-rgb, 45, 138, 197), 0.04);
 }
 
 .environmentCard.selected {
-  background: rgba(45, 138, 197, 0.04);
+  background: rgba(var(--brand-rgb, 45, 138, 197), 0.04);
   box-shadow: 0 4px 8px var(--navy-alpha-20);
 }
 
@@ -86,8 +86,8 @@ body .infoButton {
 }
 
 .freeTag {
-  border: 1px solid #00adb2;
-  border-radius: 20px;
+  border: 1px solid var(--brand-teal, #00adb2);
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 8px;
   width: fit-content;
   height: fit-content;
@@ -99,12 +99,12 @@ body .infoButton {
   font-size: 12px;
   line-height: 100%;
   text-align: center;
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
 }
 
 .paidTag {
   border: 1px solid var(--green-700);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: 2px 8px;
   width: fit-content;
   height: fit-content;

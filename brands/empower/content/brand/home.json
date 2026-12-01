@@ -1,0 +1,121 @@
+{
+  "hero": {
+    "eyebrow": "Energy Sovereignty Infrastructure",
+    "title": "Empower-X: Data Infrastructure for Intelligent Energy Systems.",
+    "copy": "Discover, share, process and monetize energy, mobility and urban data in a federated, secure and auditable environment designed for European data sovereignty.",
+    "publishLabel": "Publish an Asset",
+    "searchPlaceholder": "Search for data assets, services, or providers...",
+    "searchAriaLabel": "Search the Empower-X catalogue",
+    "catalogueLabel": "Go to Catalogue",
+    "backgroundImage": ""
+  },
+  "onboarding": {
+    "title": "First Time Visiting?",
+    "intro": "Before interacting with the portal functionalities, ensure you have the correct setup. We can help you jump-start the process!",
+    "steps": [
+      {
+        "id": "metamask",
+        "name": "MetaMask",
+        "icon": "wallet",
+        "title": "Setup MetaMask",
+        "copy": "To interact with the portal, you need to install and create an account with MetaMask. This allows you to securely manage your data assets and credentials."
+      },
+      {
+        "id": "connect",
+        "name": "Connect",
+        "icon": "connect",
+        "title": "Connect your account",
+        "copy": "Connect a supported wallet to select the correct network and start interacting with the Empower-X data space."
+      },
+      {
+        "id": "tokens",
+        "name": "Tokens",
+        "icon": "tokens",
+        "title": "Import marketplace tokens",
+        "copy": "Add the marketplace payment tokens to MetaMask so balances and purchases are easy to identify on the connected network."
+      },
+      {
+        "id": "funds",
+        "name": "Faucet",
+        "icon": "funds",
+        "title": "Request test tokens",
+        "copy": "Use a faucet to request the gas and payment tokens required to test transactions without spending real funds."
+      },
+      {
+        "id": "ssi",
+        "name": "SSI",
+        "icon": "ssi",
+        "title": "Verify your identity",
+        "copy": "Add your self-sovereign identity credential so providers can grant trusted access without giving up control of your personal data."
+      },
+      {
+        "id": "ready",
+        "name": "Ready",
+        "icon": "ready",
+        "title": "You are ready",
+        "copy": "Your setup is complete. You can now discover services, publish assets and participate in the federated data space."
+      }
+    ],
+    "fundsMainnet": {
+      "name": "Funds",
+      "title": "Add wallet funds",
+      "copy": "Fund your wallet with the network gas token and any payment token required by the asset or service you want to access."
+    }
+  },
+  "standards": {
+    "title": "Platform Standards",
+    "items": [
+      {
+        "icon": "sovereignty",
+        "title": "Data Sovereignty & Privacy",
+        "copy": "Data Rooms provide secure and auditable environments where the data always remains under the owner's control, even during processing."
+      },
+      {
+        "icon": "interoperability",
+        "title": "Complete Interoperability",
+        "copy": "Standardised connectivity between municipalities, grid operators, and energy communities. We eliminate silos and incompatible formats."
+      },
+      {
+        "icon": "business",
+        "title": "Verifiable Business Models",
+        "copy": "Usage policies, smart contracts, and pay-per-execution models. A distributed ledger ensures full traceability and automatic settlement."
+      },
+      {
+        "icon": "governance",
+        "title": "Granular Governance",
+        "copy": "Revocable permissions and access traceability. Precise control over who accesses which data, under what conditions, and for what purpose."
+      }
+    ]
+  },
+  "compute": {
+    "badge": "Secure Execution",
+    "title": "Privacy Preserved through Compute-to-Data.",
+    "copy": "Compute-to-Data executes advanced algorithms directly on source datasets, eliminating the need to transfer sensitive information. It securely processes private data in a controlled environment and returns only final results, like metrics or trained AI models. This guarantees absolute data sovereignty and regulatory compliance, enabling advanced energy optimization without ever exposing individual consumption data.",
+    "checks": [
+      "Advanced analytics without exposing sensitive consumption patterns.",
+      "Machine learning model training on distributed, private energy datasets."
+    ],
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCytLG3owhmO_CMW9FLEqT7Vjl0Sw0GisQypuvBtgUSwidPxfMdUCR6G70G0zu6xfq-nf4KKSJ41sRtMT4fNe5OQ7dlBgCysLIknKl63Xi6Ve7f7eXaS1_Tp-Gr08AXTSL6WozAFUwTjQeQehiYkgH6bL0GBtqJrDmeJ2_0qtrQupuQFk43efrtzzIFqFvnPtaOnkSkLbyA7Pojvq5quCWjivqH291SKay2NXnCqOhk_P4BAwamrCkZhcH6rEsFJZ7hRG9yeWNuB_II",
+    "imageAlt": "Compute-to-Data securely processing distributed energy data"
+  },
+  "vision": {
+    "eyebrow": "Our Vision",
+    "title": "Accelerating the Energy Transition.",
+    "lead": "Empower-X is a lighthouse data space ecosystem specialized in intelligent energy systems, enabling a federated and secure environment for the entire energy and smart city ecosystem.",
+    "copy": "Our objective is to validate a data space aligned with European principles of data sovereignty, decentralised governance and cross-territorial interoperability. By enabling secure data exchange, we empower local energy markets to scale across borders while maintaining strict compliance with evolving regulations.",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBTrNZIE_fqheJBM1zwRycTpLWb9JIfVUn9zfFElFAKaXjKXZ0CCzvA06KzwiewD9DOpCLkY8VEmabijJ3kVRWH7fpGO64YsjZ4F0Vtf5O93AFpnkKjpF1o0zM0LAgAWt6hmB8jUu1uxvdcKk1YxsKRnLSQTGKlCQ5UuxWsE1Y4PXSHA8hLxTgT27Sup_NES2CGaDmbqRZFNv_GXqfTJU0zWSvlg1AwdFuOVgsRO_bYbk3ZWo0ar6kGrqj74vE-wuF8KE7LZ3UZDhRX",
+    "imageAlt": "A sustainable smart city and intelligent energy ecosystem"
+  },
+  "trust": {
+    "title": "Global Ecosystem Trust Framework",
+    "image": "/images/lighthouse.png",
+    "imageAlt": "Gaia-X Lighthouse",
+    "imageWidth": 3431,
+    "imageHeight": 2790,
+    "marks": [
+      { "icon": "ready", "label": "GAIA-X", "variant": "" },
+      { "icon": "", "label": "≋ OCEAN", "variant": "ocean" },
+      { "icon": "ssi", "label": "SSI TRUST", "variant": "" }
+    ]
+  }
+}

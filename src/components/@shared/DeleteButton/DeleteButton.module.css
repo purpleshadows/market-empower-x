@@ -3,7 +3,7 @@ body .deleteButton {
   align-items: center;
   gap: var(--sp-1);
   height: 40px;
-  border-radius: 20px !important;
+  border-radius: var(--radius-pill, 20px) !important;
   background: transparent;
   color: var(--clr-navy);
   border: 1px solid var(--clr-navy);

@@ -10,7 +10,7 @@
   overflow-y: auto;
   margin: 16px 0;
   background: var(--brand-white);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
 }
 
 .previewContainer::-webkit-scrollbar {
@@ -136,8 +136,8 @@
 
 .selectionDidButton:hover {
   border-color: var(--border-navy-soft);
-  box-shadow: 0 4px 10px rgba(45, 138, 197, 0.08);
-  background: #f9fcff;
+  box-shadow: 0 4px 10px rgba(var(--brand-rgb, 45, 138, 197), 0.08);
+  background: var(--brand-surface-hover, #f9fcff);
 }
 
 .selectionDid {
@@ -246,7 +246,7 @@
   min-height: 32px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: #f4f8fb;
+  background: var(--brand-surface-tint, #f4f8fb);
   font-family: var(--font-family);
   font-size: 12px;
   line-height: 1.2;

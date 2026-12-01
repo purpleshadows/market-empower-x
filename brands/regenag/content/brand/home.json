@@ -1,0 +1,122 @@
+{
+  "hero": {
+    "eyebrow": "Regenerative agriculture data space",
+    "title": "RegenAg-X: Secure Data Sharing for Regenerative Agriculture.",
+    "copy": "Discover, share and monetise agri-food data in a federated Agri-Food Data Space where farmers, researchers and agri-tech businesses collaborate while keeping full control over their data.",
+    "publishLabel": "Publish an Asset",
+    "searchPlaceholder": "Search for agri-food datasets, algorithms or providers...",
+    "searchAriaLabel": "Search the RegenAg-X catalogue",
+    "catalogueLabel": "Go to Catalogue",
+    "backgroundImage": "https://regenag-x.com/contentimage/slides/headerimgd.jpeg"
+  },
+  "onboarding": {
+    "title": "First Time Visiting?",
+    "intro": "Before interacting with the portal functionalities, ensure you have the correct setup. We can help you jump-start the process!",
+    "steps": [
+      {
+        "id": "metamask",
+        "name": "MetaMask",
+        "icon": "wallet",
+        "title": "Setup MetaMask",
+        "copy": "To interact with the portal, you need to install and create an account with MetaMask. This allows you to securely manage your data assets and credentials."
+      },
+      {
+        "id": "connect",
+        "name": "Connect",
+        "icon": "connect",
+        "title": "Connect your account",
+        "copy": "Connect a supported wallet to select the correct network and start interacting with the RegenAg-X data space."
+      },
+      {
+        "id": "tokens",
+        "name": "Tokens",
+        "icon": "tokens",
+        "title": "Import marketplace tokens",
+        "copy": "Add the marketplace payment tokens to MetaMask so balances and purchases are easy to identify on the connected network."
+      },
+      {
+        "id": "funds",
+        "name": "Faucet",
+        "icon": "funds",
+        "title": "Request test tokens",
+        "copy": "Use a faucet to request the gas and payment tokens required to test transactions without spending real funds."
+      },
+      {
+        "id": "ssi",
+        "name": "SSI",
+        "icon": "ssi",
+        "title": "Verify your identity",
+        "copy": "Add your Gaia-X compliant self-sovereign identity credential so providers can grant trusted access while you keep control of your data."
+      },
+      {
+        "id": "ready",
+        "name": "Ready",
+        "icon": "ready",
+        "title": "You are ready",
+        "copy": "Your setup is complete. You can now discover agri-food data and services, publish assets and participate in the RegenAg-X data space."
+      }
+    ],
+    "fundsMainnet": {
+      "name": "Funds",
+      "title": "Add wallet funds",
+      "copy": "Fund your wallet with the network gas token and any payment token required by the asset or service you want to access."
+    }
+  },
+  "standards": {
+    "title": "Platform Standards",
+    "items": [
+      {
+        "icon": "sovereignty",
+        "title": "Data Sovereignty by Design",
+        "copy": "Your data stays in a secure, owner-controlled Data Room. Smart contracts automate privacy, governance and monetisation."
+      },
+      {
+        "icon": "ssi",
+        "title": "Gaia-X Compliant SSI",
+        "copy": "Farmers, businesses and AI models operate with verifiable, self-sovereign identities (DIDs), keeping real-time control over data access and usage."
+      },
+      {
+        "icon": "business",
+        "title": "Direct P2P Monetisation",
+        "copy": "Web3 enables automatic microtransactions and pay-per-use access, so farmers and businesses earn fair revenue without intermediaries."
+      },
+      {
+        "icon": "governance",
+        "title": "GDPR-Compliant via Gaia-X",
+        "copy": "Transparent, minimal data processing, robust encryption and anonymisation, and full farmer control over data rights."
+      }
+    ]
+  },
+  "compute": {
+    "badge": "Secure Execution",
+    "title": "Analyse Data Inside its Data Room.",
+    "copy": "Compute-to-Data enables analysis inside the owner's Data Room without transferring any data. Algorithms are executed where the data lives and only the results leave the Data Room, so agri-food data stays sovereign while powering analytics and AI-driven agri-tech solutions. RegenAg-X is powered by Ocean Enterprise.",
+    "checks": [
+      "Data-driven insights for farmers and agribusinesses without moving data out of its Data Room.",
+      "AI-driven applications and new agri-tech solutions built on trustworthy agri-food data."
+    ],
+    "image": "https://regenag-x.com/contentimage/slides/flujo.png",
+    "imageAlt": "RegenAg-X data flow: farmers, start-ups and buyers connected through a Compute-to-Data Data Room"
+  },
+  "vision": {
+    "eyebrow": "Our Vision",
+    "title": "Leading the Future of Regenerative Agriculture.",
+    "lead": "RegenAg-X is an Agri-Food Data Space and a recognised Gaia-X Lighthouse Ecosystem, where farmers, researchers and agri-tech businesses collaborate through secure, transparent and automated data sharing.",
+    "copy": "As a key initiative of the Tech4RegenAg project funded by EIT Food, RegenAg-X keeps data ownership with its contributors while creating new economic opportunities, and shows how federated, trustworthy data spaces can support more sustainable and efficient regenerative farming across Europe.",
+    "image": "https://regenag-x.com/contentimage/slides/gdpr.png",
+    "imageAlt": "Farm data monitored on a connected workstation overlooking a grazing pasture"
+  },
+  "trust": {
+    "title": "Trusted Ecosystem",
+    "image": "/images/lighthouse.png",
+    "imageAlt": "Gaia-X Lighthouse",
+    "imageWidth": 3431,
+    "imageHeight": 2790,
+    "marks": [
+      { "icon": "ready", "label": "GAIA-X", "variant": "" },
+      { "icon": "check", "label": "EIT FOOD", "variant": "" },
+      { "icon": "", "label": "≋ OCEAN", "variant": "ocean" },
+      { "icon": "ssi", "label": "SSI TRUST", "variant": "" }
+    ]
+  }
+}

@@ -89,7 +89,7 @@
 .primaryLink {
   font-size: 16px;
   font-weight: 500;
-  color: #2563eb;
+  color: var(--onboarding-link, #2563eb);
   text-decoration: none;
   display: inline-block;
   padding: 4px 0;
@@ -144,7 +144,7 @@
 }
 
 .clickableContainer:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--onboarding-link, #2563eb);
   outline-offset: 2px;
   border-radius: 35px;
 }

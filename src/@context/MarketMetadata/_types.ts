@@ -46,6 +46,14 @@ export interface SiteContent {
   taglineContinuation: string
   siteUrl: string
   siteImage: string
+  /** 'designed' renders the brand's bespoke layout; 'default' the stock OE one */
+  layout?: 'designed' | 'default'
+  /** <meta name="theme-color"> value; empty/omitted emits no tag */
+  themeColor?: string
+  /** Source label of this brand's own node (styled as the "home" source) */
+  homeNodeLabel?: string
+  /** Friendly source labels keyed by node host */
+  nodeLabels?: Record<string, string>
   copyright: string
   menu: {
     name: string

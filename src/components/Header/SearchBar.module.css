@@ -79,7 +79,7 @@
   width: 100%;
   height: 55px;
   background: white;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   display: flex;
   align-items: center;
   box-shadow: 1px 4px 8px var(--black-alpha-15);
@@ -94,7 +94,7 @@
   color: var(--gray-alpha-80);
   padding: 0 20px;
   background: transparent;
-  border-radius: 20px 0 0 20px;
+  border-radius: var(--radius-pill, 20px) 0 0 var(--radius-pill, 20px);
   width: 565px;
   height: 50px;
 }
@@ -118,7 +118,7 @@
 }
 
 .searchButton:hover {
-  background: var(--yellow-350);
+  background: var(--brand-accent, var(--yellow-350));
 }
 
 .searchIcon {

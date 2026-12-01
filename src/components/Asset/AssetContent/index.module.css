@@ -31,7 +31,7 @@
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);
   background: #fff;
   border: 1px solid var(--ink-alpha-10);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   /* padding: 25px; */
 }
 
@@ -99,7 +99,7 @@
   height: 32px;
   background: var(--gradient-primary);
   box-shadow: 1px 2px 8px var(--box-shadow-color);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   border: 1px solid var(--clr-navy);
   cursor: pointer;
   font-family: var(--font-family-base);
@@ -197,7 +197,7 @@
   background: none;
   border: none;
   color: var(--empower-charcoal);
-  font-family: 'Helvetica';
+  font-family: var(--brand-font-ui, 'Helvetica');
   font-weight: 400;
   font-size: 14px;
   line-height: 16px;
@@ -277,9 +277,9 @@
 .toggle {
   font-size: 12px;
   font-weight: 600;
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
   cursor: pointer;
-  border: 1px solid #00adb2;
+  border: 1px solid var(--brand-teal, #00adb2);
   border-radius: 10px;
   padding: 0 6px;
   white-space: nowrap;

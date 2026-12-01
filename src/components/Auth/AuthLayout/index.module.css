@@ -46,19 +46,19 @@
   flex: 1;
   padding: 12px 20px;
   border-radius: 999px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--auth-border, #e2e8f0);
   background: white;
   font-size: 14px;
   font-weight: 700;
-  color: #64748b;
+  color: var(--auth-muted, #64748b);
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(1, 32, 55, 0.04);
   transition: all 0.2s ease;
 }
 
 .pillTab:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--auth-surface, #f8fafc);
+  border-color: var(--auth-border-strong, #cbd5e1);
   color: var(--clr-navy);
 }
 

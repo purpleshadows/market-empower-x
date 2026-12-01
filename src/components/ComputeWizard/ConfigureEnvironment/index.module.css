@@ -142,7 +142,7 @@
 }
 
 .environmentDetailsTableRow:nth-child(odd) {
-  background: #f4f8fb;
+  background: var(--brand-surface-tint, #f4f8fb);
 }
 
 .environmentDetailsTableRow:nth-child(even) {
@@ -215,7 +215,7 @@
   gap: 12px;
   padding: 16px 18px;
   border: 1px solid var(--border-navy-soft);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   background: var(--brand-white);
   box-shadow: var(--shadow-sm);
 }
@@ -370,20 +370,20 @@
 .resourceRowInactive .maxLabel,
 .resourceRowInactive .unit,
 .resourceRowInactive .priceLabel {
-  color: #9bb4c8;
+  color: var(--brand-muted-disabled, #9bb4c8);
 }
 
 .resourceRowInactive .sliderLine {
-  background: #d7e3ec;
+  background: var(--brand-muted-track, #d7e3ec);
 }
 
 .resourceRowInactive .input {
-  color: #9bb4c8;
-  border-color: #9bb4c8;
+  color: var(--brand-muted-disabled, #9bb4c8);
+  border-color: var(--brand-muted-disabled, #9bb4c8);
 }
 
 .resourceRowInactive .input::placeholder {
-  color: #9bb4c8;
+  color: var(--brand-muted-disabled, #9bb4c8);
 }
 
 .resourceLabel {

@@ -4,6 +4,14 @@
   "taglineContinuation": "Built for trusted teams.",
   "siteUrl": "http://localhost:8008",
   "siteImage": "/share.png",
+  "layout": "designed",
+  "themeColor": "",
+  "homeNodeLabel": "Empower-X",
+  "nodeLabels": {
+    "node.empower-x.io": "Empower-X",
+    "node.zdevutils.com": "Empower-X",
+    "node.demo.pontus-x.eu": "SENSE"
+  },
   "copyright": "All Rights Reserved. Powered by [Ocean Protocol](https://oceanprotocol.com).",
   "menu": [
     {
@@ -28,7 +36,10 @@
   "footer": {
     "subtitle": "Private dataspace market",
     "tagline": "Empower-X trusted data space for Europe's energy transition.",
-    "website": { "name": "empower-x.io", "url": "https://empower-x.io" },
+    "website": {
+      "name": "empower-x.io",
+      "url": "https://empower-x.io"
+    },
     "copyright": "Copyright 2026 Empower-X Marketplace",
     "privacyTitle": "Privacy",
     "content": [

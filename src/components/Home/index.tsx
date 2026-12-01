@@ -20,6 +20,7 @@ import { useRouter } from 'next/router'
 import { useSearchBarStatus } from '@context/SearchBarStatus'
 import { useUserPreferences } from '@context/UserPreferences'
 import { useMarketMetadata } from '@context/MarketMetadata'
+import type { SiteContent } from '@context/MarketMetadata/_types'
 import Container from '@components/@shared/atoms/Container'
 import OnboardingSection from '@components/@shared/Onboarding'
 import EmpowerHome from './EmpowerHome'
@@ -114,10 +115,7 @@ function HeroSection({
         <div className={styles.textContent}>
           <h1 className={styles.title}>{siteContent.siteTitle}</h1>
           <div className={styles.subtitle}>
-            <p>
-              Publish and discover data products inside your own private
-              Ocean-powered dataspace.
-            </p>
+            <p>{siteContent.siteTagline}</p>
           </div>
           <div className={styles.ctaContainer}>
             <div className={styles.ctaBlock}>
@@ -178,9 +176,11 @@ function HeroSection({
 export default function HomePage(): ReactElement {
   const { siteContent } = useMarketMetadata()
   const { showOnboardingModule } = useUserPreferences()
-  const isEmpower = siteContent?.siteTitle?.toLowerCase().includes('empower-x')
+  // Brands opt into the designed chrome via site.json "layout": "designed".
+  const isDesigned =
+    (siteContent as SiteContent & { layout?: string })?.layout === 'designed'
 
-  if (isEmpower) return <EmpowerHome />
+  if (isDesigned) return <EmpowerHome />
 
   return (
     <>

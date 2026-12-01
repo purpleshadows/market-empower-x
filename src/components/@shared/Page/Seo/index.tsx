@@ -48,7 +48,6 @@ export default function Seo({
         href="/apple-touch-icon.png"
       />
       <link rel="manifest" href="/site.webmanifest" />
-      <meta name="theme-color" content="var(--background-content)" />
 
       <meta name="description" content={description} />
       <meta property="og:title" content={title} />

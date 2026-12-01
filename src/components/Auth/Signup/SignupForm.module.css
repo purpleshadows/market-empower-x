@@ -9,13 +9,13 @@
 .title {
   font-size: 22px;
   font-weight: 700;
-  color: #1a2c3e;
+  color: var(--auth-heading, #1a2c3e);
   margin-bottom: 6px;
 }
 
 .subtitle {
   font-size: 13px;
-  color: #5a6874;
+  color: var(--auth-text, #5a6874);
 }
 
 /* ── Social / provider buttons ── */
@@ -32,17 +32,17 @@
   justify-content: center;
   padding: 12px 20px;
   background: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--auth-border, #e2e8f0);
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: #1e293b;
+  color: var(--auth-control-text, #1e293b);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .socialButton:hover:not(:disabled) {
-  background: #f8fafc;
+  background: var(--auth-surface, #f8fafc);
   border-color: var(--empower-charcoal);
 }
 

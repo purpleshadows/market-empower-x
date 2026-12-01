@@ -1,0 +1,15 @@
+{
+  "policies": [
+    {
+      "policy": "privacy-policy",
+      "language": "English",
+      "date": "2026-10-05",
+      "params": {
+        "languageLabel": "Language",
+        "languageHelp": "Language of the policy",
+        "updated": "Last updated on",
+        "dateFormat": "MMMM dd, yyyy."
+      }
+    }
+  ]
+}

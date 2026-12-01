@@ -90,7 +90,7 @@
   height: 40px;
   background: var(--gradient-accent);
   box-shadow: var(--shadow-sm);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   border: none;
   font-family: var(--font-family-base);
   font-weight: var(--text-weight-bold);

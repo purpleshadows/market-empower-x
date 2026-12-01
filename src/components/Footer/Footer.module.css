@@ -86,7 +86,7 @@ body .websiteLink:hover {
 
 .socialIcon:hover {
   transform: translateY(-2px);
-  fill: var(--color-primary); /* Or any highlight color you prefer */
+  fill: var(--footer-social-hover, var(--color-primary));
 }
 
 /* Optional: Different colors for different platforms */

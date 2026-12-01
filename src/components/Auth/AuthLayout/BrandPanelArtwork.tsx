@@ -120,20 +120,27 @@ export function BrandPanelIcon({ variant, ...props }: BrandPanelIconProps) {
   }
 }
 
+// Opaque wave colour; each layer's alpha comes from fillOpacity, so Empower's
+// fallback renders exactly as the former rgba(97,165,194,<alpha>) fills.
+const WAVE_FILL = { fill: 'var(--brand-panel-wave, rgb(97, 165, 194))' }
+
 export function BrandPanelWaves(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 500 200" preserveAspectRatio="none" {...props}>
       <path
         d="M0 80 Q125 40 250 80 T500 80 V200 H0Z"
-        fill="rgba(97,165,194,0.12)"
+        style={WAVE_FILL}
+        fillOpacity={0.12}
       />
       <path
         d="M0 110 Q125 70 250 110 T500 110 V200 H0Z"
-        fill="rgba(97,165,194,0.08)"
+        style={WAVE_FILL}
+        fillOpacity={0.08}
       />
       <path
         d="M0 140 Q125 100 250 140 T500 140 V200 H0Z"
-        fill="rgba(97,165,194,0.05)"
+        style={WAVE_FILL}
+        fillOpacity={0.05}
       />
     </svg>
   )

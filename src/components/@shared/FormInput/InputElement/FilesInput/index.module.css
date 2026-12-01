@@ -45,7 +45,7 @@
   height: 40px;
   background: var(--gradient-accent);
   box-shadow: var(--shadow-sm);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   border: none;
   font-family: var(--font-family-base);
   font-weight: var(--text-weight-bold);
@@ -73,7 +73,7 @@
   background: var(--gradient-primary);
   color: var(--brand-white);
   box-shadow: var(--shadow-sm);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   border: none;
   font-family: var(--font-family-base);
   font-weight: var(--text-weight-bold);
@@ -92,7 +92,7 @@
 .methodDropdown {
   min-width: 80px;
   height: 40px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   border: 1px solid var(--border-navy-soft);
   background: var(--clr-amber);
   color: var(--clr-navy);

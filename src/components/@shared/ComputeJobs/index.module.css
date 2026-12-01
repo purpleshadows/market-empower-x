@@ -1,7 +1,7 @@
 .container {
   margin-top: 3rem;
   border: 1px solid rgba(48, 48, 49, 0.1);
-  border-radius: 20px;
+  border-radius: var(--radius-card, 20px);
   padding: 20px;
   box-shadow: 1px 4px 8px 0 rgba(0, 0, 0, 0.15);
   background: #fff;
@@ -70,7 +70,7 @@
   font-weight: 400;
   font-size: 12px;
   line-height: 117%;
-  color: #4ca3d3;
+  color: var(--brand-link-strong, #4ca3d3);
 }
 
 .finishedCell {
@@ -134,7 +134,7 @@
   padding-top: 1rem;
 }
 .salesTag {
-  color: #00adb2;
+  color: var(--brand-teal, #00adb2);
 }
 
 .headerRow {

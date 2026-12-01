@@ -46,14 +46,17 @@
 .boxSelectionsWrapper input[type='radio']:checked + label {
   color: var(--brand-white);
   border: none;
-  background: #64ace0;
-  background: linear-gradient(
-    135deg,
-    var(--empower-ink) 0%,
-    rgba(45, 138, 197, 0.8) 27.47%,
-    rgba(45, 138, 197, 0.7) 43.49%,
-    rgba(45, 138, 197, 0.8) 55.43%,
-    var(--empower-slate) 100%
+  background: var(--gradient-selected, #64ace0);
+  background: var(
+    --gradient-selected,
+    linear-gradient(
+      135deg,
+      var(--empower-ink) 0%,
+      rgba(var(--brand-rgb, 45, 138, 197), 0.8) 27.47%,
+      rgba(var(--brand-rgb, 45, 138, 197), 0.7) 43.49%,
+      rgba(var(--brand-rgb, 45, 138, 197), 0.8) 55.43%,
+      var(--empower-slate) 100%
+    )
   );
   box-shadow: 1px 4px 8px 0 var(--black-alpha-15);
 }

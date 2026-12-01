@@ -1,5 +1,6 @@
 import {
   ChangeEvent,
+  CSSProperties,
   FormEvent,
   KeyboardEvent,
   ReactElement,
@@ -21,14 +22,10 @@ import { useSearchBarStatus } from '@context/SearchBarStatus'
 import { useUserPreferences } from '@context/UserPreferences'
 import { addTokenToWallet } from '@utils/wallet'
 import { addExistingParamsToUrl } from '../Search/utils'
+import homeContent from '../../../content/brand/home.json'
 import styles from './EmpowerHome.module.css'
 
 const catalogueUrl = '/search?sort=indexedMetadata.event.block&sortOrder=desc'
-
-const computeImage =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCytLG3owhmO_CMW9FLEqT7Vjl0Sw0GisQypuvBtgUSwidPxfMdUCR6G70G0zu6xfq-nf4KKSJ41sRtMT4fNe5OQ7dlBgCysLIknKl63Xi6Ve7f7eXaS1_Tp-Gr08AXTSL6WozAFUwTjQeQehiYkgH6bL0GBtqJrDmeJ2_0qtrQupuQFk43efrtzzIFqFvnPtaOnkSkLbyA7Pojvq5quCWjivqH291SKay2NXnCqOhk_P4BAwamrCkZhcH6rEsFJZ7hRG9yeWNuB_II'
-const visionImage =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuBTrNZIE_fqheJBM1zwRycTpLWb9JIfVUn9zfFElFAKaXjKXZ0CCzvA06KzwiewD9DOpCLkY8VEmabijJ3kVRWH7fpGO64YsjZ4F0Vtf5O93AFpnkKjpF1o0zM0LAgAWt6hmB8jUu1uxvdcKk1YxsKRnLSQTGKlCQ5UuxWsE1Y4PXSHA8hLxTgT27Sup_NES2CGaDmbqRZFNv_GXqfTJU0zWSvlg1AwdFuOVgsRO_bYbk3ZWo0ar6kGrqj74vE-wuF8KE7LZ3UZDhRX'
 
 type IconName =
   | 'publish'
@@ -46,6 +43,72 @@ type IconName =
   | 'governance'
   | 'security'
   | 'check'
+
+// Brand copy for the designed home page lives in content/brand/home.json,
+// copied from brands/<brand>/content/brand/home.json by scripts/apply-brand.cjs.
+// Images and whole sections are optional so a brand can leave them out.
+interface HomeOnboardingStep {
+  id: string
+  name: string
+  icon: IconName
+  title: string
+  copy: string
+}
+
+interface HomeTrustMark {
+  icon?: IconName | ''
+  label: string
+  variant?: 'ocean' | ''
+}
+
+interface HomeContent {
+  hero: {
+    eyebrow?: string
+    title: string
+    copy?: string
+    publishLabel: string
+    searchPlaceholder: string
+    searchAriaLabel: string
+    catalogueLabel: string
+    backgroundImage?: string
+  }
+  onboarding: {
+    title: string
+    intro: string
+    steps: HomeOnboardingStep[]
+    fundsMainnet: Pick<HomeOnboardingStep, 'name' | 'title' | 'copy'>
+  }
+  standards?: {
+    title: string
+    items: { icon: IconName; title: string; copy: string }[]
+  }
+  compute?: {
+    badge?: string
+    title: string
+    copy: string
+    checks?: string[]
+    image?: string
+    imageAlt?: string
+  }
+  vision?: {
+    eyebrow?: string
+    title: string
+    lead?: string
+    copy?: string
+    image?: string
+    imageAlt?: string
+  }
+  trust?: {
+    title: string
+    image?: string
+    imageAlt?: string
+    imageWidth?: number
+    imageHeight?: number
+    marks?: HomeTrustMark[]
+  }
+}
+
+const content = homeContent as HomeContent
 
 function Icon({ name, className }: { name: IconName; className?: string }) {
   const paths: Record<IconName, ReactElement> = {
@@ -221,18 +284,28 @@ function Hero(): ReactElement {
     }
   }
 
+  const { hero } = content
+  // Optional brand photo behind the hero. A dark overlay (CSS) keeps the
+  // white text readable; brands without an image keep the light hero.
+  const heroImageStyle = hero.backgroundImage
+    ? ({
+        '--hero-image': `url(${JSON.stringify(hero.backgroundImage)})`
+      } as CSSProperties)
+    : undefined
+
   return (
-    <section className={styles.hero}>
+    <section
+      className={
+        hero.backgroundImage
+          ? `${styles.hero} ${styles.heroWithImage}`
+          : styles.hero
+      }
+      style={heroImageStyle}
+    >
       <div className={styles.heroInner}>
-        <span className={styles.eyebrow}>
-          Energy Sovereignty Infrastructure
-        </span>
-        <h1>Empower-X: Data Infrastructure for Intelligent Energy Systems.</h1>
-        <p className={styles.heroCopy}>
-          Discover, share, process and monetize energy, mobility and urban data
-          in a federated, secure and auditable environment designed for European
-          data sovereignty.
-        </p>
+        {hero.eyebrow && <span className={styles.eyebrow}>{hero.eyebrow}</span>}
+        <h1>{hero.title}</h1>
+        {hero.copy && <p className={styles.heroCopy}>{hero.copy}</p>}
         <div className={styles.heroActions}>
           <button
             type="button"
@@ -240,7 +313,7 @@ function Hero(): ReactElement {
             onClick={() => router.push('/publish/1')}
           >
             <Icon name="publish" />
-            Publish an Asset
+            {hero.publishLabel}
           </button>
           <form className={styles.searchForm} onSubmit={handleSubmit}>
             <Icon name="search" className={styles.searchIcon} />
@@ -249,16 +322,16 @@ function Hero(): ReactElement {
               type="search"
               name="search"
               value={value}
-              placeholder="Search for data assets, services, or providers..."
+              placeholder={hero.searchPlaceholder}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
-              aria-label="Search the Empower-X catalogue"
+              aria-label={hero.searchAriaLabel}
             />
           </form>
         </div>
         <Link className={styles.catalogueLink} href={catalogueUrl}>
           <Icon name="catalogue" />
-          Go to Catalogue
+          {hero.catalogueLabel}
         </Link>
       </div>
     </section>
@@ -267,50 +340,7 @@ function Hero(): ReactElement {
 
 const mainnetChainIds = [1, 10, 56, 137, 43114, 42161, 8453, 100]
 
-const onboardingSteps = [
-  {
-    id: 'metamask',
-    name: 'MetaMask',
-    icon: 'wallet' as IconName,
-    title: 'Setup MetaMask',
-    copy: 'To interact with the portal, you need to install and create an account with MetaMask. This allows you to securely manage your data assets and credentials.'
-  },
-  {
-    id: 'connect',
-    name: 'Connect',
-    icon: 'connect' as IconName,
-    title: 'Connect your account',
-    copy: 'Connect a supported wallet to select the correct network and start interacting with the Empower-X data space.'
-  },
-  {
-    id: 'tokens',
-    name: 'Tokens',
-    icon: 'tokens' as IconName,
-    title: 'Import marketplace tokens',
-    copy: 'Add the marketplace payment tokens to MetaMask so balances and purchases are easy to identify on the connected network.'
-  },
-  {
-    id: 'funds',
-    name: 'Faucet',
-    icon: 'funds' as IconName,
-    title: 'Request test tokens',
-    copy: 'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
-  },
-  {
-    id: 'ssi',
-    name: 'SSI',
-    icon: 'ssi' as IconName,
-    title: 'Verify your identity',
-    copy: 'Add your self-sovereign identity credential so providers can grant trusted access without giving up control of your personal data.'
-  },
-  {
-    id: 'ready',
-    name: 'Ready',
-    icon: 'ready' as IconName,
-    title: 'You are ready',
-    copy: 'Your setup is complete. You can now discover services, publish assets and participate in the federated data space.'
-  }
-]
+const onboardingSteps = content.onboarding.steps
 
 function QuickStart(): ReactElement {
   const [currentStep, setCurrentStep] = useState(0)
@@ -320,16 +350,11 @@ function QuickStart(): ReactElement {
   const { approvedBaseTokens } = useMarketMetadata()
   const { showOnboardingModule } = useUserPreferences()
   const isMainnet = mainnetChainIds.includes(chainId)
+  // The funds step text in home.json is the testnet (faucet) variant;
+  // fundsMainnet replaces it on mainnet networks.
   const steps = onboardingSteps.map((step) =>
-    step.id === 'funds'
-      ? {
-          ...step,
-          name: isMainnet ? 'Funds' : 'Faucet',
-          title: isMainnet ? 'Add wallet funds' : 'Request test tokens',
-          copy: isMainnet
-            ? 'Fund your wallet with the network gas token and any payment token required by the asset or service you want to access.'
-            : 'Use a faucet to request the gas and payment tokens required to test transactions without spending real funds.'
-        }
+    step.id === 'funds' && isMainnet
+      ? { ...step, ...content.onboarding.fundsMainnet }
       : step
   )
   const step = steps[currentStep]
@@ -394,11 +419,8 @@ function QuickStart(): ReactElement {
     <section className={styles.quickStart}>
       <div className={styles.sectionContainer}>
         <div className={styles.quickStartHeader}>
-          <h2>First Time Visiting?</h2>
-          <p>
-            Before interacting with the portal functionalities, ensure you have
-            the correct setup. We can help you jump-start the process!
-          </p>
+          <h2>{content.onboarding.title}</h2>
+          <p>{content.onboarding.intro}</p>
         </div>
         <div className={styles.setupCard}>
           <ol className={styles.setupSteps}>
@@ -535,39 +557,19 @@ function QuickStart(): ReactElement {
   )
 }
 
-const standards = [
-  {
-    icon: 'sovereignty' as IconName,
-    title: 'Data Sovereignty & Privacy',
-    copy: "Data Rooms provide secure and auditable environments where the data always remains under the owner's control, even during processing."
-  },
-  {
-    icon: 'interoperability' as IconName,
-    title: 'Complete Interoperability',
-    copy: 'Standardised connectivity between municipalities, grid operators, and energy communities. We eliminate silos and incompatible formats.'
-  },
-  {
-    icon: 'business' as IconName,
-    title: 'Verifiable Business Models',
-    copy: 'Usage policies, smart contracts, and pay-per-execution models. A distributed ledger ensures full traceability and automatic settlement.'
-  },
-  {
-    icon: 'governance' as IconName,
-    title: 'Granular Governance',
-    copy: 'Revocable permissions and access traceability. Precise control over who accesses which data, under what conditions, and for what purpose.'
-  }
-]
-
 function Standards(): ReactElement {
+  const { standards } = content
+  if (!standards?.items?.length) return null
+
   return (
     <section className={styles.standards}>
       <div className={styles.sectionContainer}>
         <div className={styles.sectionHeading}>
-          <h2>Platform Standards</h2>
+          <h2>{standards.title}</h2>
           <span />
         </div>
         <div className={styles.standardsGrid}>
-          {standards.map((standard) => (
+          {standards.items.map((standard) => (
             <article className={styles.standardCard} key={standard.title}>
               <span className={styles.standardIcon}>
                 <Icon name={standard.icon} />
@@ -583,77 +585,69 @@ function Standards(): ReactElement {
 }
 
 function ComputeToData(): ReactElement {
+  const { compute } = content
+  if (!compute) return null
+
   return (
     <section className={styles.computeSection}>
-      <div className={`${styles.sectionContainer} ${styles.computeGrid}`}>
+      <div
+        className={`${styles.sectionContainer} ${styles.computeGrid}${
+          compute.image ? '' : ` ${styles.singleColumn}`
+        }`}
+      >
         <div className={styles.computeContent}>
-          <div className={styles.securityBadge}>
-            <Icon name="security" />
-            Secure Execution
+          {compute.badge && (
+            <div className={styles.securityBadge}>
+              <Icon name="security" />
+              {compute.badge}
+            </div>
+          )}
+          <h2>{compute.title}</h2>
+          <p>{compute.copy}</p>
+          {compute.checks?.length ? (
+            <ul className={styles.checkList}>
+              {compute.checks.map((check) => (
+                <li key={check}>
+                  <Icon name="check" />
+                  <span>{check}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        {compute.image && (
+          <div className={styles.computeImageFrame}>
+            <img src={compute.image} alt={compute.imageAlt || ''} />
           </div>
-          <h2>Privacy Preserved through Compute-to-Data.</h2>
-          <p>
-            Compute-to-Data executes advanced algorithms directly on source
-            datasets, eliminating the need to transfer sensitive information. It
-            securely processes private data in a controlled environment and
-            returns only final results, like metrics or trained AI models. This
-            guarantees absolute data sovereignty and regulatory compliance,
-            enabling advanced energy optimization without ever exposing
-            individual consumption data.
-          </p>
-          <ul className={styles.checkList}>
-            <li>
-              <Icon name="check" />
-              <span>
-                Advanced analytics without exposing sensitive consumption
-                patterns.
-              </span>
-            </li>
-            <li>
-              <Icon name="check" />
-              <span>
-                Machine learning model training on distributed, private energy
-                datasets.
-              </span>
-            </li>
-          </ul>
-        </div>
-        <div className={styles.computeImageFrame}>
-          <img
-            src={computeImage}
-            alt="Compute-to-Data securely processing distributed energy data"
-          />
-        </div>
+        )}
       </div>
     </section>
   )
 }
 
 function Vision(): ReactElement {
+  const { vision } = content
+  if (!vision) return null
+
   return (
     <section className={styles.visionSection}>
-      <div className={`${styles.sectionContainer} ${styles.visionGrid}`}>
-        <div className={styles.visionImageFrame}>
-          <img
-            src={visionImage}
-            alt="A sustainable smart city and intelligent energy ecosystem"
-          />
-        </div>
+      <div
+        className={`${styles.sectionContainer} ${styles.visionGrid}${
+          vision.image ? '' : ` ${styles.singleColumn}`
+        }`}
+      >
+        {vision.image && (
+          <div className={styles.visionImageFrame}>
+            <img src={vision.image} alt={vision.imageAlt || ''} />
+          </div>
+        )}
         <div className={styles.visionContent}>
-          <span className={styles.eyebrow}>Our Vision</span>
-          <h2>Accelerating the Energy Transition.</h2>
-          <p className={styles.visionLead}>
-            Empower-X is a lighthouse data space ecosystem specialized in
-            intelligent energy systems, enabling a federated and secure
-            environment for the entire energy and smart city ecosystem.
-          </p>
-          <p>
-            Our objective is to validate a data space aligned with European
-            principles of data sovereignty, decentralised governance and
-            cross-territorial interoperability. By enabling secure data
-            exchange, we empower local energy markets to scale across borders
-            while maintaining strict compliance with evolving regulations.
-          </p>
+          {vision.eyebrow && (
+            <span className={styles.eyebrow}>{vision.eyebrow}</span>
+          )}
+          <h2>{vision.title}</h2>
+          {vision.lead && <p className={styles.visionLead}>{vision.lead}</p>}
+          {vision.copy && <p>{vision.copy}</p>}
         </div>
       </div>
     </section>
@@ -661,26 +655,35 @@ function Vision(): ReactElement {
 }
 
 function TrustFramework(): ReactElement {
+  const { trust } = content
+  if (!trust) return null
+
   return (
     <section className={styles.trustSection}>
       <div className={`${styles.sectionContainer} ${styles.trustInner}`}>
-        <p>Global Ecosystem Trust Framework</p>
+        <p>{trust.title}</p>
         <div className={styles.trustMarks}>
-          <span className={styles.lighthouseMark}>
-            <img
-              src="/images/lighthouse.png"
-              alt="Gaia-X Lighthouse"
-              width="3431"
-              height="2790"
-            />
-          </span>
-          <span>
-            <Icon name="ready" /> GAIA-X
-          </span>
-          <span className={styles.oceanMark}>≋ OCEAN</span>
-          <span>
-            <Icon name="ssi" /> SSI TRUST
-          </span>
+          {trust.image && (
+            <span className={styles.lighthouseMark}>
+              <img
+                src={trust.image}
+                alt={trust.imageAlt || ''}
+                width={trust.imageWidth}
+                height={trust.imageHeight}
+              />
+            </span>
+          )}
+          {trust.marks?.map((mark) => (
+            <span
+              key={mark.label}
+              className={
+                mark.variant === 'ocean' ? styles.oceanMark : undefined
+              }
+            >
+              {mark.icon ? <Icon name={mark.icon} /> : null}
+              {mark.icon ? ` ${mark.label}` : mark.label}
+            </span>
+          ))}
         </div>
       </div>
     </section>

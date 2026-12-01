@@ -22,3 +22,8 @@ storybook-static
 next-env.d.ts
 public/runtime-config.js
 deploy/ssi/stack.env
+
+# Brand overlay outputs that only one brand ships (written by scripts/apply-brand.cjs)
+/public/logo.png
+/public/static/fonts/montserrat-*.woff2
+/public/static/fonts/Montserrat-OFL.txt

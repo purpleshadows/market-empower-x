@@ -14,8 +14,7 @@
   transition: 0.2s ease-out;
   color: var(--clr-navy);
   background: var(--button-background);
-  box-shadow: 0 9px 18px 0 var(--black-alpha-10),
-    0 0 0 1px var(--navy-alpha-5);
+  box-shadow: 0 9px 18px 0 var(--black-alpha-10), 0 0 0 1px var(--navy-alpha-5);
   user-select: none;
   text-align: center;
 }
@@ -46,13 +45,12 @@
 .primary:hover,
 .primary:focus,
 .primary:active {
-  background: var(--button-primary-background);
-  color: var(--empower-charcoal);
-  border: 1px solid rgba(45, 138, 197, 0.42);
-  border-radius: 20px;
-  box-shadow: 1px 3px 10px var(--black-alpha-10),
-    0 0 0 1px var(--navy-alpha-10);
-  font-family: 'Helvetica';
+  background: var(--button-primary-bg, var(--button-primary-background));
+  color: var(--button-primary-font-color, var(--empower-charcoal));
+  border: 1px solid var(--button-primary-border-color, rgba(45, 138, 197, 0.42));
+  border-radius: var(--radius-pill, 20px);
+  box-shadow: 1px 3px 10px var(--black-alpha-10), 0 0 0 1px var(--navy-alpha-10);
+  font-family: var(--font-family-base);
   font-weight: 700;
   font-size: 14px;
   text-transform: none;
@@ -61,7 +59,11 @@
 
 .primary:hover,
 .primary:focus {
-  background: var(--button-hover-background);
+  background: var(
+    --button-primary-hover-background,
+    var(--button-hover-background)
+  );
+  color: var(--button-primary-hover-font-color, var(--empower-charcoal));
   opacity: 1;
 }
 
@@ -91,10 +93,10 @@
 
 body .accent {
   min-width: auto;
-  background: var(--gradient-accent);
-  color: var(--clr-navy);
-  border: 1px solid rgba(45, 138, 197, 0.42);
-  border-radius: var(--radius-xl) !important;
+  background: var(--button-primary-bg, var(--gradient-accent));
+  color: var(--button-primary-font-color, var(--clr-navy));
+  border: 1px solid var(--button-primary-border-color, rgba(45, 138, 197, 0.42));
+  border-radius: var(--radius-pill, var(--radius-xl)) !important;
   font-family: var(--font-family-base);
   font-weight: var(--text-weight-bold);
   font-size: var(--text-base);
@@ -108,8 +110,8 @@ body .accent:hover,
 body .accent:focus {
   transform: translate3d(0, -0.05rem, 0);
   box-shadow: var(--shadow-lg);
-  background: var(--empower-gold-light);
-  color: var(--empower-charcoal);
+  background: var(--button-primary-hover-background, var(--empower-gold-light));
+  color: var(--button-primary-hover-font-color, var(--empower-charcoal));
   transition: all 0.3s ease;
 }
 
@@ -158,19 +160,18 @@ body .accent:focus {
   gap: 4px;
   width: fit-content;
   height: 32px;
-  background: var(--gradient-accent);
-  box-shadow: 1px 3px 10px var(--black-alpha-10),
-    0 0 0 1px var(--navy-alpha-10);
-  border-radius: 20px;
-  border: 1px solid rgba(45, 138, 197, 0.42);
+  background: var(--button-primary-bg, var(--gradient-accent));
+  box-shadow: 1px 3px 10px var(--black-alpha-10), 0 0 0 1px var(--navy-alpha-10);
+  border-radius: var(--radius-pill, 20px);
+  border: 1px solid var(--button-primary-border-color, rgba(45, 138, 197, 0.42));
   cursor: pointer;
-  font-family: 'Helvetica';
+  font-family: var(--font-family-base);
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
   line-height: 14px;
   text-align: center;
-  color: var(--empower-charcoal);
+  color: var(--button-primary-font-color, var(--empower-charcoal));
   text-transform: none;
   min-width: unset;
 }
@@ -184,7 +185,7 @@ body .accent:focus {
 .button.outlined:focus,
 .button.outlined:active {
   border: 1px solid var(--clr-navy);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-pill, var(--radius-xl));
   padding: 9px 14px;
   box-shadow: var(--shadow-sm);
   background: transparent;
@@ -217,15 +218,19 @@ body .accent:focus {
 }
 
 .gradient {
-  background: var(--gradient-accent);
-  color: var(--empower-charcoal);
-  border: 1px solid rgba(45, 138, 197, 0.42);
-  border-radius: 20px;
+  background: var(--button-primary-bg, var(--gradient-accent));
+  color: var(--button-primary-font-color, var(--empower-charcoal));
+  border: 1px solid var(--button-primary-border-color, rgba(45, 138, 197, 0.42));
+  border-radius: var(--radius-pill, 20px);
 }
 
 .gradient:hover,
 .gradient:focus {
-  background: var(--button-hover-background);
+  background: var(
+    --button-primary-hover-background,
+    var(--button-hover-background)
+  );
+  color: var(--button-primary-hover-font-color, var(--empower-charcoal));
   opacity: 1;
 }
 
@@ -234,7 +239,7 @@ body .accent:focus {
   background: transparent;
   color: var(--clr-navy);
   border: 1px solid var(--clr-navy);
-  border-radius: 20px;
+  border-radius: var(--radius-pill, 20px);
   padding: var(--sp-2_5) var(--sp-4);
   box-shadow: var(--shadow-md);
 }
@@ -257,9 +262,9 @@ body .accent:focus {
 
 .slim {
   min-width: auto;
-  background: var(--gradient-accent);
-  color: var(--clr-navy);
-  border-radius: var(--radius-xl);
+  background: var(--button-primary-bg, var(--gradient-accent));
+  color: var(--button-primary-font-color, var(--clr-navy));
+  border-radius: var(--radius-pill, var(--radius-xl));
   padding: 2px 8px;
   font-family: var(--font-family-base);
   font-weight: 700;
@@ -274,8 +279,8 @@ body .accent:focus {
 .slim:focus {
   transform: none;
   box-shadow: none;
-  background: var(--empower-gold-light);
-  color: var(--clr-navy);
+  background: var(--button-primary-hover-background, var(--empower-gold-light));
+  color: var(--button-primary-hover-font-color, var(--clr-navy));
 }
 
 .secondary,
@@ -284,7 +289,7 @@ body .accent:focus {
 .secondary:active {
   background: var(--navy-alpha-10);
   color: var(--empower-charcoal);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-pill, var(--radius-xl));
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-navy-soft);
   padding: 4px 20px;
