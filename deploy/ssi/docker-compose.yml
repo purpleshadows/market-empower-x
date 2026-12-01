@@ -93,6 +93,9 @@ services:
       args:
         BASE: oceanenterprise/waltid-dev-wallet:${DEV_WALLET_VERSION:-gaiax-0.1.5-OE}
     image: empower-x/waltid-dev-wallet:${DEV_WALLET_VERSION:-gaiax-0.1.5-OE}-patched
+    # Built here, not on any registry: rebuild on deploy and skip it on
+    # "docker compose pull" (Portainer's Re-pull image option).
+    pull_policy: build
     depends_on:
       - wallet-api
     environment:
