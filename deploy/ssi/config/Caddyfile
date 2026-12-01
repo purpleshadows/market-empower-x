@@ -1,6 +1,7 @@
 # Public entry point for the SSI wallet: https://${WALLET_HOST}
 # TLS is terminated by nginx-proxy / Let's Encrypt in front of this container.
-#   /wallet-api/*  -> walt.id wallet API (used by the marketplace and the UI)
+#   /wallet-api/*  -> walt.id wallet API (used by the marketplaces and the UI)
+#   /verification/success|error -> static result pages (policy server redirect)
 #   everything else -> walt.id web wallet UI (users accept credentials here)
 {
 	auto_https off
@@ -37,6 +38,38 @@
 			header_down -Access-Control-Allow-Origin
 			header_down -Access-Control-Allow-Credentials
 		}
+	}
+
+	# Landing pages for the policy server redirect after a credential presentation
+	# (WALTID_SUCCESS/ERROR_REDIRECT_URL). Brand-neutral: the same policy server
+	# serves every marketplace on the node.
+	handle /verification/success {
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verification complete</title></head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#191f25">
+<main style="max-width:28rem;margin:1.5rem;padding:2rem;background:#fff;border:1px solid #dde2d3;border-radius:8px;text-align:center">
+<h1 style="margin:0 0 .75rem;font-size:1.4rem;color:#2e6b30">Verification complete</h1>
+<p style="margin:0;line-height:1.5">Your credential was verified. Return to the marketplace to continue.</p>
+</main>
+</body>
+</html>` 200
+	}
+	handle /verification/error {
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control "no-store"
+		respond `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verification failed</title></head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#191f25">
+<main style="max-width:28rem;margin:1.5rem;padding:2rem;background:#fff;border:1px solid #dde2d3;border-radius:8px;text-align:center">
+<h1 style="margin:0 0 .75rem;font-size:1.4rem;color:#b3261e">Verification failed</h1>
+<p style="margin:0;line-height:1.5">Your credential could not be verified. Return to the marketplace and try again, or contact the provider of the asset.</p>
+</main>
+</body>
+</html>` 200
 	}
 
 	handle {

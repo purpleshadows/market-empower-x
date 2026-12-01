@@ -15,12 +15,15 @@ services:
   ssi-tools-config:
     build: ./config
     image: empower-x/ssi-config:local
-    restart: "no"
+    # The templates are copied into the image: rebuild it on every deploy so a
+    # redeploy renders the current config/ instead of a cached image.
+    pull_policy: build
+    restart: 'no'
     environment:
       # render.sh validates these even though only the issuer config is written.
       WALLET_HOST: wallet.zdevutils.com
-      # Every domain the marketplace is served on (space separated).
-      MARKET_ORIGINS: https://market-empower-x.zdevutils.com https://portal.empower-x.io
+      # Every domain any marketplace (Empower-X, RegenAg-X) is served on (space separated).
+      MARKET_ORIGINS: https://market-empower-x.zdevutils.com https://portal.empower-x.io https://market-regenag-x.zdevutils.com
       WALLET_ENCRYPTION_KEY: unused
       WALLET_SIGN_KEY: unused
       WALLET_TOKEN_KEY: unused
@@ -40,22 +43,22 @@ services:
     volumes:
       - issuer-config:/waltid-issuer-api/config:ro
     ports:
-      - "${TOOLS_BIND:-127.0.0.1}:7002:7002"
+      - '${TOOLS_BIND:-127.0.0.1}:7002:7002'
 
   vc-repo:
     <<: *restart
     image: waltid/vc-repository:${VC_REPO_VERSION:-latest}
     platform: linux/amd64
     environment:
-      PORT: "7103"
+      PORT: '7103'
     ports:
-      - "${TOOLS_BIND:-127.0.0.1}:7103:7103"
+      - '${TOOLS_BIND:-127.0.0.1}:7103:7103'
 
   web-portal:
     <<: *restart
     image: waltid/portal:${PORTAL_VERSION:-0.15.1}
     environment:
-      PORT: "7102"
+      PORT: '7102'
       # Called from the admin's browser -> host LAN address.
       NEXT_PUBLIC_ISSUER: http://${TOOLS_HOST:?set TOOLS_HOST (LAN IP of this host)}:7002
       NEXT_PUBLIC_VC_REPO: http://${TOOLS_HOST}:7103
@@ -63,7 +66,7 @@ services:
       # Users accept the credential in the public web wallet.
       NEXT_PUBLIC_WALLET: https://wallet.zdevutils.com
     ports:
-      - "${TOOLS_BIND:-127.0.0.1}:7102:7102"
+      - '${TOOLS_BIND:-127.0.0.1}:7102:7102'
 
 volumes:
   issuer-config:

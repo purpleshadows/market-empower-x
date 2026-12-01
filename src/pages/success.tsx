@@ -4,11 +4,14 @@ import Head from 'next/head'
 import Button from '@shared/atoms/Button'
 import { useRouter } from 'next/router'
 
-// Landing page for a successful SSI credential presentation. The policy server
-// (WALTID_SUCCESS_REDIRECT_URL) redirects the wallet/browser here after the
-// verifier accepts the presentation. The marketplace detects completion via its
-// own polling, so this page is a friendly confirmation for the cross-device
-// wallet flow. The `id` query param carries the verification session id.
+// Landing page for a successful SSI credential presentation. Legacy: the shared
+// SSI stack (deploy/ssi) now sets WALTID_SUCCESS_REDIRECT_URL to the neutral
+// https://wallet.zdevutils.com/verification/success page, because one policy
+// server serves every marketplace on the node. Kept for older sessions and for
+// deployments that still point the redirect here. The marketplace itself never
+// opens this URL (it reads the redirect back from the wallet API), so the page
+// is only a friendly confirmation. The `id` query param carries the
+// verification session id.
 export default function VerificationSuccess(): ReactElement {
   const router = useRouter()
 
