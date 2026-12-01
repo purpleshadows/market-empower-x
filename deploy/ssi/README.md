@@ -119,10 +119,11 @@ user to present a matching credential from their wallet.
 
 ## Updating the stack
 
-Redeploy from Portainer with **Re-pull image and redeploy** (or "pull and
-redeploy" on the Git stack). `ssi-config` has `pull_policy: build`, so its image
-is rebuilt from `config/` on every deploy, and `wallet-gateway` restarts after
-it re-renders the Caddyfile (`depends_on … restart: true`, Docker Compose 2.17
+Redeploy from Portainer with **Pull and redeploy** (the Re-pull image option is
+fine too). `ssi-config` and `waltid-dev-wallet` are built from this repo, not
+pulled: both have `pull_policy: build`, so `docker compose pull` skips them and
+every deploy rebuilds them. `wallet-gateway` restarts after `ssi-config`
+re-renders the Caddyfile (`depends_on … restart: true`, Docker Compose 2.17
 or newer). Then check:
 
 ```bash
