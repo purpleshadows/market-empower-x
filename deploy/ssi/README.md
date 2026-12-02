@@ -98,7 +98,8 @@ change, i.e. be built from this repo after that date).
 Each marketplace's public origin must be listed in `MARKET_ORIGINS` in
 `docker-compose.yml` (and `docker-compose.tools.yml`), otherwise the wallet API
 rejects its requests (CORS). Today: `https://market-empower-x.zdevutils.com`,
-`https://portal.empower-x.io` and `https://market-regenag-x.zdevutils.com`.
+`https://portal.empower-x.io`, `https://market-regenag-x.zdevutils.com` and
+`https://portal.regenag-x.com`.
 
 The policy server has one success and one error redirect for every
 marketplace, so they point at neutral pages served by `wallet-gateway`:
@@ -138,7 +139,7 @@ It should return `200` with `content-type: text/html`, and a CORS preflight from
 each marketplace origin should be allowed:
 
 ```bash
-curl -si -X OPTIONS -H 'Origin: https://market-regenag-x.zdevutils.com' \
+curl -si -X OPTIONS -H 'Origin: https://portal.regenag-x.com' \
   -H 'Access-Control-Request-Method: GET' \
   https://wallet.zdevutils.com/wallet-api/auth/account/web3/nonce | grep -i '^access-control-allow-origin'
 ```
