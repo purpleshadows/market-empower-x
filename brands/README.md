@@ -67,10 +67,13 @@ as a separate Portainer **Repository** stack (this repo, compose path
 `BRAND: regenag` on every deploy, so pushing to the branch and redeploying is
 enough. Set regenag's env in the stack:
 
-- `VIRTUAL_HOST` / `LETSENCRYPT_HOST` = `market-regenag-x.zdevutils.com` (the
-  marketplace host, which is also `siteUrl` in `brands/regenag/site.json`; it
-  builds canonical URLs and the share image link). Not `regenag-x.com`: that is
-  the RegenAg-X brand website.
+- `VIRTUAL_HOST` / `LETSENCRYPT_HOST` =
+  `portal.regenag-x.com,market-regenag-x.zdevutils.com`. The public address is
+  `https://portal.regenag-x.com`, which is also `siteUrl` in
+  `brands/regenag/site.json` (canonical URLs and the share image link); the
+  zdevutils host keeps working as a second address. `portal.regenag-x.com` must
+  resolve to the Portainer host, not to the brand website's server
+  (`regenag-x.com`).
 - `NEXT_PUBLIC_DATASPACE` = `regenag-x` (distinct from empower's)
 - everything else (node URLs, RPC map, ERC20 allowlist, IPFS) = identical to empower
 - SSI: the same `NEXT_PUBLIC_SSI_ENABLED`, `NEXT_PUBLIC_SSI_WALLET_API` and

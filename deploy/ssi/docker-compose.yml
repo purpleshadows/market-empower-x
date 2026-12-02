@@ -35,7 +35,7 @@ services:
     environment:
       WALLET_HOST: wallet.zdevutils.com
       # Every domain any marketplace (Empower-X, RegenAg-X) is served on (space separated).
-      MARKET_ORIGINS: https://market-empower-x.zdevutils.com https://portal.empower-x.io https://market-regenag-x.zdevutils.com
+      MARKET_ORIGINS: https://market-empower-x.zdevutils.com https://portal.empower-x.io https://market-regenag-x.zdevutils.com https://portal.regenag-x.com
       WALLET_ENCRYPTION_KEY: ${WALLET_ENCRYPTION_KEY:?run scripts/generate-secrets.mjs}
       WALLET_SIGN_KEY: ${WALLET_SIGN_KEY:?run scripts/generate-secrets.mjs}
       WALLET_TOKEN_KEY: ${WALLET_TOKEN_KEY:?run scripts/generate-secrets.mjs}
